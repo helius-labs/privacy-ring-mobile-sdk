@@ -11,7 +11,7 @@ Targets the attested-proof protocol of
 the prover signs each proof, and the wallet carries that attestation into
 every transact and merge instruction.
 
-Pins privacy-rings commit `ff40c97972c5cd57a0dbbb79a34b970a39c63ab9` and shielded-pool program
+Pins privacy-rings commit `9e2c15c6ba5b0095447e44379fce7a20bbc9cf40` and shielded-pool program
 `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`. Applications supply RPC, indexer
 and prover URLs and select `proverTeeNetwork`, the SDK-pinned signed policy of
 the prover's enclave. A missing policy fails before HTTP.
@@ -88,9 +88,8 @@ flutter analyze
 ## Rust dependencies
 
 The Flutter-facing crate pins `mopro-ffi` to `sergeytimoshin/mopro` revision
-`c1071f96fa5a28dca8e567dd3944331047450a2b`. Protocol crates `spr-hasher`,
-`spr-keypair`, and `spr-transaction` are pinned to one Zolana revision,
-which must be on Zolana `main`.
+`c1071f96fa5a28dca8e567dd3944331047450a2b`, and the wallet crate `spr-wallet`
+to one `privacy-rings` revision, which must be on its `main`.
 
 ## Precompiled binaries
 

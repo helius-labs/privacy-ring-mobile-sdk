@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `ff40c97972c5cd57a0dbbb79a34b970a39c63ab9`
+This SDK pins privacy-rings source `9e2c15c6ba5b0095447e44379fce7a20bbc9cf40`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -692,7 +692,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`ff40c97972c5cd57a0dbbb79a34b970a39c63ab9` and the artifacts in
+`9e2c15c6ba5b0095447e44379fce7a20bbc9cf40` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.

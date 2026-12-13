@@ -288,7 +288,7 @@ abstract class Wallet implements RustOpaqueInterface {
   /// the program rejects the proof as stale, and the spend is prepared again.
   ///
   /// A refreshed spend reserves its UTXOs again until its new last valid
-  /// block height.
+  /// block height, and fails when a spend prepared since holds one.
   Future<PreparedTransaction> refresh({required PreparedTransaction pending});
 
   /// Whether the user registry publishes this wallet's shielded address.

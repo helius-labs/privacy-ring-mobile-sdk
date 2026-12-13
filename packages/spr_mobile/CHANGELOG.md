@@ -29,7 +29,7 @@ Unreleased.
 * The native wallet is the `spr-wallet` crate of privacy-rings.
   `ActivityEntry.recipients` and `TransactionLookup.payments` are required
   constructor parameters.
-* Pin privacy-rings `ff40c97` (SDK 0.10.0). Transact and merge instructions
+* Pin privacy-rings `9e2c15c` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, then

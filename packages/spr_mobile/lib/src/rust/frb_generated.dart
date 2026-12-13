@@ -5648,7 +5648,7 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// the program rejects the proof as stale, and the spend is prepared again.
   ///
   /// A refreshed spend reserves its UTXOs again until its new last valid
-  /// block height.
+  /// block height, and fails when a spend prepared since holds one.
   Future<PreparedTransaction> refresh({required PreparedTransaction pending}) =>
       RustLib.instance.api.sprWalletWalletRefresh(that: this, pending: pending);
 
