@@ -326,16 +326,20 @@ class SprWallet {
   /// `null`; use [prepareMerging] to enable merging for it. While enabled,
   /// whoever holds this wallet's nullifier secret and UTXOs can merge them,
   /// as described on [prepareMerging].
+  /// [feePayer] (this account when omitted) pays the network fee and the
+  /// record's rent; another fee payer signs first, before this account.
   /// Every prepare method accepts a total [priorityFeeLamports] in lamports.
   /// When omitted, it uses `WalletConfig.priorityFeeLamports`. The fee is
   /// written into the v1 message header before the application signs it.
   Future<PreparedTransaction?> prepareRegistration({
     bool enableMerging = false,
+    String? feePayer,
     BigInt? priorityFeeLamports,
   }) => _serial(
     () => _prepare(
       _wallet.prepareRegistration(
         enableMerging: enableMerging,
+        feePayer: feePayer,
         priorityFeeLamports: priorityFeeLamports,
       ),
     ),

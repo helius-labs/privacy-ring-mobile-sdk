@@ -20,12 +20,12 @@ solana-pubkey = "=4.3.0"
 solana-message = "4.2"
 solana-transaction = "4.1"
 wincode = "=0.6.3"
-spr-wallet = { git = "https://github.com/helius-labs/privacy-rings", rev = "9e2c15c6ba5b0095447e44379fce7a20bbc9cf40" }
-spr-interface = { git = "https://github.com/helius-labs/privacy-rings", rev = "9e2c15c6ba5b0095447e44379fce7a20bbc9cf40", features = ["borsh"] }
-spr-program = { git = "https://github.com/helius-labs/privacy-rings", rev = "9e2c15c6ba5b0095447e44379fce7a20bbc9cf40" }
-spr-client = { git = "https://github.com/helius-labs/privacy-rings", rev = "9e2c15c6ba5b0095447e44379fce7a20bbc9cf40", features = ["client"] }
-spr-user-registry-interface = { git = "https://github.com/helius-labs/privacy-rings", rev = "9e2c15c6ba5b0095447e44379fce7a20bbc9cf40" }
+spr-wallet = { git = "https://github.com/helius-labs/privacy-rings", rev = "9eb876e773cbee77071c95c83af4c51f8b577bc6" }
+spr-interface = { git = "https://github.com/helius-labs/privacy-rings", rev = "9eb876e773cbee77071c95c83af4c51f8b577bc6", features = ["borsh"] }
+spr-program = { git = "https://github.com/helius-labs/privacy-rings", rev = "9eb876e773cbee77071c95c83af4c51f8b577bc6" }
+spr-client = { git = "https://github.com/helius-labs/privacy-rings", rev = "9eb876e773cbee77071c95c83af4c51f8b577bc6", features = ["client"] }
+spr-user-registry-interface = { git = "https://github.com/helius-labs/privacy-rings", rev = "9eb876e773cbee77071c95c83af4c51f8b577bc6" }
 
 [dev-dependencies]
 hex = "0.4"
-spr-prover-tee = { git = "https://github.com/helius-labs/privacy-rings", rev = "9e2c15c6ba5b0095447e44379fce7a20bbc9cf40", features = ["test-fixtures"] }
+spr-prover-tee = { git = "https://github.com/helius-labs/privacy-rings", rev = "9eb876e773cbee77071c95c83af4c51f8b577bc6", features = ["test-fixtures"] }

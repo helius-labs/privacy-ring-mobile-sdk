@@ -274,13 +274,16 @@ class FakeWallet implements Wallet {
   }
 
   final registrationMerging = <bool?>[];
+  final registrationFeePayers = <String?>[];
 
   @override
   Future<PreparedTransaction?> prepareRegistration({
     bool? enableMerging,
+    String? feePayer,
     BigInt? priorityFeeLamports,
   }) async {
     registrationMerging.add(enableMerging);
+    registrationFeePayers.add(feePayer);
     priorityFees.add(priorityFeeLamports);
     await holdRegistration?.future;
     return switch (status) {
@@ -1342,6 +1345,19 @@ void main() {
 
     expect(native.registrationMerging, [false, true, false]);
   });
+
+  test(
+    'registration passes another fee payer, null for this account',
+    () async {
+      final (wallet, native, _, _) = await openWallet();
+      native.status = RegistrationStatus.notRegistered;
+
+      await wallet.prepareRegistration();
+      await wallet.prepareRegistration(feePayer: 'sponsor');
+
+      expect(native.registrationFeePayers, [null, 'sponsor']);
+    },
+  );
 
   test('passes the priority fee of each call, null for the config', () async {
     final (wallet, native, _, _) = await openWallet();

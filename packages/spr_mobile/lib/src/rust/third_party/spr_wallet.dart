@@ -220,16 +220,21 @@ abstract class Wallet implements RustOpaqueInterface {
 
   /// `None` when the registry already holds this wallet's address. Fails
   /// with [`WalletError::RegistrationConflict`] when it holds other keys:
-  /// this wallet never replaces them. `priority_fee_lamports` overrides
-  /// [`WalletConfig::priority_fee_lamports`], as on every prepared
-  /// transaction.
+  /// this wallet never replaces them.
   ///
   /// With `enable_merging` the registration also turns merging on, in the
   /// same message. An existing registration is left as it is;
   /// [`Self::prepare_merging`] changes it.
+  ///
+  /// `fee_payer` pays the network fee and the record's rent, this account
+  /// when `None`; another fee payer signs first, before this account.
+  /// `priority_fee_lamports` overrides
+  /// [`WalletConfig::priority_fee_lamports`], as on every prepared
+  /// transaction.
   Future<PreparedTransaction?> prepareRegistration({
-    BigInt? priorityFeeLamports,
     required bool enableMerging,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
   });
 
   /// Build and prove a spend of `mint` (SOL for `None`) on `payments`, in
@@ -244,7 +249,8 @@ abstract class Wallet implements RustOpaqueInterface {
   /// a zero amount with [`WalletError::AmountZero`]. Then, beside the UTXO
   /// selection, an unregistered private recipient fails with
   /// [`WalletError::RecipientNotRegistered`] instead of being paid
-  /// publicly. A public token recipient without an associated token
+  /// publicly, and one whose keys the RPC and the indexer do not both
+  /// hold with [`WalletError::RecipientKeysMismatch`]. A public token recipient without an associated token
   /// account for the mint gets one: the transaction creates it ahead of
   /// the spend, the fee payer pays its rent, and
   /// [`Operation::Spend`]'s `created_token_accounts` names the recipient.
@@ -346,6 +352,12 @@ abstract class Wallet implements RustOpaqueInterface {
   /// `Incomplete` reports unsupported spends or missing metadata rather than
   /// returning an incorrect empty result. Only `Ready` with no entries means
   /// there are no activity rows for this wallet's configured assets.
+  ///
+  /// The RPC's transaction must verify under `signature`, or the call
+  /// fails. Rows are read only from events that transaction emitted, and
+  /// public payments only from an instruction its signers signed; without
+  /// the RPC's transaction the events have no evidence and the result is
+  /// `Incomplete`.
   ///
   /// `openings` are [`PreparedTransaction::output_openings`] of the spend
   /// sent as `signature`, when the application still has it (also after a
@@ -831,7 +843,8 @@ enum TransactionLookupStatus {
   notFound,
 
   /// The transaction was found, but this SDK cannot reconstruct every
-  /// wallet row from its format, ciphertexts or available RPC metadata.
+  /// wallet row from its format, ciphertexts or available RPC metadata, or
+  /// the RPC's transaction does not show an event the indexer returned.
   /// No history scan is attempted. Entries and payments are returned only
   /// when an output's asset is not in the registry: they cover the other
   /// outputs, as activity reports them.
@@ -1163,6 +1176,12 @@ sealed class WalletError with _$WalletError implements FrbException {
   const factory WalletError.recipientNotRegistered({
     required String recipient,
   }) = WalletError_RecipientNotRegistered;
+
+  /// The RPC and the indexer hold different shielded keys for `recipient`,
+  /// or the indexer none: a payment could go to keys that are not its own.
+  /// Try again once the indexer has the registration.
+  const factory WalletError.recipientKeysMismatch({required String recipient}) =
+      WalletError_RecipientKeysMismatch;
 
   /// The user registry holds other keys for `owner`. The wallet never
   /// replaces them.

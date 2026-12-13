@@ -197,8 +197,9 @@ abstract class RustLibApi extends BaseApi {
 
   Future<PreparedTransaction?> sprWalletWalletPrepareRegistration({
     required Wallet that,
-    BigInt? priorityFeeLamports,
     required bool enableMerging,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
   });
 
   Future<PreparedTransaction> sprWalletWalletPrepareSpend({
@@ -1271,8 +1272,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @override
   Future<PreparedTransaction?> sprWalletWalletPrepareRegistration({
     required Wallet that,
-    BigInt? priorityFeeLamports,
     required bool enableMerging,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -1282,8 +1284,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           sse_encode_bool(enableMerging, serializer);
+          sse_encode_opt_String(feePayer, serializer);
+          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1297,7 +1300,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_wallet_error,
         ),
         constMeta: kSprWalletWalletPrepareRegistrationConstMeta,
-        argValues: [that, priorityFeeLamports, enableMerging],
+        argValues: [that, enableMerging, feePayer, priorityFeeLamports],
         apiImpl: this,
       ),
     );
@@ -1306,7 +1309,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kSprWalletWalletPrepareRegistrationConstMeta =>
       const TaskConstMeta(
         debugName: "Wallet_prepare_registration",
-        argNames: ["that", "priorityFeeLamports", "enableMerging"],
+        argNames: ["that", "enableMerging", "feePayer", "priorityFeeLamports"],
       );
 
   @override
@@ -2874,57 +2877,61 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           recipient: dco_decode_String(raw[1]),
         );
       case 11:
+        return WalletError_RecipientKeysMismatch(
+          recipient: dco_decode_String(raw[1]),
+        );
+      case 12:
         return WalletError_RegistrationConflict(
           owner: dco_decode_String(raw[1]),
         );
-      case 12:
-        return WalletError_AssetNotSupported(mint: dco_decode_String(raw[1]));
       case 13:
-        return WalletError_MintNotConfigured(mint: dco_decode_String(raw[1]));
+        return WalletError_AssetNotSupported(mint: dco_decode_String(raw[1]));
       case 14:
-        return WalletError_InvalidMint(mint: dco_decode_String(raw[1]));
+        return WalletError_MintNotConfigured(mint: dco_decode_String(raw[1]));
       case 15:
+        return WalletError_InvalidMint(mint: dco_decode_String(raw[1]));
+      case 16:
         return WalletError_InvalidTokenProgram(
           mint: dco_decode_String(raw[1]),
           tokenProgram: dco_decode_String(raw[2]),
         );
-      case 16:
-        return WalletError_InvalidPubkey(value: dco_decode_String(raw[1]));
       case 17:
+        return WalletError_InvalidPubkey(value: dco_decode_String(raw[1]));
+      case 18:
         return WalletError_InvalidMaxSpendInputs(
           maxInputs: dco_decode_u_64(raw[1]),
           limit: dco_decode_u_64(raw[2]),
         );
-      case 18:
-        return WalletError_InvalidDerivationSignature();
       case 19:
-        return WalletError_InvalidWalletKeys();
+        return WalletError_InvalidDerivationSignature();
       case 20:
-        return WalletError_SignatureInvalid();
+        return WalletError_InvalidWalletKeys();
       case 21:
+        return WalletError_SignatureInvalid();
+      case 22:
         return WalletError_SignatureCountMismatch(
           expected: dco_decode_u_64(raw[1]),
           got: dco_decode_u_64(raw[2]),
         );
-      case 22:
+      case 23:
         return WalletError_TransactionOutcomeUnknown(
           signature: dco_decode_String(raw[1]),
           message: dco_decode_String(raw[2]),
         );
-      case 23:
+      case 24:
         return WalletError_TransactionNotIndexed(
           signature: dco_decode_String(raw[1]),
           message: dco_decode_String(raw[2]),
         );
-      case 24:
-        return WalletError_ProverPolicyMissing();
       case 25:
-        return WalletError_ProofMalformed();
+        return WalletError_ProverPolicyMissing();
       case 26:
-        return WalletError_ProofInvalid();
+        return WalletError_ProofMalformed();
       case 27:
-        return WalletError_WalletClosed();
+        return WalletError_ProofInvalid();
       case 28:
+        return WalletError_WalletClosed();
+      case 29:
         return WalletError_Client(message: dco_decode_String(raw[1]));
       default:
         throw Exception("unreachable");
@@ -4044,70 +4051,73 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         var var_recipient = sse_decode_String(deserializer);
         return WalletError_RecipientNotRegistered(recipient: var_recipient);
       case 11:
+        var var_recipient = sse_decode_String(deserializer);
+        return WalletError_RecipientKeysMismatch(recipient: var_recipient);
+      case 12:
         var var_owner = sse_decode_String(deserializer);
         return WalletError_RegistrationConflict(owner: var_owner);
-      case 12:
-        var var_mint = sse_decode_String(deserializer);
-        return WalletError_AssetNotSupported(mint: var_mint);
       case 13:
         var var_mint = sse_decode_String(deserializer);
-        return WalletError_MintNotConfigured(mint: var_mint);
+        return WalletError_AssetNotSupported(mint: var_mint);
       case 14:
         var var_mint = sse_decode_String(deserializer);
-        return WalletError_InvalidMint(mint: var_mint);
+        return WalletError_MintNotConfigured(mint: var_mint);
       case 15:
+        var var_mint = sse_decode_String(deserializer);
+        return WalletError_InvalidMint(mint: var_mint);
+      case 16:
         var var_mint = sse_decode_String(deserializer);
         var var_tokenProgram = sse_decode_String(deserializer);
         return WalletError_InvalidTokenProgram(
           mint: var_mint,
           tokenProgram: var_tokenProgram,
         );
-      case 16:
+      case 17:
         var var_value = sse_decode_String(deserializer);
         return WalletError_InvalidPubkey(value: var_value);
-      case 17:
+      case 18:
         var var_maxInputs = sse_decode_u_64(deserializer);
         var var_limit = sse_decode_u_64(deserializer);
         return WalletError_InvalidMaxSpendInputs(
           maxInputs: var_maxInputs,
           limit: var_limit,
         );
-      case 18:
-        return WalletError_InvalidDerivationSignature();
       case 19:
-        return WalletError_InvalidWalletKeys();
+        return WalletError_InvalidDerivationSignature();
       case 20:
-        return WalletError_SignatureInvalid();
+        return WalletError_InvalidWalletKeys();
       case 21:
+        return WalletError_SignatureInvalid();
+      case 22:
         var var_expected = sse_decode_u_64(deserializer);
         var var_got = sse_decode_u_64(deserializer);
         return WalletError_SignatureCountMismatch(
           expected: var_expected,
           got: var_got,
         );
-      case 22:
+      case 23:
         var var_signature = sse_decode_String(deserializer);
         var var_message = sse_decode_String(deserializer);
         return WalletError_TransactionOutcomeUnknown(
           signature: var_signature,
           message: var_message,
         );
-      case 23:
+      case 24:
         var var_signature = sse_decode_String(deserializer);
         var var_message = sse_decode_String(deserializer);
         return WalletError_TransactionNotIndexed(
           signature: var_signature,
           message: var_message,
         );
-      case 24:
-        return WalletError_ProverPolicyMissing();
       case 25:
-        return WalletError_ProofMalformed();
+        return WalletError_ProverPolicyMissing();
       case 26:
-        return WalletError_ProofInvalid();
+        return WalletError_ProofMalformed();
       case 27:
-        return WalletError_WalletClosed();
+        return WalletError_ProofInvalid();
       case 28:
+        return WalletError_WalletClosed();
+      case 29:
         var var_message = sse_decode_String(deserializer);
         return WalletError_Client(message: var_message);
       default:
@@ -5181,72 +5191,75 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case WalletError_RecipientNotRegistered(recipient: final recipient):
         sse_encode_i_32(10, serializer);
         sse_encode_String(recipient, serializer);
-      case WalletError_RegistrationConflict(owner: final owner):
+      case WalletError_RecipientKeysMismatch(recipient: final recipient):
         sse_encode_i_32(11, serializer);
+        sse_encode_String(recipient, serializer);
+      case WalletError_RegistrationConflict(owner: final owner):
+        sse_encode_i_32(12, serializer);
         sse_encode_String(owner, serializer);
       case WalletError_AssetNotSupported(mint: final mint):
-        sse_encode_i_32(12, serializer);
-        sse_encode_String(mint, serializer);
-      case WalletError_MintNotConfigured(mint: final mint):
         sse_encode_i_32(13, serializer);
         sse_encode_String(mint, serializer);
-      case WalletError_InvalidMint(mint: final mint):
+      case WalletError_MintNotConfigured(mint: final mint):
         sse_encode_i_32(14, serializer);
+        sse_encode_String(mint, serializer);
+      case WalletError_InvalidMint(mint: final mint):
+        sse_encode_i_32(15, serializer);
         sse_encode_String(mint, serializer);
       case WalletError_InvalidTokenProgram(
         mint: final mint,
         tokenProgram: final tokenProgram,
       ):
-        sse_encode_i_32(15, serializer);
+        sse_encode_i_32(16, serializer);
         sse_encode_String(mint, serializer);
         sse_encode_String(tokenProgram, serializer);
       case WalletError_InvalidPubkey(value: final value):
-        sse_encode_i_32(16, serializer);
+        sse_encode_i_32(17, serializer);
         sse_encode_String(value, serializer);
       case WalletError_InvalidMaxSpendInputs(
         maxInputs: final maxInputs,
         limit: final limit,
       ):
-        sse_encode_i_32(17, serializer);
+        sse_encode_i_32(18, serializer);
         sse_encode_u_64(maxInputs, serializer);
         sse_encode_u_64(limit, serializer);
       case WalletError_InvalidDerivationSignature():
-        sse_encode_i_32(18, serializer);
-      case WalletError_InvalidWalletKeys():
         sse_encode_i_32(19, serializer);
-      case WalletError_SignatureInvalid():
+      case WalletError_InvalidWalletKeys():
         sse_encode_i_32(20, serializer);
+      case WalletError_SignatureInvalid():
+        sse_encode_i_32(21, serializer);
       case WalletError_SignatureCountMismatch(
         expected: final expected,
         got: final got,
       ):
-        sse_encode_i_32(21, serializer);
+        sse_encode_i_32(22, serializer);
         sse_encode_u_64(expected, serializer);
         sse_encode_u_64(got, serializer);
       case WalletError_TransactionOutcomeUnknown(
         signature: final signature,
         message: final message,
       ):
-        sse_encode_i_32(22, serializer);
+        sse_encode_i_32(23, serializer);
         sse_encode_String(signature, serializer);
         sse_encode_String(message, serializer);
       case WalletError_TransactionNotIndexed(
         signature: final signature,
         message: final message,
       ):
-        sse_encode_i_32(23, serializer);
+        sse_encode_i_32(24, serializer);
         sse_encode_String(signature, serializer);
         sse_encode_String(message, serializer);
       case WalletError_ProverPolicyMissing():
-        sse_encode_i_32(24, serializer);
-      case WalletError_ProofMalformed():
         sse_encode_i_32(25, serializer);
-      case WalletError_ProofInvalid():
+      case WalletError_ProofMalformed():
         sse_encode_i_32(26, serializer);
-      case WalletError_WalletClosed():
+      case WalletError_ProofInvalid():
         sse_encode_i_32(27, serializer);
-      case WalletError_Client(message: final message):
+      case WalletError_WalletClosed():
         sse_encode_i_32(28, serializer);
+      case WalletError_Client(message: final message):
+        sse_encode_i_32(29, serializer);
         sse_encode_String(message, serializer);
     }
   }
@@ -5569,20 +5582,26 @@ class WalletImpl extends RustOpaque implements Wallet {
 
   /// `None` when the registry already holds this wallet's address. Fails
   /// with [`WalletError::RegistrationConflict`] when it holds other keys:
-  /// this wallet never replaces them. `priority_fee_lamports` overrides
-  /// [`WalletConfig::priority_fee_lamports`], as on every prepared
-  /// transaction.
+  /// this wallet never replaces them.
   ///
   /// With `enable_merging` the registration also turns merging on, in the
   /// same message. An existing registration is left as it is;
   /// [`Self::prepare_merging`] changes it.
+  ///
+  /// `fee_payer` pays the network fee and the record's rent, this account
+  /// when `None`; another fee payer signs first, before this account.
+  /// `priority_fee_lamports` overrides
+  /// [`WalletConfig::priority_fee_lamports`], as on every prepared
+  /// transaction.
   Future<PreparedTransaction?> prepareRegistration({
-    BigInt? priorityFeeLamports,
     required bool enableMerging,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
   }) => RustLib.instance.api.sprWalletWalletPrepareRegistration(
     that: this,
-    priorityFeeLamports: priorityFeeLamports,
     enableMerging: enableMerging,
+    feePayer: feePayer,
+    priorityFeeLamports: priorityFeeLamports,
   );
 
   /// Build and prove a spend of `mint` (SOL for `None`) on `payments`, in
@@ -5597,7 +5616,8 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// a zero amount with [`WalletError::AmountZero`]. Then, beside the UTXO
   /// selection, an unregistered private recipient fails with
   /// [`WalletError::RecipientNotRegistered`] instead of being paid
-  /// publicly. A public token recipient without an associated token
+  /// publicly, and one whose keys the RPC and the indexer do not both
+  /// hold with [`WalletError::RecipientKeysMismatch`]. A public token recipient without an associated token
   /// account for the mint gets one: the transaction creates it ahead of
   /// the spend, the fee payer pays its rent, and
   /// [`Operation::Spend`]'s `created_token_accounts` names the recipient.
@@ -5718,6 +5738,12 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// `Incomplete` reports unsupported spends or missing metadata rather than
   /// returning an incorrect empty result. Only `Ready` with no entries means
   /// there are no activity rows for this wallet's configured assets.
+  ///
+  /// The RPC's transaction must verify under `signature`, or the call
+  /// fails. Rows are read only from events that transaction emitted, and
+  /// public payments only from an instruction its signers signed; without
+  /// the RPC's transaction the events have no evidence and the result is
+  /// `Incomplete`.
   ///
   /// `openings` are [`PreparedTransaction::output_openings`] of the spend
   /// sent as `signature`, when the application still has it (also after a

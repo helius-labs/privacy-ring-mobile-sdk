@@ -29,7 +29,14 @@ Unreleased.
 * The native wallet is the `spr-wallet` crate of privacy-rings.
   `ActivityEntry.recipients` and `TransactionLookup.payments` are required
   constructor parameters.
-* Pin privacy-rings `9e2c15c` (SDK 0.10.0). Transact and merge instructions
+* `prepareRegistration` takes `feePayer`: another account pays the network
+  fee and the record's rent, and signs first.
+* A private payment fails with `WalletError.recipientKeysMismatch` unless the
+  RPC and the indexer hold the same keys for its recipient.
+* `transaction(signature)` reads only events the confirmed transaction
+  emitted and fails when the RPC returns a transaction the signature did not
+  sign; without the RPC's transaction it returns `incomplete`.
+* Pin privacy-rings `9eb876e` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, then

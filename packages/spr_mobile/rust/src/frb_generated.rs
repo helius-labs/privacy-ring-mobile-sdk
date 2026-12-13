@@ -1435,8 +1435,9 @@ fn wire__spr_wallet__Wallet_prepare_registration_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>,
             >>::sse_decode(&mut deserializer);
-            let api_priority_fee_lamports = <Option<u64>>::sse_decode(&mut deserializer);
             let api_enable_merging = <bool>::sse_decode(&mut deserializer);
+            let api_fee_payer = <Option<String>>::sse_decode(&mut deserializer);
+            let api_priority_fee_lamports = <Option<u64>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, spr_wallet::WalletError>((move || {
@@ -1456,8 +1457,9 @@ fn wire__spr_wallet__Wallet_prepare_registration_impl(
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = spr_wallet::Wallet::prepare_registration(
                         &*api_that_guard,
-                        api_priority_fee_lamports,
                         api_enable_merging,
+                        api_fee_payer,
+                        api_priority_fee_lamports,
                     )?;
                     Ok(output_ok)
                 })())
@@ -2535,6 +2537,9 @@ const _: fn() = || {
             let _: u64 = amount;
         }
         spr_wallet::WalletError::RecipientNotRegistered { recipient } => {
+            let _: String = recipient;
+        }
+        spr_wallet::WalletError::RecipientKeysMismatch { recipient } => {
             let _: String = recipient;
         }
         spr_wallet::WalletError::RegistrationConflict { owner } => {
@@ -3629,22 +3634,28 @@ impl SseDecode for spr_wallet::WalletError {
                 };
             }
             11 => {
+                let mut var_recipient = <String>::sse_decode(deserializer);
+                return spr_wallet::WalletError::RecipientKeysMismatch {
+                    recipient: var_recipient,
+                };
+            }
+            12 => {
                 let mut var_owner = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::RegistrationConflict { owner: var_owner };
             }
-            12 => {
+            13 => {
                 let mut var_mint = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::AssetNotSupported { mint: var_mint };
             }
-            13 => {
+            14 => {
                 let mut var_mint = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::MintNotConfigured { mint: var_mint };
             }
-            14 => {
+            15 => {
                 let mut var_mint = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::InvalidMint { mint: var_mint };
             }
-            15 => {
+            16 => {
                 let mut var_mint = <String>::sse_decode(deserializer);
                 let mut var_tokenProgram = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::InvalidTokenProgram {
@@ -3652,11 +3663,11 @@ impl SseDecode for spr_wallet::WalletError {
                     token_program: var_tokenProgram,
                 };
             }
-            16 => {
+            17 => {
                 let mut var_value = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::InvalidPubkey { value: var_value };
             }
-            17 => {
+            18 => {
                 let mut var_maxInputs = <u64>::sse_decode(deserializer);
                 let mut var_limit = <u64>::sse_decode(deserializer);
                 return spr_wallet::WalletError::InvalidMaxSpendInputs {
@@ -3664,16 +3675,16 @@ impl SseDecode for spr_wallet::WalletError {
                     limit: var_limit,
                 };
             }
-            18 => {
+            19 => {
                 return spr_wallet::WalletError::InvalidDerivationSignature;
             }
-            19 => {
+            20 => {
                 return spr_wallet::WalletError::InvalidWalletKeys;
             }
-            20 => {
+            21 => {
                 return spr_wallet::WalletError::SignatureInvalid;
             }
-            21 => {
+            22 => {
                 let mut var_expected = <u64>::sse_decode(deserializer);
                 let mut var_got = <u64>::sse_decode(deserializer);
                 return spr_wallet::WalletError::SignatureCountMismatch {
@@ -3681,7 +3692,7 @@ impl SseDecode for spr_wallet::WalletError {
                     got: var_got,
                 };
             }
-            22 => {
+            23 => {
                 let mut var_signature = <String>::sse_decode(deserializer);
                 let mut var_message = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::TransactionOutcomeUnknown {
@@ -3689,7 +3700,7 @@ impl SseDecode for spr_wallet::WalletError {
                     message: var_message,
                 };
             }
-            23 => {
+            24 => {
                 let mut var_signature = <String>::sse_decode(deserializer);
                 let mut var_message = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::TransactionNotIndexed {
@@ -3697,19 +3708,19 @@ impl SseDecode for spr_wallet::WalletError {
                     message: var_message,
                 };
             }
-            24 => {
+            25 => {
                 return spr_wallet::WalletError::ProverPolicyMissing;
             }
-            25 => {
+            26 => {
                 return spr_wallet::WalletError::ProofMalformed;
             }
-            26 => {
+            27 => {
                 return spr_wallet::WalletError::ProofInvalid;
             }
-            27 => {
+            28 => {
                 return spr_wallet::WalletError::WalletClosed;
             }
-            28 => {
+            29 => {
                 let mut var_message = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::Client {
                     message: var_message,
@@ -4529,63 +4540,66 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::WalletError> {
             spr_wallet::WalletError::RecipientNotRegistered { recipient } => {
                 [10.into_dart(), recipient.into_into_dart().into_dart()].into_dart()
             }
+            spr_wallet::WalletError::RecipientKeysMismatch { recipient } => {
+                [11.into_dart(), recipient.into_into_dart().into_dart()].into_dart()
+            }
             spr_wallet::WalletError::RegistrationConflict { owner } => {
-                [11.into_dart(), owner.into_into_dart().into_dart()].into_dart()
+                [12.into_dart(), owner.into_into_dart().into_dart()].into_dart()
             }
             spr_wallet::WalletError::AssetNotSupported { mint } => {
-                [12.into_dart(), mint.into_into_dart().into_dart()].into_dart()
-            }
-            spr_wallet::WalletError::MintNotConfigured { mint } => {
                 [13.into_dart(), mint.into_into_dart().into_dart()].into_dart()
             }
-            spr_wallet::WalletError::InvalidMint { mint } => {
+            spr_wallet::WalletError::MintNotConfigured { mint } => {
                 [14.into_dart(), mint.into_into_dart().into_dart()].into_dart()
+            }
+            spr_wallet::WalletError::InvalidMint { mint } => {
+                [15.into_dart(), mint.into_into_dart().into_dart()].into_dart()
             }
             spr_wallet::WalletError::InvalidTokenProgram {
                 mint,
                 token_program,
             } => [
-                15.into_dart(),
+                16.into_dart(),
                 mint.into_into_dart().into_dart(),
                 token_program.into_into_dart().into_dart(),
             ]
             .into_dart(),
             spr_wallet::WalletError::InvalidPubkey { value } => {
-                [16.into_dart(), value.into_into_dart().into_dart()].into_dart()
+                [17.into_dart(), value.into_into_dart().into_dart()].into_dart()
             }
             spr_wallet::WalletError::InvalidMaxSpendInputs { max_inputs, limit } => [
-                17.into_dart(),
+                18.into_dart(),
                 max_inputs.into_into_dart().into_dart(),
                 limit.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            spr_wallet::WalletError::InvalidDerivationSignature => [18.into_dart()].into_dart(),
-            spr_wallet::WalletError::InvalidWalletKeys => [19.into_dart()].into_dart(),
-            spr_wallet::WalletError::SignatureInvalid => [20.into_dart()].into_dart(),
+            spr_wallet::WalletError::InvalidDerivationSignature => [19.into_dart()].into_dart(),
+            spr_wallet::WalletError::InvalidWalletKeys => [20.into_dart()].into_dart(),
+            spr_wallet::WalletError::SignatureInvalid => [21.into_dart()].into_dart(),
             spr_wallet::WalletError::SignatureCountMismatch { expected, got } => [
-                21.into_dart(),
+                22.into_dart(),
                 expected.into_into_dart().into_dart(),
                 got.into_into_dart().into_dart(),
             ]
             .into_dart(),
             spr_wallet::WalletError::TransactionOutcomeUnknown { signature, message } => [
-                22.into_dart(),
-                signature.into_into_dart().into_dart(),
-                message.into_into_dart().into_dart(),
-            ]
-            .into_dart(),
-            spr_wallet::WalletError::TransactionNotIndexed { signature, message } => [
                 23.into_dart(),
                 signature.into_into_dart().into_dart(),
                 message.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            spr_wallet::WalletError::ProverPolicyMissing => [24.into_dart()].into_dart(),
-            spr_wallet::WalletError::ProofMalformed => [25.into_dart()].into_dart(),
-            spr_wallet::WalletError::ProofInvalid => [26.into_dart()].into_dart(),
-            spr_wallet::WalletError::WalletClosed => [27.into_dart()].into_dart(),
+            spr_wallet::WalletError::TransactionNotIndexed { signature, message } => [
+                24.into_dart(),
+                signature.into_into_dart().into_dart(),
+                message.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            spr_wallet::WalletError::ProverPolicyMissing => [25.into_dart()].into_dart(),
+            spr_wallet::WalletError::ProofMalformed => [26.into_dart()].into_dart(),
+            spr_wallet::WalletError::ProofInvalid => [27.into_dart()].into_dart(),
+            spr_wallet::WalletError::WalletClosed => [28.into_dart()].into_dart(),
             spr_wallet::WalletError::Client { message } => {
-                [28.into_dart(), message.into_into_dart().into_dart()].into_dart()
+                [29.into_dart(), message.into_into_dart().into_dart()].into_dart()
             }
             _ => {
                 unimplemented!("");
@@ -5463,77 +5477,81 @@ impl SseEncode for spr_wallet::WalletError {
                 <i32>::sse_encode(10, serializer);
                 <String>::sse_encode(recipient, serializer);
             }
-            spr_wallet::WalletError::RegistrationConflict { owner } => {
+            spr_wallet::WalletError::RecipientKeysMismatch { recipient } => {
                 <i32>::sse_encode(11, serializer);
+                <String>::sse_encode(recipient, serializer);
+            }
+            spr_wallet::WalletError::RegistrationConflict { owner } => {
+                <i32>::sse_encode(12, serializer);
                 <String>::sse_encode(owner, serializer);
             }
             spr_wallet::WalletError::AssetNotSupported { mint } => {
-                <i32>::sse_encode(12, serializer);
-                <String>::sse_encode(mint, serializer);
-            }
-            spr_wallet::WalletError::MintNotConfigured { mint } => {
                 <i32>::sse_encode(13, serializer);
                 <String>::sse_encode(mint, serializer);
             }
-            spr_wallet::WalletError::InvalidMint { mint } => {
+            spr_wallet::WalletError::MintNotConfigured { mint } => {
                 <i32>::sse_encode(14, serializer);
+                <String>::sse_encode(mint, serializer);
+            }
+            spr_wallet::WalletError::InvalidMint { mint } => {
+                <i32>::sse_encode(15, serializer);
                 <String>::sse_encode(mint, serializer);
             }
             spr_wallet::WalletError::InvalidTokenProgram {
                 mint,
                 token_program,
             } => {
-                <i32>::sse_encode(15, serializer);
+                <i32>::sse_encode(16, serializer);
                 <String>::sse_encode(mint, serializer);
                 <String>::sse_encode(token_program, serializer);
             }
             spr_wallet::WalletError::InvalidPubkey { value } => {
-                <i32>::sse_encode(16, serializer);
+                <i32>::sse_encode(17, serializer);
                 <String>::sse_encode(value, serializer);
             }
             spr_wallet::WalletError::InvalidMaxSpendInputs { max_inputs, limit } => {
-                <i32>::sse_encode(17, serializer);
+                <i32>::sse_encode(18, serializer);
                 <u64>::sse_encode(max_inputs, serializer);
                 <u64>::sse_encode(limit, serializer);
             }
             spr_wallet::WalletError::InvalidDerivationSignature => {
-                <i32>::sse_encode(18, serializer);
-            }
-            spr_wallet::WalletError::InvalidWalletKeys => {
                 <i32>::sse_encode(19, serializer);
             }
-            spr_wallet::WalletError::SignatureInvalid => {
+            spr_wallet::WalletError::InvalidWalletKeys => {
                 <i32>::sse_encode(20, serializer);
             }
-            spr_wallet::WalletError::SignatureCountMismatch { expected, got } => {
+            spr_wallet::WalletError::SignatureInvalid => {
                 <i32>::sse_encode(21, serializer);
+            }
+            spr_wallet::WalletError::SignatureCountMismatch { expected, got } => {
+                <i32>::sse_encode(22, serializer);
                 <u64>::sse_encode(expected, serializer);
                 <u64>::sse_encode(got, serializer);
             }
             spr_wallet::WalletError::TransactionOutcomeUnknown { signature, message } => {
-                <i32>::sse_encode(22, serializer);
-                <String>::sse_encode(signature, serializer);
-                <String>::sse_encode(message, serializer);
-            }
-            spr_wallet::WalletError::TransactionNotIndexed { signature, message } => {
                 <i32>::sse_encode(23, serializer);
                 <String>::sse_encode(signature, serializer);
                 <String>::sse_encode(message, serializer);
             }
-            spr_wallet::WalletError::ProverPolicyMissing => {
+            spr_wallet::WalletError::TransactionNotIndexed { signature, message } => {
                 <i32>::sse_encode(24, serializer);
+                <String>::sse_encode(signature, serializer);
+                <String>::sse_encode(message, serializer);
             }
-            spr_wallet::WalletError::ProofMalformed => {
+            spr_wallet::WalletError::ProverPolicyMissing => {
                 <i32>::sse_encode(25, serializer);
             }
-            spr_wallet::WalletError::ProofInvalid => {
+            spr_wallet::WalletError::ProofMalformed => {
                 <i32>::sse_encode(26, serializer);
             }
-            spr_wallet::WalletError::WalletClosed => {
+            spr_wallet::WalletError::ProofInvalid => {
                 <i32>::sse_encode(27, serializer);
             }
-            spr_wallet::WalletError::Client { message } => {
+            spr_wallet::WalletError::WalletClosed => {
                 <i32>::sse_encode(28, serializer);
+            }
+            spr_wallet::WalletError::Client { message } => {
+                <i32>::sse_encode(29, serializer);
                 <String>::sse_encode(message, serializer);
             }
             _ => {

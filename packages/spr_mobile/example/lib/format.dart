@@ -63,6 +63,7 @@ String friendlyError(Object error, {DemoAsset asset = sol}) {
   return switch (error) {
     WalletError_RecipientNotRegistered() =>
       "That account hasn't set up a private wallet yet.",
+    WalletError_RecipientKeysMismatch() => "The servers disagree about that account's private keys. Try again later.",
     WalletError_RegistrationConflict() =>
       'This account is registered with keys from another app.',
     WalletError_InsufficientPrivateBalance(:final available) =>

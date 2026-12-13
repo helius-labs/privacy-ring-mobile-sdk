@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `9e2c15c6ba5b0095447e44379fce7a20bbc9cf40`
+This SDK pins privacy-rings source `9eb876e773cbee77071c95c83af4c51f8b577bc6`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -182,6 +182,8 @@ await wallet.spend(
   Solana transaction, decrypts only that signature's events, and returns every
   asset row. It may read asset and recipient registrations, but never calls
   the transaction/UTXO history pagers or warms the spendable-UTXO cache.
+  Rows come only from events the confirmed transaction emitted, and the call
+  fails when the RPC returns a transaction `signature` did not sign.
   `result.blockTime` is Unix seconds and `result.fee` is the whole Solana
   transaction's network fee in lamports, including priority fees. Both come
   from the existing `getTransaction` response and can be `null` when that
@@ -216,8 +218,9 @@ await wallet.spend(
   never existed: an RPC may prune old transactions. A fresh wallet can read
   deposits, received UTXOs, merges, default-ring sends with authenticatable
   recipient outputs, and public withdrawals without first scanning its input
-  UTXOs. Missing settlement metadata, unsupported spend formats, and
-  recipient-tagged dummy padding without an opening return `incomplete`. The
+  UTXOs. A missing confirmed transaction, an event it did not emit, missing
+  settlement metadata, unsupported spend formats, and recipient-tagged dummy
+  padding without an opening return `incomplete`. The
   last case can occur on an exact-balance private send with no change: a cold
   reader cannot tell that padding from an unreadable recipient UTXO. These
   return no rows.
@@ -330,6 +333,8 @@ await wallet.spend(
 - **Recipients** of a private output are Solana accounts that have
   registered. An unregistered one fails with
   `WalletError.recipientNotRegistered`; a public output pays it publicly.
+  The RPC and the indexer must hold the same keys for a recipient, or the
+  spend fails with `WalletError.recipientKeysMismatch`.
 - **History**: `activity()` lists the transactions that moved this wallet's
   UTXOs, newest first, as `deposit`, `received`, `sent`, `withdrawal` or
   `selfTransfer` (merges and transfers to itself), one entry per asset. The
@@ -382,6 +387,7 @@ Every failure throws one of these `WalletError` variants. Amounts are in base un
 | `utxosAlreadySpent` | | the chain already spent a UTXO the transaction spends: the indexer was behind when it was prepared |
 | `utxosReserved` | `amount` | only UTXOs a prepared spend reserves would cover the amount |
 | `recipientNotRegistered` | `recipient` | the recipient has no shielded address in the registry |
+| `recipientKeysMismatch` | `recipient` | the RPC and the indexer hold different shielded keys for the recipient, or the indexer none |
 | `registrationConflict` | `owner` | the registry holds other keys for this account |
 | `assetNotSupported` | `mint` | the shielded pool has not registered the mint, and this call cannot: a spend, a merge, or a deposit the pool lets only its authority register; or the mint is not an SPL Token or Token-2022 mint |
 | `mintNotConfigured` | `mint` | `WalletConfig.mints` lists mints and this one is not among them |
@@ -503,6 +509,9 @@ sends through the wallet's RPC instead.
   `tx.signers` is `[feePayer, owner]`, and the fee payer's signature is the
   transaction signature. The proof binds the fee payer, so choose it at
   prepare. `spend` always uses this account.
+- `prepareRegistration` takes a `feePayer` too: it pays the network fee and
+  the record's rent, and `tx.signers` is `[feePayer, owner]`. `register`
+  always uses this account.
 - Every `prepare` method, and `register`, `deposit`, `spend`, `setMerging`
   and `merge`, accepts `priorityFeeLamports`: a total priority fee per
   transaction, in lamports. Omitting it uses `WalletConfig.priorityFeeLamports`;
@@ -692,7 +701,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`9e2c15c6ba5b0095447e44379fce7a20bbc9cf40` and the artifacts in
+`9eb876e773cbee77071c95c83af4c51f8b577bc6` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.
