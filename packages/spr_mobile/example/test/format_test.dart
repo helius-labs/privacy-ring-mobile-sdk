@@ -93,11 +93,7 @@ void main() {
     );
     expect(
       approvalText(const Operation.merging(enabled: false)),
-      'Stop merges of your notes',
-    );
-    expect(
-      approvalText(const Operation.custom(programs: [collector])),
-      'Call CWhA…gCdt',
+      'Stop merges of your UTXOs',
     );
   });
 

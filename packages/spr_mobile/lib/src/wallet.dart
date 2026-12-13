@@ -90,17 +90,17 @@ abstract interface class WalletBackend {
 /// never contains key material.
 ///
 /// The wallet keeps no chain state: [balances], [privateBalance], [activity]
-/// and every spend read the wallet's notes from the indexer when they run,
-/// unless `WalletConfig.reuseNotesMs` lets a spend take them from a read
+/// and every spend read the wallet's UTXOs from the indexer when they run,
+/// unless `WalletConfig.reuseUtxosMs` lets a spend take them from a read
 /// made that recently.
-/// Only the notes its prepared spends reserve are kept, in memory, in this
-/// open wallet: the next spend selects other notes until the prepared
+/// Only the UTXOs its prepared spends reserve are kept, in memory, in this
+/// open wallet: the next spend selects other UTXOs until the prepared
 /// spend's outcome is known through [submit] or [confirm], it is [release]d,
 /// or, for an ordinary preparation, it is past its
 /// [PreparedTransaction.lastValidBlockHeight]. Cached and restored preparations
 /// keep their reservations until release or a settled outcome. A spend
-/// that would need a reserved note fails with [WalletError.notesReserved];
-/// [native.TokenBalance.reserved] says how much the reserved notes hold.
+/// that would need a reserved UTXO fails with [WalletError.utxosReserved];
+/// [native.TokenBalance.reserved] says how much the reserved UTXOs hold.
 ///
 /// Every operation runs after the previous one finishes. [close] it when the
 /// application locks or switches accounts.
@@ -142,8 +142,7 @@ class SprWallet {
   /// own networking, which applies its own URL policy. Without one, the
   /// package sends with `package:http`: one connection pool per wallet,
   /// closed with it. It refuses a plaintext URL off loopback in [config]
-  /// before anything else, with [WalletError.rpcUrlInsecure],
-  /// [WalletError.indexerUrlInsecure] or [WalletError.proverUrlInsecure],
+  /// before anything else, with an [ArgumentError] that names the field,
   /// unless [allowInsecureHttp] is set: the indexer sees the wallet's view
   /// tags and a plaintext prover its witnesses, so set it only for a test
   /// cluster. The wallet opens no connection itself either
@@ -172,10 +171,9 @@ class SprWallet {
   /// [WalletError.invalidWalletKeys] unless each private key yields its
   /// public key.
   ///
-  /// Without a [signer], [register], [deposit] and [spend] fail with
-  /// [WalletError.signerMissing]; the `prepare` methods, [submit] and
-  /// [confirm] work. A [signer] for another account fails with
-  /// [WalletError.signerMismatch].
+  /// Without a [signer], [register], [deposit] and [spend] throw a
+  /// [StateError]; the `prepare` methods, [submit] and [confirm] work. A
+  /// [signer] for another account is an [ArgumentError].
   /// [transport] and [allowInsecureHttp] work as in [open].
   static Future<SprWallet> openWithKeys({
     required native.WalletConfig config,
@@ -187,9 +185,10 @@ class SprWallet {
     WalletBackend backend = const _NativeBackend(),
   }) async {
     if (signer != null && signer.publicKey != solanaPublicKey) {
-      throw WalletError.signerMismatch(
-        wallet: solanaPublicKey,
-        signer: signer.publicKey,
+      throw ArgumentError.value(
+        signer.publicKey,
+        'signer',
+        'does not sign for $solanaPublicKey',
       );
     }
     if (transport == null) _refusePlaintext(config, allowInsecureHttp);
@@ -244,26 +243,26 @@ class SprWallet {
   /// `WalletConfig.mints`, or, without the list, the ones it has met.
   ///
   /// Each [native.TokenBalance.amount] is what the indexer has confirmed,
-  /// [native.TokenBalance.reserved] included: the notes this wallet's
+  /// [native.TokenBalance.reserved] included: the UTXOs this wallet's
   /// prepared spends hold, in memory, in this open wallet only. A payment or
   /// change on its way appears once its transaction is confirmed and
   /// indexed. [native.TokenBalance.limits] says the most one spend can take
   /// now per proof width (2, 4, 8 or 16 outputs) without a merge, from the
-  /// unreserved notes. A spend with `k` private outputs uses `k + 1` outputs,
+  /// unreserved UTXOs. A spend with `k` private outputs uses `k + 1` outputs,
   /// its change included, and public outputs take no slot: a withdrawal, a
   /// withdrawal with one private fee, or a send to one wallet reads the entry
   /// with `outputs: 2`, a send to one wallet with a fee the entry with
   /// `outputs: 4`. The limits include any application fee the spend pays.
   Future<List<native.TokenBalance>> balances() => _serial(_wallet.balances);
 
-  /// Read unreserved, nonzero default-ring notes from the indexer now.
-  /// Each note has a stable commitment ID, mint, amount, tree and
-  /// [native.SpendableNote.mergeable] flag. Unresolved assets are omitted, as
-  /// in [balances]. Listing does not reserve notes: restore pending
+  /// Read unreserved, nonzero default-ring UTXOs from the indexer now.
+  /// Each UTXO has a stable commitment ID, mint, amount, tree and
+  /// [native.SpendableUtxo.mergeable] flag. Unresolved assets are omitted, as
+  /// in [balances]. Listing does not reserve UTXOs: restore pending
   /// transactions first, and prevent conflicting spends while planning a run.
   /// Keep IDs scoped to this wallet and deployment.
-  Future<List<native.SpendableNote>> spendableNotes() =>
-      _serial(_wallet.spendableNotes);
+  Future<List<native.SpendableUtxo>> spendableUtxos() =>
+      _serial(_wallet.spendableUtxos);
 
   /// Spendable private balance of [mint], read from the indexer now: zero
   /// for a mint the pool has not registered.
@@ -271,9 +270,9 @@ class SprWallet {
       _serial(() => _wallet.privateBalance(mint: mint));
 
   /// Transaction history, read from the indexer now, newest first: one entry
-  /// per asset each transaction moved. A spend with a note for another
+  /// per asset each transaction moved. A spend with a UTXO for another
   /// wallet is listed as `sent`, for its whole total; one with only public
-  /// outputs, whose notes are all this wallet's own, as `withdrawal`. The
+  /// outputs, whose UTXOs are all this wallet's own, as `withdrawal`. The
   /// indexer does not say which spends were withdrawals. Each row includes
   /// private [native.ActivityEntry.recipients] from non-own output tags.
   /// [native.ActivityEntry.blockTime] is Unix seconds, fetched for a bounded
@@ -316,7 +315,7 @@ class SprWallet {
   );
 
   /// [balances] and [activity] from one read of the indexer, which each of
-  /// them makes on its own, and the assets of notes the read could not count.
+  /// them makes on its own, and the assets of UTXOs the read could not count.
   /// A non-empty [native.WalletOverview.unresolvedAssets] means the balances
   /// and history are incomplete.
   Future<native.WalletOverview> overview() => _serial(_wallet.overview);
@@ -327,7 +326,7 @@ class SprWallet {
   /// Set [enableMerging] to select `PoseidonCtrV1` after register in the same
   /// message. It defaults to `false`. An existing registration still returns
   /// `null`; use [prepareMerging] to enable merging for it. While enabled,
-  /// whoever holds this wallet's nullifier secret and notes can merge them,
+  /// whoever holds this wallet's nullifier secret and UTXOs can merge them,
   /// as described on [prepareMerging].
   /// Every prepare method accepts a total [priorityFeeLamports] in lamports.
   /// When omitted, it uses `WalletConfig.priorityFeeLamports`. The fee is
@@ -344,14 +343,14 @@ class SprWallet {
     ),
   );
 
-  /// Whether this account's user record lets merges of its notes run;
+  /// Whether this account's user record lets merges of its UTXOs run;
   /// `false` before registration.
   Future<bool> mergingEnabled() => _serial(_wallet.mergingEnabled);
 
-  /// Turn merges of this account's notes on or off; this account signs.
+  /// Turn merges of this account's UTXOs on or off; this account signs.
   /// `null` when the record already says so. While merging is on, a merge
   /// proved with this wallet's nullifier secret needs no signature of this
-  /// account: whoever holds the secret and the notes, such as the prover at
+  /// account: whoever holds the secret and the UTXOs, such as the prover at
   /// `WalletConfig.proverUrl`, can merge them. A merge cannot move funds.
   Future<PreparedTransaction?> prepareMerging(
     bool enabled, {
@@ -365,12 +364,12 @@ class SprWallet {
     ),
   );
 
-  /// Combine the smallest notes of [mint] (SOL when null) on one tree into
+  /// Combine the smallest UTXOs of [mint] (SOL when null) on one tree into
   /// one: at most [maxInputs], 24 when null, 52 at most. A spend takes at most
-  /// 40 notes, so merge when it fails with [WalletError.mergeRequired] or
-  /// [WalletError.tooManyInputTrees], then prepare it again. Notes that
+  /// 40 UTXOs, so merge when it fails with [WalletError.mergeRequired] or
+  /// [WalletError.tooManyInputTrees], then prepare it again. UTXOs that
   /// prepared spends reserve are left out, and the merge reserves its own.
-  /// Fails with [WalletError.nothingToMerge] below two notes, and with
+  /// Fails with [WalletError.nothingToMerge] below two UTXOs, and with
   /// [WalletError.mergingDisabled] until [prepareMerging] turned merging on.
   ///
   /// A merge needs no signature of this account: [feePayer] (this account
@@ -384,9 +383,9 @@ class SprWallet {
   /// in [prepareSpend] after the on-chain cache has been verified. The run's
   /// priority cap and expiry are enforced before preparing the transaction.
   ///
-  /// With [cacheTarget], [inputIds] selects exactly those 2–51 notes from
-  /// [spendableNotes] in that order and infers their mint. Do not supply
-  /// [mint] or [maxInputs] with IDs. All notes must be available, unreserved,
+  /// With [cacheTarget], [inputIds] selects exactly those 2–51 UTXOs from
+  /// [spendableUtxos] in that order and infers their mint. Do not supply
+  /// [mint] or [maxInputs] with IDs. All UTXOs must be available, unreserved,
   /// mergeable, of one mint and on the target tree. Selection never
   /// substitutes, truncates or reorders them. Persist this order: the first
   /// input determines the output blinding, so rebuilding preserves the
@@ -462,15 +461,15 @@ class SprWallet {
 
   /// Spend private funds of [mint] (SOL when null) to [outputs], each
   /// recipient a Solana public key, in one transaction and one proof. An
-  /// [native.Output_Private] is a note for a registered wallet; an
+  /// [native.Output_Private] is a UTXO for a registered wallet; an
   /// [native.Output_Public] moves funds to a Solana account, tokens to its
   /// associated token account. The application's own fee is one more private
-  /// output, to its registered collector. Reads the spendable notes, takes
+  /// output, to its registered collector. Reads the spendable UTXOs, takes
   /// the largest first, and has the prover at `WalletConfig.proverUrl` prove
   /// the spend.
   ///
   /// What is public: this account, the asset, each public output's recipient
-  /// and amount, and the Solana address each private output's note is tagged
+  /// and amount, and the Solana address each private output's UTXO is tagged
   /// with on chain. The private amounts and the change are hidden.
   ///
   /// Fails before anything is asked with [WalletError.noOutputs] for an
@@ -482,10 +481,10 @@ class SprWallet {
   /// [native.Operation_Spend.createdTokenAccounts] names the recipient. A
   /// spend with `k` private outputs proves with
   /// `k + 1` outputs, its change included, and public outputs take no slot,
-  /// so it takes at most 40 notes for `k <= 1`, 24 for `k <= 3`, 16 for
+  /// so it takes at most 40 UTXOs for `k <= 1`, 24 for `k <= 3`, 16 for
   /// `k <= 7` and 8 for `k <= 15`, within `WalletConfig.maxSpendInputs`.
   /// Past that it fails with [WalletError.mergeRequired], and with
-  /// [WalletError.tooManyInputTrees] when the notes are on more than two
+  /// [WalletError.tooManyInputTrees] when the UTXOs are on more than two
   /// trees; [native.TokenBalance.limits] says what each width can take now.
   ///
   /// [feePayer] (a Solana public key, such as the application's backend)
@@ -565,11 +564,11 @@ class SprWallet {
   /// wait as [confirm] does. Returns the transaction signature. A send that
   /// fails without the chain's verdict, such as a lost confirmation, is
   /// checked against RPC history and the indexer. A
-  /// note the chain already spent fails with [WalletError.notesAlreadySpent].
+  /// UTXO the chain already spent fails with [WalletError.utxosAlreadySpent].
   ///
-  /// A spend's notes are released once the send has an outcome: spent when
+  /// A spend's UTXOs are released once the send has an outcome: spent when
   /// it landed, free for the next spend when the chain refused it or it
-  /// spent a note the chain already had. An unknown outcome
+  /// spent a UTXO the chain already had. An unknown outcome
   /// ([WalletError.transactionOutcomeUnknown]) does not release them;
   /// reservations still expire at the prepared transaction's last valid
   /// block height.
@@ -583,11 +582,11 @@ class SprWallet {
   /// Wait for a transaction the application sent itself, by its base58
   /// [signature], as [submit] waits for a send whose response was lost:
   /// until Solana confirms it and, for shielded-pool transactions, the
-  /// indexer has it, so the next balance or spend reads the notes it created
+  /// indexer has it, so the next balance or spend reads the UTXOs it created
   /// and not the ones it spent; the chain's error when the chain refused it;
   /// [WalletError.transactionOutcomeUnknown] when history cannot establish
   /// its outcome, even after blockhash expiry. A
-  /// spend's notes are released with every outcome but the unknown one.
+  /// spend's UTXOs are released with every outcome but the unknown one.
   /// Fails with [WalletError.signatureInvalid] unless [signature] is the fee
   /// payer's signature over [PreparedTransaction.message].
   Future<void> confirm(PreparedTransaction transaction, String signature) =>
@@ -595,7 +594,7 @@ class SprWallet {
         () => _wallet.confirm(pending: transaction, signature: signature),
       );
 
-  /// Release the notes [transaction] reserves, for a prepared spend that will
+  /// Release the UTXOs [transaction] reserves, for a prepared spend that will
   /// not be sent, such as one the user declined, so the next spend can select
   /// them. [submit] and [confirm] release them once the outcome is known,
   /// and [register], [deposit] and [spend] release them when the signer
@@ -627,7 +626,10 @@ class SprWallet {
   /// registered.
   Future<String?> register({BigInt? priorityFeeLamports}) => _serial(() async {
     final transaction = await _prepare(
-      _wallet.prepareRegistration(priorityFeeLamports: priorityFeeLamports),
+      _wallet.prepareRegistration(
+        priorityFeeLamports: priorityFeeLamports,
+        enableMerging: false,
+      ),
     );
     return transaction == null ? null : _signAndSubmit(transaction);
   });
@@ -725,7 +727,7 @@ class SprWallet {
     try {
       signature = await _sign(transaction);
     } catch (_) {
-      // Never sent: its notes are free for the next spend.
+      // Never sent: its UTXOs are free for the next spend.
       if (!isClosed) await _wallet.release(pending: transaction);
       rethrow;
     }
@@ -736,11 +738,13 @@ class SprWallet {
   Future<Uint8List> _sign(PreparedTransaction transaction) async {
     final signer = _signer;
     if (signer == null) {
-      throw const WalletError.signerMissing();
+      throw StateError('the wallet was opened without a signer');
     }
     final signers = transaction.signers;
     if (signers.length != 1 || signers.single != solanaPublicKey) {
-      throw WalletError.unexpectedSigners(signers: signers);
+      throw StateError(
+        'the transaction needs other signers: ${signers.join(', ')}',
+      );
     }
     return signer.signMessage(transaction.message, transaction: transaction);
   }
@@ -798,16 +802,17 @@ String _message(Object error) {
 /// The default transport's policy: `https`, or `http` to this device.
 void _refusePlaintext(native.WalletConfig config, bool allowInsecureHttp) {
   if (allowInsecureHttp) return;
-  for (final (url, insecure) in [
-    (config.rpcUrl, (String url) => WalletError.rpcUrlInsecure(url: url)),
-    (
-      config.indexerUrl,
-      (String url) => WalletError.indexerUrlInsecure(url: url),
-    ),
-    (config.proverUrl, (String url) => WalletError.proverUrlInsecure(url: url)),
+  for (final (name, url) in [
+    ('rpcUrl', config.rpcUrl),
+    ('indexerUrl', config.indexerUrl),
+    ('proverUrl', config.proverUrl),
   ]) {
     if (!isSecureUrl(url)) {
-      throw insecure(_redactApiKeys(url));
+      throw ArgumentError.value(
+        _redactApiKeys(url),
+        name,
+        'plaintext off loopback',
+      );
     }
   }
 }

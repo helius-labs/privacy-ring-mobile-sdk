@@ -193,7 +193,7 @@ class Pending implements PreparedTransaction {
   BigInt get priorityFeeLamports => BigInt.zero;
   // Deliberately misleading: checked approvals must come from the UI request.
   @override
-  Operation get operation => const Operation.custom(programs: []);
+  Operation get operation => const Operation.registration();
   @override
   bool get isDisposed => false;
   @override
@@ -314,7 +314,7 @@ void main() {
   );
 
   test(
-    'failed app checks release notes without submitting a signature',
+    'failed app checks release UTXOs without submitting a signature',
     () async {
       final signer = await DemoSigner.fromSeedHex(
         '01' * 32,

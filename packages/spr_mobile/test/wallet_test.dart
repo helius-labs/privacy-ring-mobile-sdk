@@ -110,9 +110,9 @@ class FakeCachedOutput implements CachedOutput {
 class FakeWallet implements Wallet {
   CacheTarget? cachedTarget;
   List<String>? cachedInputIds;
-  List<SpendableNote> notes = [];
+  List<SpendableUtxo> utxos = [];
   @override
-  Future<List<SpendableNote>> spendableNotes() async => notes;
+  Future<List<SpendableUtxo>> spendableUtxos() async => utxos;
   List<CachedOutput>? cachedSpendInputs;
   bool cacheReady = true;
   @override
@@ -593,6 +593,7 @@ void main() {
       url: 'https://rpc.example',
       headers: const {'x-token': 'token'},
       body: Uint8List.fromList([1]),
+      timeoutMs: 29000,
     );
     final opened = FakeBackend(FakeWallet());
     await SprWallet.open(
@@ -624,6 +625,7 @@ void main() {
       url: 'https://rpc.example/?api-key=secret',
       headers: const {},
       body: Uint8List(0),
+      timeoutMs: 29000,
     );
     Future<TransportOutcome> failing(Object error) async {
       final backend = FakeBackend(FakeWallet());
@@ -667,6 +669,7 @@ void main() {
           url: 'https://rpc.example',
           headers: const {},
           body: Uint8List(0),
+          timeoutMs: 29000,
         ),
       );
       expect(outcome.response, isNull);
@@ -699,24 +702,20 @@ void main() {
           proverUrl: prover ?? config.proverUrl,
         );
     const plaintext = 'http://10.0.2.2:8899/?api-key=secret';
-    // The error names the URL without its key.
+    // The error names the field, and the URL without its key.
     const reported = 'http://10.0.2.2:8899/?api-key=redacted';
+    Matcher refuses(String field) => throwsA(
+      isA<ArgumentError>()
+          .having((e) => e.name, 'name', field)
+          .having((e) => e.invalidValue, 'invalidValue', reported),
+    );
     for (final (insecure, error) in [
-      (withUrls(rpc: plaintext), WalletError.rpcUrlInsecure(url: reported)),
-      (
-        withUrls(indexer: plaintext),
-        WalletError.indexerUrlInsecure(url: reported),
-      ),
-      (
-        withUrls(prover: plaintext),
-        WalletError.proverUrlInsecure(url: reported),
-      ),
+      (withUrls(rpc: plaintext), refuses('rpcUrl')),
+      (withUrls(indexer: plaintext), refuses('indexerUrl')),
+      (withUrls(prover: plaintext), refuses('proverUrl')),
     ]) {
       final signer = RecordingSigner();
-      await expectLater(
-        open(insecure, signer: signer),
-        throwsWalletError(error),
-      );
+      await expectLater(open(insecure, signer: signer), error);
       // Before the signer is asked or the native wallet opens.
       expect(signer.requests, isEmpty);
       await open(insecure, allowInsecureHttp: true);
@@ -737,7 +736,7 @@ void main() {
         keys: savedKeys,
         backend: FakeBackend(FakeWallet()),
       ),
-      throwsWalletError(WalletError.indexerUrlInsecure(url: reported)),
+      refuses('indexerUrl'),
     );
     await open(
       withUrls(
@@ -791,6 +790,7 @@ void main() {
         url: 'https://prover.example/policy',
         headers: const {},
         body: Uint8List(0),
+        timeoutMs: 29000,
       ),
     );
     expect(outcome.failure!.message, contains('closed'));
@@ -809,6 +809,7 @@ void main() {
         url: 'http://127.0.0.1:${server.port}/v1/spr',
         headers: const {},
         body: Uint8List(0),
+        timeoutMs: 29000,
       ),
     );
     native
@@ -840,6 +841,7 @@ void main() {
         url: 'https://prover.example/policy',
         headers: const {},
         body: Uint8List(0),
+        timeoutMs: 29000,
       ),
     );
     expect(outcome.failure!.message, contains('closed'));
@@ -851,6 +853,7 @@ void main() {
       url: 'https://rpc.example/?api-key=secret',
       headers: const {'content-type': 'application/json'},
       body: Uint8List.fromList([1, 2]),
+      timeoutMs: 29000,
     );
 
     test('sends the request as it is and returns any status', () async {
@@ -878,6 +881,7 @@ void main() {
         headers: const {},
         body: Uint8List(0),
         maxResponseBytes: max,
+        timeoutMs: 29000,
       );
       final declared = HttpTransport(
         client: MockClient(
@@ -926,6 +930,7 @@ void main() {
           headers: const {},
           body: Uint8List(0),
           maxResponseBytes: max,
+          timeoutMs: 29000,
         );
         Stream<List<int>> resetAfterTwoBytes() async* {
           yield [1, 2];
@@ -963,7 +968,7 @@ void main() {
       }
     }
 
-    TransportRequest within(int? timeoutMs) => TransportRequest(
+    TransportRequest within(int timeoutMs) => TransportRequest(
       method: 'POST',
       url: 'https://prover.example/prove/k',
       headers: const {},
@@ -1005,43 +1010,6 @@ void main() {
       expect(DateTime.now().difference(started).inMilliseconds, lessThan(170));
       expect((await dripping.send(within(1000))).body, [1, 2, 3]);
     });
-
-    test(
-      'without timeoutMs, fails a body that stalls, not one that keeps moving',
-      () async {
-        final stalled = HttpTransport(
-          stall: const Duration(milliseconds: 100),
-          client: MockClient.streaming(
-            (_, _) async => http.StreamedResponse(
-              // One byte, then nothing: the body never ends.
-              (StreamController<List<int>>()..add([1])).stream,
-              200,
-              contentLength: 3,
-            ),
-          ),
-        );
-        await expectLater(
-          stalled.send(within(null)),
-          throwsA(
-            isA<TransportResponseLost>()
-                .having((e) => e.status, 'status', 200)
-                .having((e) => e.cause, 'cause', isA<TimeoutException>()),
-          ),
-        );
-        final moving = HttpTransport(
-          stall: const Duration(milliseconds: 100),
-          client: MockClient.streaming(
-            (_, _) async => http.StreamedResponse(slowly(), 200),
-          ),
-        );
-        final started = DateTime.now();
-        expect((await moving.send(within(null))).body, [1, 2, 3]);
-        expect(
-          DateTime.now().difference(started).inMilliseconds,
-          greaterThan(100),
-        );
-      },
-    );
 
     test('isSecureUrl allows https and http to this device only', () {
       for (final url in [
@@ -1086,7 +1054,7 @@ void main() {
       wallet.spend(
         outputs: [Output.private(recipient: 'Recipient', amount: BigInt.one)],
       ),
-      throwsWalletError(const WalletError.signerMissing()),
+      throwsStateError,
     );
     expect(native.submitted, isEmpty);
   });
@@ -1115,13 +1083,11 @@ void main() {
         signer: signer,
         backend: FakeBackend(FakeWallet()),
       ),
-      throwsWalletError(
-        const WalletError.signerMismatch(wallet: 'Other', signer: owner),
-      ),
+      throwsArgumentError,
     );
   });
 
-  test('releases the notes of a spend that is never sent', () async {
+  test('releases the UTXOs of a spend that is never sent', () async {
     final native = FakeWallet();
     final wallet = await SprWallet.open(
       config: config,
@@ -1288,19 +1254,19 @@ void main() {
   );
 
   test(
-    'note listing and explicit merges preserve the selected order while queued',
+    'UTXO listing and explicit merges preserve the selected order while queued',
     () async {
       final (wallet, native, _, _) = await openWallet();
       native.merging = true;
-      native.notes = [
-        SpendableNote(
+      native.utxos = [
+        SpendableUtxo(
           id: 'b' * 64,
           mint: null,
           amount: BigInt.from(8),
           treeId: 3,
           mergeable: true,
         ),
-        SpendableNote(
+        SpendableUtxo(
           id: 'a' * 64,
           mint: null,
           amount: BigInt.from(5),
@@ -1308,8 +1274,8 @@ void main() {
           mergeable: true,
         ),
       ];
-      final notes = await wallet.spendableNotes();
-      expect(notes, native.notes);
+      final utxos = await wallet.spendableUtxos();
+      expect(utxos, native.utxos);
       final target = CacheTarget(
         sponsor: 'Sponsor',
         nonce: BigInt.one,
@@ -1321,7 +1287,7 @@ void main() {
       );
       native.holdBalances = Completer();
       final scan = wallet.balances();
-      final ids = notes.map((note) => note.id).toList();
+      final ids = utxos.map((utxo) => utxo.id).toList();
       final merge = wallet.prepareMerge(cacheTarget: target, inputIds: ids);
       ids[0] = 'c' * 64;
       native.holdBalances!.complete();
@@ -1434,9 +1400,7 @@ void main() {
       wallet.spend(
         outputs: [Output.private(recipient: 'Recipient', amount: BigInt.one)],
       ),
-      throwsWalletError(
-        const WalletError.unexpectedSigners(signers: [owner, 'SomeoneElse']),
-      ),
+      throwsStateError,
     );
     expect(signer.requests, hasLength(1), reason: 'only the open was signed');
     expect(native.submitted, isEmpty);
@@ -1476,7 +1440,7 @@ void main() {
     expect(native.submitted, hasLength(1));
   });
 
-  test('turns merging on once, then merges the notes it names', () async {
+  test('turns merging on once, then merges the UTXOs it names', () async {
     final (wallet, native, signer, _) = await openWallet();
     await expectLater(
       wallet.merge(),

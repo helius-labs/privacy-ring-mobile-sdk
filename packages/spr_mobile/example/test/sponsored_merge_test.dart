@@ -211,10 +211,10 @@ void main() {
         store,
         _UnusedChecks(),
       );
-      wallet.notes = [
+      wallet.utxos = [
         for (var i = 0; i < 4; i++)
-          SpendableNote(
-            id: 'note-$i',
+          SpendableUtxo(
+            id: 'utxo-$i',
             mint: null,
             amount: BigInt.from(10),
             treeId: i ~/ 2,
@@ -223,30 +223,30 @@ void main() {
       ];
       await expectLater(flow.start(rounds: 2, treeId: 0), throwsStateError);
       expect(backend.runs, 0);
-      wallet.notes = [
+      wallet.utxos = [
         for (var i = 0; i < 5; i++)
-          SpendableNote(
-            id: 'note-$i',
+          SpendableUtxo(
+            id: 'utxo-$i',
             mint: null,
             amount: BigInt.from(10),
             treeId: 0,
             mergeable: true,
           ),
-        SpendableNote(
+        SpendableUtxo(
           id: 'data',
           mint: null,
           amount: BigInt.one,
           treeId: 0,
           mergeable: false,
         ),
-        SpendableNote(
+        SpendableUtxo(
           id: 'other-mint',
           mint: 'token',
           amount: BigInt.one,
           treeId: 0,
           mergeable: true,
         ),
-        SpendableNote(
+        SpendableUtxo(
           id: 'other-tree',
           mint: null,
           amount: BigInt.one,
@@ -256,8 +256,8 @@ void main() {
       ];
       await flow.start(rounds: 2, treeId: 0, maxInputs: 4);
       expect(store.data!['inputIds'], [
-        ['note-0', 'note-1', 'note-2'],
-        ['note-3', 'note-4'],
+        ['utxo-0', 'utxo-1', 'utxo-2'],
+        ['utxo-3', 'utxo-4'],
       ]);
     },
   );
@@ -275,10 +275,10 @@ void main() {
     );
     await flow.start(rounds: 2, treeId: 0, maxInputs: 2);
     final plan = jsonDecode(jsonEncode(store.data!['inputIds']));
-    wallet.notes.insert(
+    wallet.utxos.insert(
       0,
-      SpendableNote(
-        id: 'new-small-note',
+      SpendableUtxo(
+        id: 'new-small-utxo',
         mint: null,
         amount: BigInt.one,
         treeId: 0,
@@ -375,10 +375,10 @@ class _Wallet implements SprWallet {
   bool unknown = false, replayFails = false;
   final submissions = <List<int>>[];
   final selections = <List<String>>[];
-  List<SpendableNote> notes = [
+  List<SpendableUtxo> utxos = [
     for (var i = 0; i < 4; i++)
-      SpendableNote(
-        id: 'note-$i',
+      SpendableUtxo(
+        id: 'utxo-$i',
         mint: null,
         amount: BigInt.from(10 + i),
         treeId: 0,
@@ -386,7 +386,7 @@ class _Wallet implements SprWallet {
       ),
   ];
   @override
-  Future<List<SpendableNote>> spendableNotes() async => notes;
+  Future<List<SpendableUtxo>> spendableUtxos() async => utxos;
   @override
   String get solanaPublicKey => 'owner';
   @override
@@ -436,7 +436,7 @@ class _Wallet implements SprWallet {
   ) async {
     expect(transaction.message, [1, 2, 3]);
     submissions.add(signatures.single);
-    if (replayFails) throw const WalletError.notesAlreadySpent();
+    if (replayFails) throw const WalletError.utxosAlreadySpent();
     return base58Encode(signatures.single);
   }
 

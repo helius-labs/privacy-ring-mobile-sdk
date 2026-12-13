@@ -11,17 +11,12 @@ class AppTransport {
   /// key, is left out.
   final sent = <String>[];
 
-  static const _timeout = Duration(seconds: 30);
-
   Future<TransportResponse> send(TransportRequest request) async {
     final clock = Stopwatch()..start();
     final url = Uri.parse(request.url);
     sent.add('${request.method} ${url.path}');
-    // The wallet's own bound when it sets one, such as for a proof.
-    final timeout = switch (request.timeoutMs) {
-      final ms? => Duration(milliseconds: ms),
-      null => _timeout,
-    };
+    // The wallet's bound, which covers the whole request, body included.
+    final timeout = Duration(milliseconds: request.timeoutMs);
     final response = await _client
         .send(
           http.Request(request.method, url)
@@ -34,10 +29,7 @@ class AppTransport {
       return TransportResponse(
         status: response.statusCode,
         headers: response.headers,
-        // The wallet's bound covers the whole request, body included.
-        body: await (request.timeoutMs == null
-            ? body
-            : body.timeout(timeout - clock.elapsed)),
+        body: await body.timeout(timeout - clock.elapsed),
       );
     } catch (error) {
       // The server has the request, and a proof request must not be sent

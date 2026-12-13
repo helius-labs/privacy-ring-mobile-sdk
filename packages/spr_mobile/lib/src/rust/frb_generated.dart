@@ -70,7 +70,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => 1305235748;
+  int get rustContentHash => 1641469039;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -200,7 +200,7 @@ abstract class RustLibApi extends BaseApi {
   Future<PreparedTransaction?> sprWalletWalletPrepareRegistration({
     required Wallet that,
     BigInt? priorityFeeLamports,
-    bool? enableMerging,
+    required bool enableMerging,
   });
 
   Future<PreparedTransaction> sprWalletWalletPrepareSpend({
@@ -237,7 +237,7 @@ abstract class RustLibApi extends BaseApi {
 
   Future<String> sprWalletWalletShieldedAddress({required Wallet that});
 
-  Future<List<SpendableNote>> sprWalletWalletSpendableNotes({
+  Future<List<SpendableUtxo>> sprWalletWalletSpendableUtxos({
     required Wallet that,
   });
 
@@ -1297,7 +1297,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Future<PreparedTransaction?> sprWalletWalletPrepareRegistration({
     required Wallet that,
     BigInt? priorityFeeLamports,
-    bool? enableMerging,
+    required bool enableMerging,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -1308,7 +1308,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
-          sse_encode_opt_box_autoadd_bool(enableMerging, serializer);
+          sse_encode_bool(enableMerging, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1614,7 +1614,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<List<SpendableNote>> sprWalletWalletSpendableNotes({
+  Future<List<SpendableUtxo>> sprWalletWalletSpendableUtxos({
     required Wallet that,
   }) {
     return handler.executeNormal(
@@ -1633,19 +1633,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_list_spendable_note,
+          decodeSuccessData: sse_decode_list_spendable_utxo,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprWalletWalletSpendableNotesConstMeta,
+        constMeta: kSprWalletWalletSpendableUtxosConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprWalletWalletSpendableNotesConstMeta =>
+  TaskConstMeta get kSprWalletWalletSpendableUtxosConstMeta =>
       const TaskConstMeta(
-        debugName: "Wallet_spendable_notes",
+        debugName: "Wallet_spendable_utxos",
         argNames: ["that"],
       );
 
@@ -2473,9 +2473,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<SpendableNote> dco_decode_list_spendable_note(dynamic raw) {
+  List<SpendableUtxo> dco_decode_list_spendable_utxo(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_spendable_note).toList();
+    return (raw as List<dynamic>).map(dco_decode_spendable_utxo).toList();
   }
 
   @protected
@@ -2527,8 +2527,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           mint: dco_decode_opt_String(raw[1]),
           amount: dco_decode_u_64(raw[2]),
         );
-      case 5:
-        return Operation_Custom(programs: dco_decode_list_String(raw[1]));
       default:
         throw Exception("unreachable");
     }
@@ -2708,12 +2706,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SpendableNote dco_decode_spendable_note(dynamic raw) {
+  SpendableUtxo dco_decode_spendable_utxo(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
     if (arr.length != 5)
       throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return SpendableNote(
+    return SpendableUtxo(
       id: dco_decode_String(arr[0]),
       mint: dco_decode_opt_String(arr[1]),
       amount: dco_decode_u_64(arr[2]),
@@ -2731,7 +2729,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return TokenBalance(
       mint: dco_decode_opt_String(arr[0]),
       amount: dco_decode_u_64(arr[1]),
-      notes: dco_decode_u_64(arr[2]),
+      utxos: dco_decode_u_64(arr[2]),
       reserved: dco_decode_u_64(arr[3]),
       limits: dco_decode_list_spend_limit(arr[4]),
     );
@@ -2810,7 +2808,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       headers: dco_decode_Map_String_String_None(arr[2]),
       body: dco_decode_list_prim_u_8_strict(arr[3]),
       maxResponseBytes: dco_decode_opt_box_autoadd_u_32(arr[4]),
-      timeoutMs: dco_decode_opt_box_autoadd_u_32(arr[5]),
+      timeoutMs: dco_decode_u_32(arr[5]),
     );
   }
 
@@ -2888,7 +2886,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       proverTeeNetwork: dco_decode_opt_box_autoadd_prover_tee_network(arr[3]),
       proverSyncOnly: dco_decode_opt_box_autoadd_bool(arr[4]),
       maxSpendInputs: dco_decode_opt_box_autoadd_u_32(arr[5]),
-      reuseNotesMs: dco_decode_opt_box_autoadd_u_64(arr[6]),
+      reuseUtxosMs: dco_decode_opt_box_autoadd_u_64(arr[6]),
       mints: dco_decode_opt_list_mint_config(arr[7]),
       priorityFeeLamports: dco_decode_opt_box_autoadd_u_64(arr[8]),
     );
@@ -2927,9 +2925,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           rpcSlot: dco_decode_u_64(raw[2]),
         );
       case 8:
-        return WalletError_NotesAlreadySpent();
+        return WalletError_UtxosAlreadySpent();
       case 9:
-        return WalletError_NotesReserved(amount: dco_decode_u_64(raw[1]));
+        return WalletError_UtxosReserved(amount: dco_decode_u_64(raw[1]));
       case 10:
         return WalletError_RecipientNotRegistered(
           recipient: dco_decode_String(raw[1]),
@@ -2961,16 +2959,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 19:
         return WalletError_InvalidWalletKeys();
       case 20:
-        return WalletError_TransportFailed(message: dco_decode_String(raw[1]));
-      case 21:
         return WalletError_SignatureInvalid();
-      case 22:
+      case 21:
         return WalletError_SignatureCountMismatch(
           expected: dco_decode_u_64(raw[1]),
           got: dco_decode_u_64(raw[2]),
         );
-      case 23:
+      case 22:
         return WalletError_TransactionOutcomeUnknown(
+          signature: dco_decode_String(raw[1]),
+          message: dco_decode_String(raw[2]),
+        );
+      case 23:
+        return WalletError_TransactionNotIndexed(
           signature: dco_decode_String(raw[1]),
           message: dco_decode_String(raw[2]),
         );
@@ -2981,36 +2982,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 26:
         return WalletError_ProofInvalid();
       case 27:
-        return WalletError_UnsupportedCircuit();
-      case 28:
-        return WalletError_RpcUrlInsecure(url: dco_decode_String(raw[1]));
-      case 29:
-        return WalletError_IndexerUrlInsecure(url: dco_decode_String(raw[1]));
-      case 30:
-        return WalletError_ProverUrlInsecure(url: dco_decode_String(raw[1]));
-      case 31:
-        return WalletError_PoseidonInputCountInvalid(
-          count: dco_decode_u_64(raw[1]),
-        );
-      case 32:
-        return WalletError_PoseidonInputLengthInvalid(
-          index: dco_decode_u_64(raw[1]),
-          length: dco_decode_u_64(raw[2]),
-        );
-      case 33:
-        return WalletError_SignerMissing();
-      case 34:
-        return WalletError_SignerMismatch(
-          wallet: dco_decode_String(raw[1]),
-          signer: dco_decode_String(raw[2]),
-        );
-      case 35:
-        return WalletError_UnexpectedSigners(
-          signers: dco_decode_list_String(raw[1]),
-        );
-      case 36:
         return WalletError_WalletClosed();
-      case 37:
+      case 28:
         return WalletError_Client(message: dco_decode_String(raw[1]));
       default:
         throw Exception("unreachable");
@@ -3536,15 +3509,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<SpendableNote> sse_decode_list_spendable_note(
+  List<SpendableUtxo> sse_decode_list_spendable_utxo(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <SpendableNote>[];
+    var ans_ = <SpendableUtxo>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_spendable_note(deserializer));
+      ans_.add(sse_decode_spendable_utxo(deserializer));
     }
     return ans_;
   }
@@ -3618,9 +3591,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         var var_mint = sse_decode_opt_String(deserializer);
         var var_amount = sse_decode_u_64(deserializer);
         return Operation_Merge(mint: var_mint, amount: var_amount);
-      case 5:
-        var var_programs = sse_decode_list_String(deserializer);
-        return Operation_Custom(programs: var_programs);
       default:
         throw UnimplementedError('');
     }
@@ -3879,14 +3849,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SpendableNote sse_decode_spendable_note(SseDeserializer deserializer) {
+  SpendableUtxo sse_decode_spendable_utxo(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
     var var_mint = sse_decode_opt_String(deserializer);
     var var_amount = sse_decode_u_64(deserializer);
     var var_treeId = sse_decode_u_16(deserializer);
     var var_mergeable = sse_decode_bool(deserializer);
-    return SpendableNote(
+    return SpendableUtxo(
       id: var_id,
       mint: var_mint,
       amount: var_amount,
@@ -3900,13 +3870,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_mint = sse_decode_opt_String(deserializer);
     var var_amount = sse_decode_u_64(deserializer);
-    var var_notes = sse_decode_u_64(deserializer);
+    var var_utxos = sse_decode_u_64(deserializer);
     var var_reserved = sse_decode_u_64(deserializer);
     var var_limits = sse_decode_list_spend_limit(deserializer);
     return TokenBalance(
       mint: var_mint,
       amount: var_amount,
-      notes: var_notes,
+      utxos: var_utxos,
       reserved: var_reserved,
       limits: var_limits,
     );
@@ -3989,7 +3959,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_headers = sse_decode_Map_String_String_None(deserializer);
     var var_body = sse_decode_list_prim_u_8_strict(deserializer);
     var var_maxResponseBytes = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_timeoutMs = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_timeoutMs = sse_decode_u_32(deserializer);
     return TransportRequest(
       method: var_method,
       url: var_url,
@@ -4069,7 +4039,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     );
     var var_proverSyncOnly = sse_decode_opt_box_autoadd_bool(deserializer);
     var var_maxSpendInputs = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_reuseNotesMs = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_reuseUtxosMs = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_mints = sse_decode_opt_list_mint_config(deserializer);
     var var_priorityFeeLamports = sse_decode_opt_box_autoadd_u_64(deserializer);
     return WalletConfig(
@@ -4079,7 +4049,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       proverTeeNetwork: var_proverTeeNetwork,
       proverSyncOnly: var_proverSyncOnly,
       maxSpendInputs: var_maxSpendInputs,
-      reuseNotesMs: var_reuseNotesMs,
+      reuseUtxosMs: var_reuseUtxosMs,
       mints: var_mints,
       priorityFeeLamports: var_priorityFeeLamports,
     );
@@ -4129,10 +4099,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           rpcSlot: var_rpcSlot,
         );
       case 8:
-        return WalletError_NotesAlreadySpent();
+        return WalletError_UtxosAlreadySpent();
       case 9:
         var var_amount = sse_decode_u_64(deserializer);
-        return WalletError_NotesReserved(amount: var_amount);
+        return WalletError_UtxosReserved(amount: var_amount);
       case 10:
         var var_recipient = sse_decode_String(deserializer);
         return WalletError_RecipientNotRegistered(recipient: var_recipient);
@@ -4170,21 +4140,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 19:
         return WalletError_InvalidWalletKeys();
       case 20:
-        var var_message = sse_decode_String(deserializer);
-        return WalletError_TransportFailed(message: var_message);
-      case 21:
         return WalletError_SignatureInvalid();
-      case 22:
+      case 21:
         var var_expected = sse_decode_u_64(deserializer);
         var var_got = sse_decode_u_64(deserializer);
         return WalletError_SignatureCountMismatch(
           expected: var_expected,
           got: var_got,
         );
-      case 23:
+      case 22:
         var var_signature = sse_decode_String(deserializer);
         var var_message = sse_decode_String(deserializer);
         return WalletError_TransactionOutcomeUnknown(
+          signature: var_signature,
+          message: var_message,
+        );
+      case 23:
+        var var_signature = sse_decode_String(deserializer);
+        var var_message = sse_decode_String(deserializer);
+        return WalletError_TransactionNotIndexed(
           signature: var_signature,
           message: var_message,
         );
@@ -4195,41 +4169,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 26:
         return WalletError_ProofInvalid();
       case 27:
-        return WalletError_UnsupportedCircuit();
-      case 28:
-        var var_url = sse_decode_String(deserializer);
-        return WalletError_RpcUrlInsecure(url: var_url);
-      case 29:
-        var var_url = sse_decode_String(deserializer);
-        return WalletError_IndexerUrlInsecure(url: var_url);
-      case 30:
-        var var_url = sse_decode_String(deserializer);
-        return WalletError_ProverUrlInsecure(url: var_url);
-      case 31:
-        var var_count = sse_decode_u_64(deserializer);
-        return WalletError_PoseidonInputCountInvalid(count: var_count);
-      case 32:
-        var var_index = sse_decode_u_64(deserializer);
-        var var_length = sse_decode_u_64(deserializer);
-        return WalletError_PoseidonInputLengthInvalid(
-          index: var_index,
-          length: var_length,
-        );
-      case 33:
-        return WalletError_SignerMissing();
-      case 34:
-        var var_wallet = sse_decode_String(deserializer);
-        var var_signer = sse_decode_String(deserializer);
-        return WalletError_SignerMismatch(
-          wallet: var_wallet,
-          signer: var_signer,
-        );
-      case 35:
-        var var_signers = sse_decode_list_String(deserializer);
-        return WalletError_UnexpectedSigners(signers: var_signers);
-      case 36:
         return WalletError_WalletClosed();
-      case 37:
+      case 28:
         var var_message = sse_decode_String(deserializer);
         return WalletError_Client(message: var_message);
       default:
@@ -4785,14 +4726,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_spendable_note(
-    List<SpendableNote> self,
+  void sse_encode_list_spendable_utxo(
+    List<SpendableUtxo> self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
-      sse_encode_spendable_note(item, serializer);
+      sse_encode_spendable_utxo(item, serializer);
     }
   }
 
@@ -4858,9 +4799,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(4, serializer);
         sse_encode_opt_String(mint, serializer);
         sse_encode_u_64(amount, serializer);
-      case Operation_Custom(programs: final programs):
-        sse_encode_i_32(5, serializer);
-        sse_encode_list_String(programs, serializer);
     }
   }
 
@@ -5105,7 +5043,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_spendable_note(SpendableNote self, SseSerializer serializer) {
+  void sse_encode_spendable_utxo(SpendableUtxo self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_opt_String(self.mint, serializer);
@@ -5119,7 +5057,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_String(self.mint, serializer);
     sse_encode_u_64(self.amount, serializer);
-    sse_encode_u_64(self.notes, serializer);
+    sse_encode_u_64(self.utxos, serializer);
     sse_encode_u_64(self.reserved, serializer);
     sse_encode_list_spend_limit(self.limits, serializer);
   }
@@ -5191,7 +5129,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_Map_String_String_None(self.headers, serializer);
     sse_encode_list_prim_u_8_strict(self.body, serializer);
     sse_encode_opt_box_autoadd_u_32(self.maxResponseBytes, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.timeoutMs, serializer);
+    sse_encode_u_32(self.timeoutMs, serializer);
   }
 
   @protected
@@ -5262,7 +5200,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     );
     sse_encode_opt_box_autoadd_bool(self.proverSyncOnly, serializer);
     sse_encode_opt_box_autoadd_u_32(self.maxSpendInputs, serializer);
-    sse_encode_opt_box_autoadd_u_64(self.reuseNotesMs, serializer);
+    sse_encode_opt_box_autoadd_u_64(self.reuseUtxosMs, serializer);
     sse_encode_opt_list_mint_config(self.mints, serializer);
     sse_encode_opt_box_autoadd_u_64(self.priorityFeeLamports, serializer);
   }
@@ -5308,9 +5246,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(7, serializer);
         sse_encode_u_64(indexerSlot, serializer);
         sse_encode_u_64(rpcSlot, serializer);
-      case WalletError_NotesAlreadySpent():
+      case WalletError_UtxosAlreadySpent():
         sse_encode_i_32(8, serializer);
-      case WalletError_NotesReserved(amount: final amount):
+      case WalletError_UtxosReserved(amount: final amount):
         sse_encode_i_32(9, serializer);
         sse_encode_u_64(amount, serializer);
       case WalletError_RecipientNotRegistered(recipient: final recipient):
@@ -5349,19 +5287,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(18, serializer);
       case WalletError_InvalidWalletKeys():
         sse_encode_i_32(19, serializer);
-      case WalletError_TransportFailed(message: final message):
-        sse_encode_i_32(20, serializer);
-        sse_encode_String(message, serializer);
       case WalletError_SignatureInvalid():
-        sse_encode_i_32(21, serializer);
+        sse_encode_i_32(20, serializer);
       case WalletError_SignatureCountMismatch(
         expected: final expected,
         got: final got,
       ):
-        sse_encode_i_32(22, serializer);
+        sse_encode_i_32(21, serializer);
         sse_encode_u_64(expected, serializer);
         sse_encode_u_64(got, serializer);
       case WalletError_TransactionOutcomeUnknown(
+        signature: final signature,
+        message: final message,
+      ):
+        sse_encode_i_32(22, serializer);
+        sse_encode_String(signature, serializer);
+        sse_encode_String(message, serializer);
+      case WalletError_TransactionNotIndexed(
         signature: final signature,
         message: final message,
       ):
@@ -5374,43 +5316,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(25, serializer);
       case WalletError_ProofInvalid():
         sse_encode_i_32(26, serializer);
-      case WalletError_UnsupportedCircuit():
-        sse_encode_i_32(27, serializer);
-      case WalletError_RpcUrlInsecure(url: final url):
-        sse_encode_i_32(28, serializer);
-        sse_encode_String(url, serializer);
-      case WalletError_IndexerUrlInsecure(url: final url):
-        sse_encode_i_32(29, serializer);
-        sse_encode_String(url, serializer);
-      case WalletError_ProverUrlInsecure(url: final url):
-        sse_encode_i_32(30, serializer);
-        sse_encode_String(url, serializer);
-      case WalletError_PoseidonInputCountInvalid(count: final count):
-        sse_encode_i_32(31, serializer);
-        sse_encode_u_64(count, serializer);
-      case WalletError_PoseidonInputLengthInvalid(
-        index: final index,
-        length: final length,
-      ):
-        sse_encode_i_32(32, serializer);
-        sse_encode_u_64(index, serializer);
-        sse_encode_u_64(length, serializer);
-      case WalletError_SignerMissing():
-        sse_encode_i_32(33, serializer);
-      case WalletError_SignerMismatch(
-        wallet: final wallet,
-        signer: final signer,
-      ):
-        sse_encode_i_32(34, serializer);
-        sse_encode_String(wallet, serializer);
-        sse_encode_String(signer, serializer);
-      case WalletError_UnexpectedSigners(signers: final signers):
-        sse_encode_i_32(35, serializer);
-        sse_encode_list_String(signers, serializer);
       case WalletError_WalletClosed():
-        sse_encode_i_32(36, serializer);
+        sse_encode_i_32(27, serializer);
       case WalletError_Client(message: final message):
-        sse_encode_i_32(37, serializer);
+        sse_encode_i_32(28, serializer);
         sse_encode_String(message, serializer);
     }
   }
@@ -5599,10 +5508,10 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// Wait for a transaction the application sent itself, as
   /// [`Self::submit`] waits for a send whose response was lost: until Solana
   /// confirms it and, for shielded-pool transactions, the indexer has it,
-  /// so the next balance or spend reads the notes it created and not the
+  /// so the next balance or spend reads the UTXOs it created and not the
   /// ones it spent; the chain's error when the chain refused it;
   /// [`WalletError::TransactionOutcomeUnknown`] when history cannot
-  /// establish its outcome, even after blockhash expiry. A spend's notes
+  /// establish its outcome, even after blockhash expiry. A spend's UTXOs
   /// are released with every outcome but the unknown one.
   ///
   /// `signature` is the transaction signature, the fee payer's; it is
@@ -5629,21 +5538,21 @@ class WalletImpl extends RustOpaque implements Wallet {
     pending: pending,
   );
 
-  /// Whether this account's user record lets merges of its notes run.
+  /// Whether this account's user record lets merges of its UTXOs run.
   /// `false` before registration.
   Future<bool> mergingEnabled() =>
       RustLib.instance.api.sprWalletWalletMergingEnabled(that: this);
 
   /// [`Self::balances`] and [`Self::activity`] from one read of the
-  /// indexer, and the assets of notes that could not be included in either.
+  /// indexer, and the assets of UTXOs that could not be included in either.
   Future<WalletOverview> overview() =>
       RustLib.instance.api.sprWalletWalletOverview(that: this);
 
   /// Build an unsigned `CreateCache` and `MergeTransact`, the cache creation
   /// idempotent and in every round.
   ///
-  /// Notes come from the target's one tree. With `input_ids`, use exactly
-  /// those notes in that order, infer the mint, and reject `mint` or
+  /// UTXOs come from the target's one tree. With `input_ids`, use exactly
+  /// those UTXOs in that order, infer the mint, and reject `mint` or
   /// `max_inputs`. Missing or reserved inputs fail rather than selecting
   /// replacements. Save the ordered IDs with the run.
   Future<PreparedTransaction> prepareCachedMerge({
@@ -5699,11 +5608,11 @@ class WalletImpl extends RustOpaque implements Wallet {
     priorityFeeLamports: priorityFeeLamports,
   );
 
-  /// Build and prove a merge of the smallest notes of `mint` (SOL for
+  /// Build and prove a merge of the smallest UTXOs of `mint` (SOL for
   /// `None`) on one tree into one: at most `max_inputs` of them, 24 when
-  /// `None`, 51 at most. Notes that prepared spends reserve are left out,
+  /// `None`, 51 at most. UTXOs that prepared spends reserve are left out,
   /// and the merge reserves its own. Fails with
-  /// [`WalletError::NothingToMerge`] below two notes, and with
+  /// [`WalletError::NothingToMerge`] below two UTXOs, and with
   /// [`WalletError::MergingDisabled`] unless [`Self::prepare_merging`] turned
   /// merging on.
   ///
@@ -5725,10 +5634,10 @@ class WalletImpl extends RustOpaque implements Wallet {
     priorityFeeLamports: priorityFeeLamports,
   );
 
-  /// Turn merges of this account's notes on or off; this account signs.
+  /// Turn merges of this account's UTXOs on or off; this account signs.
   /// `None` when the record already says so. While merging is on, a merge
   /// proved with this wallet's nullifier secret is valid without this
-  /// account's signature: whoever holds the secret and the notes, such as
+  /// account's signature: whoever holds the secret and the UTXOs, such as
   /// the prover of its spends, can merge them. It cannot move funds.
   Future<PreparedTransaction?> prepareMerging({
     required bool enabled,
@@ -5745,13 +5654,12 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// [`WalletConfig::priority_fee_lamports`], as on every prepared
   /// transaction.
   ///
-  /// When `enable_merging` is `Some(true)`, a new registration also selects
-  /// `PoseidonCtrV1` in the same message, after register. `None` and
-  /// `Some(false)` leave merging disabled. An existing registration is
-  /// still a no-op; use [`Self::prepare_merging`] to change its scheme.
+  /// With `enable_merging` the registration also turns merging on, in the
+  /// same message. An existing registration is left as it is;
+  /// [`Self::prepare_merging`] changes it.
   Future<PreparedTransaction?> prepareRegistration({
     BigInt? priorityFeeLamports,
-    bool? enableMerging,
+    required bool enableMerging,
   }) => RustLib.instance.api.sprWalletWalletPrepareRegistration(
     that: this,
     priorityFeeLamports: priorityFeeLamports,
@@ -5759,15 +5667,15 @@ class WalletImpl extends RustOpaque implements Wallet {
   );
 
   /// Build and prove a spend of `mint` (SOL for `None`) to `outputs`, in
-  /// one transaction. A private output is a note for a registered wallet,
-  /// its amount hidden and the note tagged with the recipient's Solana
+  /// one transaction. A private output is a UTXO for a registered wallet,
+  /// its amount hidden and the UTXO tagged with the recipient's Solana
   /// address on chain; a public output moves funds to a Solana account,
   /// tokens to its associated token account, recipient and amount public.
   /// An application's own fee is one more private output, to its
   /// registered collector.
   ///
   /// Before the network: no outputs fail with [`WalletError::NoOutputs`],
-  /// a zero amount with [`WalletError::AmountZero`]. Then, beside the note
+  /// a zero amount with [`WalletError::AmountZero`]. Then, beside the UTXO
   /// selection, an unregistered private recipient fails with
   /// [`WalletError::RecipientNotRegistered`] instead of being paid
   /// publicly. A public token recipient without an associated token
@@ -5777,7 +5685,7 @@ class WalletImpl extends RustOpaque implements Wallet {
   ///
   /// The private outputs and the change take the proof's output slots,
   /// public outputs none: a spend with `k` private outputs proves with
-  /// `k + 1` outputs, whose keys take at most 40 notes for `k <= 1`, 24
+  /// `k + 1` outputs, whose keys take at most 40 UTXOs for `k <= 1`, 24
   /// for `k <= 3`, 16 for `k <= 7` and 8 for `k <= 15`, within
   /// [`WalletConfig::max_spend_inputs`]; past that it fails with
   /// [`WalletError::MergeRequired`]. [`TokenBalance::limits`] says what
@@ -5820,7 +5728,7 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// transactions, and a nullifier tree its last 100 batch roots. After that
   /// the program rejects the proof as stale, and the spend is prepared again.
   ///
-  /// A refreshed spend reserves its notes again until its new last valid
+  /// A refreshed spend reserves its UTXOs again until its new last valid
   /// block height.
   Future<PreparedTransaction> refresh({required PreparedTransaction pending}) =>
       RustLib.instance.api.sprWalletWalletRefresh(that: this, pending: pending);
@@ -5830,7 +5738,7 @@ class WalletImpl extends RustOpaque implements Wallet {
   Future<RegistrationStatus> registrationStatus() =>
       RustLib.instance.api.sprWalletWalletRegistrationStatus(that: this);
 
-  /// Release the notes `pending` reserves, so the next spend can select
+  /// Release the UTXOs `pending` reserves, so the next spend can select
   /// them: for a prepared spend that will not be sent, such as one the user
   /// declined. [`Self::submit`] and [`Self::confirm`] do this once the
   /// outcome is known.
@@ -5850,22 +5758,25 @@ class WalletImpl extends RustOpaque implements Wallet {
   Future<String> shieldedAddress() =>
       RustLib.instance.api.sprWalletWalletShieldedAddress(that: this);
 
-  /// Read spendable notes now, excluding this wallet's reservations,
+  /// Read spendable UTXOs now, excluding this wallet's reservations,
   /// including predicted cache outputs. As with balances, unresolved assets
-  /// are omitted. Restore pending transactions before listing notes after a
+  /// are omitted. Restore pending transactions before listing UTXOs after a
   /// restart.
-  Future<List<SpendableNote>> spendableNotes() =>
-      RustLib.instance.api.sprWalletWalletSpendableNotes(that: this);
+  Future<List<SpendableUtxo>> spendableUtxos() =>
+      RustLib.instance.api.sprWalletWalletSpendableUtxos(that: this);
 
   /// Attach the signatures, send, and wait as [`Self::confirm`] does.
   /// Returns the signature.
   ///
   /// `signatures` follows [`PreparedTransaction::signers`]; each is checked
-  /// before anything is sent. A spend's notes are released once the send
+  /// before anything is sent. A spend's UTXOs are released once the send
   /// has an outcome: spent when it landed, free again when the chain
-  /// refused it or it spent a note the chain already had. An unknown
+  /// refused it or it spent a UTXO the chain already had. An unknown
   /// outcome does not release them. Ordinary preparation reservations expire
   /// at the last valid block height; cached and restored ones remain held.
+  ///
+  /// [`WalletError::TransactionNotIndexed`] means it landed and the indexer
+  /// did not have it in time: it must not be sent again.
   Future<String> submit({
     required PreparedTransaction pending,
     required List<Uint8List> signatures,
@@ -5877,11 +5788,11 @@ class WalletImpl extends RustOpaque implements Wallet {
 
   /// Fetch only the shielded events of `signature` and their confirmed
   /// Solana transaction, then decrypt this wallet's rows. Does not scan or
-  /// warm the wallet's history or spendable-note cache. Asset/recipient
+  /// warm the wallet's history or spendable-UTXO cache. Asset/recipient
   /// registry reads may be needed, but no history pages are fetched.
   ///
   /// A cold wallet can read its default-ring outgoing transfers and public
-  /// withdrawals using its transaction viewing key, without old input notes.
+  /// withdrawals using its transaction viewing key, without old input UTXOs.
   /// `outputs` keeps each private payment and public withdrawal separate,
   /// excluding own change and padding. Block time and network fee come from
   /// the same confirmed RPC read, including when indexing is still pending.
@@ -5899,7 +5810,7 @@ class WalletImpl extends RustOpaque implements Wallet {
 
   /// Like [`Self::transaction`], with output openings from a prepared spend
   /// (including one restored after restart). Matching dummy commitments let
-  /// an exact-balance send be read without input-note history. Other outputs
+  /// an exact-balance send be read without input-UTXO history. Other outputs
   /// and public settlements are verified as usual; saved amounts are not
   /// used to infer the result. Unmatched openings cannot hide unreadable
   /// outputs.

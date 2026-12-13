@@ -133,13 +133,13 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
     }
     await _wallet!.register();
     await _wallet!.setMerging(true);
-    _status = 'Merging enabled. Shield enough notes for the requested rounds.';
+    _status = 'Merging enabled. Shield enough UTXOs for the requested rounds.';
   });
 
   Future<void> _deposit() => _run(() async {
     if (!await _approve(
-      'Create demo notes',
-      'Shield ${_rounds * 2} notes of 1,000,000 base units each. Account A pays for each deposit.',
+      'Create demo UTXOs',
+      'Shield ${_rounds * 2} UTXOs of 1,000,000 base units each. Account A pays for each deposit.',
     )) {
       return;
     }
@@ -149,7 +149,7 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
         mint: _mint.isEmpty ? null : _mint,
       );
     }
-    _status = 'Notes shielded.';
+    _status = 'Utxos shielded.';
   });
 
   Future<void> _merge() => _run(() async {
@@ -224,7 +224,7 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
         ),
         OutlinedButton(
           onPressed: _busy || _wallet == null ? null : _deposit,
-          child: const Text('Shield demo notes'),
+          child: const Text('Shield demo UTXOs'),
         ),
         FilledButton(
           onPressed:

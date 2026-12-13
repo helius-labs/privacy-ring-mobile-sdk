@@ -17,6 +17,7 @@ Future<Uint8List> derivationMessage({required String solanaPubkey}) =>
 
 Future<String> sdkVersion() => RustLib.instance.api.sprWalletSdkVersion();
 
+/// The Poseidon hash of 1 to 12 inputs, each a big-endian field element.
 Future<Uint8List> poseidonHash({required List<Uint8List> inputs}) =>
     RustLib.instance.api.sprWalletPoseidonHash(inputs: inputs);
 
@@ -91,10 +92,10 @@ abstract class Wallet implements RustOpaqueInterface {
   /// Wait for a transaction the application sent itself, as
   /// [`Self::submit`] waits for a send whose response was lost: until Solana
   /// confirms it and, for shielded-pool transactions, the indexer has it,
-  /// so the next balance or spend reads the notes it created and not the
+  /// so the next balance or spend reads the UTXOs it created and not the
   /// ones it spent; the chain's error when the chain refused it;
   /// [`WalletError::TransactionOutcomeUnknown`] when history cannot
-  /// establish its outcome, even after blockhash expiry. A spend's notes
+  /// establish its outcome, even after blockhash expiry. A spend's UTXOs
   /// are released with every outcome but the unknown one.
   ///
   /// `signature` is the transaction signature, the fee payer's; it is
@@ -113,7 +114,7 @@ abstract class Wallet implements RustOpaqueInterface {
     required PreparedTransaction pending,
   });
 
-  /// Whether this account's user record lets merges of its notes run.
+  /// Whether this account's user record lets merges of its UTXOs run.
   /// `false` before registration.
   Future<bool> mergingEnabled();
 
@@ -149,14 +150,14 @@ abstract class Wallet implements RustOpaqueInterface {
   );
 
   /// [`Self::balances`] and [`Self::activity`] from one read of the
-  /// indexer, and the assets of notes that could not be included in either.
+  /// indexer, and the assets of UTXOs that could not be included in either.
   Future<WalletOverview> overview();
 
   /// Build an unsigned `CreateCache` and `MergeTransact`, the cache creation
   /// idempotent and in every round.
   ///
-  /// Notes come from the target's one tree. With `input_ids`, use exactly
-  /// those notes in that order, infer the mint, and reject `mint` or
+  /// UTXOs come from the target's one tree. With `input_ids`, use exactly
+  /// those UTXOs in that order, infer the mint, and reject `mint` or
   /// `max_inputs`. Missing or reserved inputs fail rather than selecting
   /// replacements. Save the ordered IDs with the run.
   Future<PreparedTransaction> prepareCachedMerge({
@@ -193,11 +194,11 @@ abstract class Wallet implements RustOpaqueInterface {
     BigInt? priorityFeeLamports,
   });
 
-  /// Build and prove a merge of the smallest notes of `mint` (SOL for
+  /// Build and prove a merge of the smallest UTXOs of `mint` (SOL for
   /// `None`) on one tree into one: at most `max_inputs` of them, 24 when
-  /// `None`, 51 at most. Notes that prepared spends reserve are left out,
+  /// `None`, 51 at most. UTXOs that prepared spends reserve are left out,
   /// and the merge reserves its own. Fails with
-  /// [`WalletError::NothingToMerge`] below two notes, and with
+  /// [`WalletError::NothingToMerge`] below two UTXOs, and with
   /// [`WalletError::MergingDisabled`] unless [`Self::prepare_merging`] turned
   /// merging on.
   ///
@@ -213,10 +214,10 @@ abstract class Wallet implements RustOpaqueInterface {
     BigInt? priorityFeeLamports,
   });
 
-  /// Turn merges of this account's notes on or off; this account signs.
+  /// Turn merges of this account's UTXOs on or off; this account signs.
   /// `None` when the record already says so. While merging is on, a merge
   /// proved with this wallet's nullifier secret is valid without this
-  /// account's signature: whoever holds the secret and the notes, such as
+  /// account's signature: whoever holds the secret and the UTXOs, such as
   /// the prover of its spends, can merge them. It cannot move funds.
   Future<PreparedTransaction?> prepareMerging({
     required bool enabled,
@@ -229,25 +230,24 @@ abstract class Wallet implements RustOpaqueInterface {
   /// [`WalletConfig::priority_fee_lamports`], as on every prepared
   /// transaction.
   ///
-  /// When `enable_merging` is `Some(true)`, a new registration also selects
-  /// `PoseidonCtrV1` in the same message, after register. `None` and
-  /// `Some(false)` leave merging disabled. An existing registration is
-  /// still a no-op; use [`Self::prepare_merging`] to change its scheme.
+  /// With `enable_merging` the registration also turns merging on, in the
+  /// same message. An existing registration is left as it is;
+  /// [`Self::prepare_merging`] changes it.
   Future<PreparedTransaction?> prepareRegistration({
     BigInt? priorityFeeLamports,
-    bool? enableMerging,
+    required bool enableMerging,
   });
 
   /// Build and prove a spend of `mint` (SOL for `None`) to `outputs`, in
-  /// one transaction. A private output is a note for a registered wallet,
-  /// its amount hidden and the note tagged with the recipient's Solana
+  /// one transaction. A private output is a UTXO for a registered wallet,
+  /// its amount hidden and the UTXO tagged with the recipient's Solana
   /// address on chain; a public output moves funds to a Solana account,
   /// tokens to its associated token account, recipient and amount public.
   /// An application's own fee is one more private output, to its
   /// registered collector.
   ///
   /// Before the network: no outputs fail with [`WalletError::NoOutputs`],
-  /// a zero amount with [`WalletError::AmountZero`]. Then, beside the note
+  /// a zero amount with [`WalletError::AmountZero`]. Then, beside the UTXO
   /// selection, an unregistered private recipient fails with
   /// [`WalletError::RecipientNotRegistered`] instead of being paid
   /// publicly. A public token recipient without an associated token
@@ -257,7 +257,7 @@ abstract class Wallet implements RustOpaqueInterface {
   ///
   /// The private outputs and the change take the proof's output slots,
   /// public outputs none: a spend with `k` private outputs proves with
-  /// `k + 1` outputs, whose keys take at most 40 notes for `k <= 1`, 24
+  /// `k + 1` outputs, whose keys take at most 40 UTXOs for `k <= 1`, 24
   /// for `k <= 3`, 16 for `k <= 7` and 8 for `k <= 15`, within
   /// [`WalletConfig::max_spend_inputs`]; past that it fails with
   /// [`WalletError::MergeRequired`]. [`TokenBalance::limits`] says what
@@ -293,7 +293,7 @@ abstract class Wallet implements RustOpaqueInterface {
   /// transactions, and a nullifier tree its last 100 batch roots. After that
   /// the program rejects the proof as stale, and the spend is prepared again.
   ///
-  /// A refreshed spend reserves its notes again until its new last valid
+  /// A refreshed spend reserves its UTXOs again until its new last valid
   /// block height.
   Future<PreparedTransaction> refresh({required PreparedTransaction pending});
 
@@ -301,7 +301,7 @@ abstract class Wallet implements RustOpaqueInterface {
   /// Others can only send to a registered wallet.
   Future<RegistrationStatus> registrationStatus();
 
-  /// Release the notes `pending` reserves, so the next spend can select
+  /// Release the UTXOs `pending` reserves, so the next spend can select
   /// them: for a prepared spend that will not be sent, such as one the user
   /// declined. [`Self::submit`] and [`Self::confirm`] do this once the
   /// outcome is known.
@@ -316,21 +316,24 @@ abstract class Wallet implements RustOpaqueInterface {
 
   Future<String> shieldedAddress();
 
-  /// Read spendable notes now, excluding this wallet's reservations,
+  /// Read spendable UTXOs now, excluding this wallet's reservations,
   /// including predicted cache outputs. As with balances, unresolved assets
-  /// are omitted. Restore pending transactions before listing notes after a
+  /// are omitted. Restore pending transactions before listing UTXOs after a
   /// restart.
-  Future<List<SpendableNote>> spendableNotes();
+  Future<List<SpendableUtxo>> spendableUtxos();
 
   /// Attach the signatures, send, and wait as [`Self::confirm`] does.
   /// Returns the signature.
   ///
   /// `signatures` follows [`PreparedTransaction::signers`]; each is checked
-  /// before anything is sent. A spend's notes are released once the send
+  /// before anything is sent. A spend's UTXOs are released once the send
   /// has an outcome: spent when it landed, free again when the chain
-  /// refused it or it spent a note the chain already had. An unknown
+  /// refused it or it spent a UTXO the chain already had. An unknown
   /// outcome does not release them. Ordinary preparation reservations expire
   /// at the last valid block height; cached and restored ones remain held.
+  ///
+  /// [`WalletError::TransactionNotIndexed`] means it landed and the indexer
+  /// did not have it in time: it must not be sent again.
   Future<String> submit({
     required PreparedTransaction pending,
     required List<Uint8List> signatures,
@@ -338,11 +341,11 @@ abstract class Wallet implements RustOpaqueInterface {
 
   /// Fetch only the shielded events of `signature` and their confirmed
   /// Solana transaction, then decrypt this wallet's rows. Does not scan or
-  /// warm the wallet's history or spendable-note cache. Asset/recipient
+  /// warm the wallet's history or spendable-UTXO cache. Asset/recipient
   /// registry reads may be needed, but no history pages are fetched.
   ///
   /// A cold wallet can read its default-ring outgoing transfers and public
-  /// withdrawals using its transaction viewing key, without old input notes.
+  /// withdrawals using its transaction viewing key, without old input UTXOs.
   /// `outputs` keeps each private payment and public withdrawal separate,
   /// excluding own change and padding. Block time and network fee come from
   /// the same confirmed RPC read, including when indexing is still pending.
@@ -357,7 +360,7 @@ abstract class Wallet implements RustOpaqueInterface {
 
   /// Like [`Self::transaction`], with output openings from a prepared spend
   /// (including one restored after restart). Matching dummy commitments let
-  /// an exact-balance send be read without input-note history. Other outputs
+  /// an exact-balance send be read without input-UTXO history. Other outputs
   /// and public settlements are verified as usual; saved amounts are not
   /// used to infer the result. Unmatched openings cannot hide unreadable
   /// outputs.
@@ -430,7 +433,7 @@ enum ActivityKind {
   /// Private funds moved to a public account.
   withdrawal,
 
-  /// Notes moved within this wallet: a merge, or a transfer to itself.
+  /// UTXOs moved within this wallet: a merge, or a transfer to itself.
   selfTransfer,
 }
 
@@ -535,7 +538,7 @@ sealed class Operation with _$Operation {
 
   /// Spends private funds of one asset to `outputs`, in the order given.
   /// Public: this account, the asset, each public output's recipient and
-  /// amount, and the Solana address each private output's note is tagged
+  /// amount, and the Solana address each private output's UTXO is tagged
   /// with. Hidden: the private amounts and the change.
   ///
   /// `created_token_accounts` are the public token recipients that had no
@@ -547,29 +550,23 @@ sealed class Operation with _$Operation {
     required List<String> createdTokenAccounts,
   }) = Operation_Spend;
 
-  /// Turns merges of this account's notes on or off. Public: the account
+  /// Turns merges of this account's UTXOs on or off. Public: the account
   /// and the setting.
   const factory Operation.merging({required bool enabled}) = Operation_Merging;
 
-  /// Combines notes of one asset, `amount` in total, into one for this
-  /// account. Public: the account and roughly how many notes; not the asset
+  /// Combines UTXOs of one asset, `amount` in total, into one for this
+  /// account. Public: the account and roughly how many UTXOs; not the asset
   /// or any amount.
   const factory Operation.merge({String? mint, required BigInt amount}) =
       Operation_Merge;
-
-  /// A transaction the application composed itself, such as a call to
-  /// another program that spends this wallet's notes; `programs` are its
-  /// top-level programs. This wallet does not prepare one yet.
-  const factory Operation.custom({required List<String> programs}) =
-      Operation_Custom;
 }
 
 @freezed
 sealed class Output with _$Output {
   const Output._();
 
-  /// A private note for a registered wallet. The amount is hidden; the
-  /// note is tagged with the recipient's Solana address on chain.
+  /// A private UTXO for a registered wallet. The amount is hidden; the
+  /// UTXO is tagged with the recipient's Solana address on chain.
   const factory Output.private({
     required String recipient,
     required BigInt amount,
@@ -676,8 +673,8 @@ enum RegistrationStatus {
 }
 
 /// The most one spend of up to `outputs` outputs, change included, can take
-/// now without a merge: from the unreserved notes, largest first, within the
-/// note cap of that width and two trees.
+/// now without a merge: from the unreserved UTXOs, largest first, within the
+/// UTXO cap of that width and two trees.
 class SpendLimit {
   final BigInt outputs;
   final BigInt amount;
@@ -696,9 +693,9 @@ class SpendLimit {
           amount == other.amount;
 }
 
-/// An unreserved, nonzero default-ring note from a confirmed indexer scan.
-/// This description does not reserve the note or guarantee future availability.
-class SpendableNote {
+/// An unreserved, nonzero default-ring UTXO from a confirmed indexer scan.
+/// This description does not reserve the UTXO or guarantee future availability.
+class SpendableUtxo {
   /// The published commitment as 64 lowercase hex characters. Stable across
   /// scans and restarts of the same wallet on the same deployment.
   final String id;
@@ -710,10 +707,10 @@ class SpendableNote {
   final BigInt amount;
   final int treeId;
 
-  /// Merges require plain notes, without attached data or ring bindings.
+  /// Merges require plain UTXOs, without attached data or ring bindings.
   final bool mergeable;
 
-  const SpendableNote({
+  const SpendableUtxo({
     required this.id,
     this.mint,
     required this.amount,
@@ -732,7 +729,7 @@ class SpendableNote {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is SpendableNote &&
+      other is SpendableUtxo &&
           runtimeType == other.runtimeType &&
           id == other.id &&
           mint == other.mint &&
@@ -751,11 +748,11 @@ class TokenBalance {
   final String? mint;
   final BigInt amount;
 
-  /// How many spendable notes the amount is in: what a spend of all of it
+  /// How many spendable UTXOs the amount is in: what a spend of all of it
   /// takes, and what a merge reduces.
-  final BigInt notes;
+  final BigInt utxos;
 
-  /// The part of `amount` in notes this wallet's prepared spends hold.
+  /// The part of `amount` in UTXOs this wallet's prepared spends hold.
   final BigInt reserved;
 
   /// One entry per proof width the pinned shapes offer (2, 4, 8 and 16
@@ -770,7 +767,7 @@ class TokenBalance {
   const TokenBalance({
     this.mint,
     required this.amount,
-    required this.notes,
+    required this.utxos,
     required this.reserved,
     required this.limits,
   });
@@ -779,7 +776,7 @@ class TokenBalance {
   int get hashCode =>
       mint.hashCode ^
       amount.hashCode ^
-      notes.hashCode ^
+      utxos.hashCode ^
       reserved.hashCode ^
       limits.hashCode;
 
@@ -790,7 +787,7 @@ class TokenBalance {
           runtimeType == other.runtimeType &&
           mint == other.mint &&
           amount == other.amount &&
-          notes == other.notes &&
+          utxos == other.utxos &&
           reserved == other.reserved &&
           limits == other.limits;
 }
@@ -848,7 +845,7 @@ class TransactionOutput {
   final String? mint;
   final BigInt amount;
 
-  /// `true` for a public withdrawal, `false` for a private note.
+  /// `true` for a public withdrawal, `false` for a private UTXO.
   final bool isPublic;
 
   const TransactionOutput({
@@ -937,10 +934,10 @@ class TransportRequest {
   /// longer body either way.
   final int? maxResponseBytes;
 
-  /// The caller's bound on the request, in milliseconds, when it has one:
-  /// a second short of the SDK's own (599 s for a proof request, 29 s for a
-  /// status poll or an indexer read). Otherwise the transport's own applies.
-  final int? timeoutMs;
+  /// The bound on the request, in milliseconds: 599 s for a proof request,
+  /// 29 s for any other. The wallet fails the request a second after it,
+  /// whatever the transport does; stop it at the bound all the same.
+  final int timeoutMs;
 
   const TransportRequest({
     required this.method,
@@ -948,7 +945,7 @@ class TransportRequest {
     required this.headers,
     required this.body,
     this.maxResponseBytes,
-    this.timeoutMs,
+    required this.timeoutMs,
   });
 
   @override
@@ -1001,10 +998,10 @@ class TransportResponse {
           body == other.body;
 }
 
-/// Assets of wallet notes that could not be resolved after refreshing the
+/// Assets of wallet UTXOs that could not be resolved after refreshing the
 /// pool's registrations.
 ///
-/// Their notes are excluded from balances and activity. This also includes
+/// Their UTXOs are excluded from balances and activity. This also includes
 /// mints excluded by [`WalletConfig::mints`].
 class UnresolvedAssets {
   /// Unresolved asset ids, sorted and deduplicated. These are supplied by
@@ -1050,27 +1047,27 @@ class WalletConfig {
   /// Refuse queue fallback and status polling for proofs.
   final bool? proverSyncOnly;
 
-  /// The most notes a spend takes, 1 to 40; 40 when `None`. A spend that
+  /// The most UTXOs a spend takes, 1 to 40; 40 when `None`. A spend that
   /// needs more fails with [`WalletError::MergeRequired`] naming this cap,
   /// before proving.
   final int? maxSpendInputs;
 
-  /// For how many milliseconds a spend may take its notes from the last
+  /// For how many milliseconds a spend may take its UTXOs from the last
   /// read ([`Wallet::balances`], [`Wallet::overview`],
   /// [`Wallet::private_balance`] or [`Wallet::activity`])
   /// instead of reading the indexer again; `None` reads before every
-  /// spend. A send or a confirmation ends the reuse. A note spent
+  /// spend. A send or a confirmation ends the reuse. A UTXO spent
   /// elsewhere since the read fails the spend when it is sent, with
-  /// [`WalletError::NotesAlreadySpent`], as a note spent right after a
+  /// [`WalletError::UtxosAlreadySpent`], as a UTXO spent right after a
   /// read would.
-  final BigInt? reuseNotesMs;
+  final BigInt? reuseUtxosMs;
 
   /// The SPL mints the wallet holds, each with its token program. A call
   /// that names another mint fails with [`WalletError::MintNotConfigured`],
-  /// and [`Wallet::balances`] reports SOL and these only; notes in
+  /// and [`Wallet::balances`] reports SOL and these only; UTXOs in
   /// other mints are left out. `None` holds every mint the shielded pool
   /// registered: the wallet looks up a mint a call names, and the mints of
-  /// notes a read meets.
+  /// UTXOs a read meets.
   final List<MintConfig>? mints;
 
   /// Default total priority fee per transaction, in lamports. Each prepare
@@ -1084,7 +1081,7 @@ class WalletConfig {
     this.proverTeeNetwork,
     this.proverSyncOnly,
     this.maxSpendInputs,
-    this.reuseNotesMs,
+    this.reuseUtxosMs,
     this.mints,
     this.priorityFeeLamports,
   });
@@ -1097,7 +1094,7 @@ class WalletConfig {
       proverTeeNetwork.hashCode ^
       proverSyncOnly.hashCode ^
       maxSpendInputs.hashCode ^
-      reuseNotesMs.hashCode ^
+      reuseUtxosMs.hashCode ^
       mints.hashCode ^
       priorityFeeLamports.hashCode;
 
@@ -1112,7 +1109,7 @@ class WalletConfig {
           proverTeeNetwork == other.proverTeeNetwork &&
           proverSyncOnly == other.proverSyncOnly &&
           maxSpendInputs == other.maxSpendInputs &&
-          reuseNotesMs == other.reuseNotesMs &&
+          reuseUtxosMs == other.reuseUtxosMs &&
           mints == other.mints &&
           priorityFeeLamports == other.priorityFeeLamports;
 }
@@ -1121,21 +1118,21 @@ class WalletConfig {
 sealed class WalletError with _$WalletError implements FrbException {
   const WalletError._();
 
-  /// The spendable notes of the asset do not cover `requested`.
+  /// The spendable UTXOs of the asset do not cover `requested`.
   const factory WalletError.insufficientPrivateBalance({
     required BigInt requested,
     required BigInt available,
   }) = WalletError_InsufficientPrivateBalance;
 
-  /// `amount` needs more than `max_inputs` notes, the most one spend
+  /// `amount` needs more than `max_inputs` UTXOs, the most one spend
   /// takes. Merge first.
   const factory WalletError.mergeRequired({
     required BigInt amount,
     required BigInt maxInputs,
   }) = WalletError_MergeRequired;
 
-  /// The notes that cover the amount are on `trees` trees, and a spend
-  /// takes notes from at most `max_trees`. Merge first.
+  /// The UTXOs that cover the amount are on `trees` trees, and a spend
+  /// takes UTXOs from at most `max_trees`. Merge first.
   const factory WalletError.tooManyInputTrees({
     required BigInt trees,
     required BigInt maxTrees,
@@ -1147,7 +1144,7 @@ sealed class WalletError with _$WalletError implements FrbException {
   /// A spend with no outputs.
   const factory WalletError.noOutputs() = WalletError_NoOutputs;
 
-  /// Fewer than two notes of `mint` (`None` for SOL) are free to merge on
+  /// Fewer than two UTXOs of `mint` (`None` for SOL) are free to merge on
   /// any one tree.
   const factory WalletError.nothingToMerge({String? mint}) =
       WalletError_NothingToMerge;
@@ -1157,22 +1154,22 @@ sealed class WalletError with _$WalletError implements FrbException {
   const factory WalletError.mergingDisabled() = WalletError_MergingDisabled;
 
   /// The indexer has persisted only `indexer_slot`, behind the RPC's
-  /// confirmed `rpc_slot`, so the wallet's notes could include one already
+  /// confirmed `rpc_slot`, so the wallet's UTXOs could include one already
   /// spent. Try again once it catches up.
   const factory WalletError.indexerBehind({
     required BigInt indexerSlot,
     required BigInt rpcSlot,
   }) = WalletError_IndexerBehind;
 
-  /// The chain already spent a note this transaction spends: the indexer
+  /// The chain already spent a UTXO this transaction spends: the indexer
   /// was behind when it was prepared, or another session spent it. Prepare
   /// it again once the indexer has the spend.
-  const factory WalletError.notesAlreadySpent() = WalletError_NotesAlreadySpent;
+  const factory WalletError.utxosAlreadySpent() = WalletError_UtxosAlreadySpent;
 
-  /// Only notes a prepared spend reserves would cover `amount`. Submit,
+  /// Only UTXOs a prepared spend reserves would cover `amount`. Submit,
   /// confirm or release that spend first.
-  const factory WalletError.notesReserved({required BigInt amount}) =
-      WalletError_NotesReserved;
+  const factory WalletError.utxosReserved({required BigInt amount}) =
+      WalletError_UtxosReserved;
 
   /// `recipient` has not registered a shielded address. A public output
   /// pays it publicly.
@@ -1185,7 +1182,7 @@ sealed class WalletError with _$WalletError implements FrbException {
   const factory WalletError.registrationConflict({required String owner}) =
       WalletError_RegistrationConflict;
 
-  /// The shielded pool has not registered `mint`, so it has no notes to
+  /// The shielded pool has not registered `mint`, so it has no UTXOs to
   /// spend or merge, or its registry entry does not decode. A deposit
   /// registers it, unless the pool's protocol config lets only its
   /// authority do so.
@@ -1227,10 +1224,6 @@ sealed class WalletError with _$WalletError implements FrbException {
   /// The saved keys are malformed or do not match their public keys.
   const factory WalletError.invalidWalletKeys() = WalletError_InvalidWalletKeys;
 
-  /// The Solana RPC client could not be built.
-  const factory WalletError.transportFailed({required String message}) =
-      WalletError_TransportFailed;
-
   /// A signature is not 64 bytes, not base58, or not the signer's signature
   /// over the message.
   const factory WalletError.signatureInvalid() = WalletError_SignatureInvalid;
@@ -1252,6 +1245,16 @@ sealed class WalletError with _$WalletError implements FrbException {
     required String message,
   }) = WalletError_TransactionOutcomeUnknown;
 
+  /// `signature` is confirmed, and the indexer did not have it in time:
+  /// the transaction landed, so never send it again. Balances and spends
+  /// see it once
+  /// [`Wallet::wait_for_transaction`](crate::Wallet::wait_for_transaction)
+  /// returns.
+  const factory WalletError.transactionNotIndexed({
+    required String signature,
+    required String message,
+  }) = WalletError_TransactionNotIndexed;
+
   /// [`WalletConfig::prover_url`](crate::WalletConfig::prover_url) is not
   /// loopback and
   /// [`WalletConfig::prover_tee_network`](crate::WalletConfig::prover_tee_network)
@@ -1265,50 +1268,9 @@ sealed class WalletError with _$WalletError implements FrbException {
   /// The proof does not verify against the pinned verifying key.
   const factory WalletError.proofInvalid() = WalletError_ProofInvalid;
 
-  /// The merge's input count is not one a pinned key proves.
-  const factory WalletError.unsupportedCircuit() =
-      WalletError_UnsupportedCircuit;
-
-  /// A plaintext Solana RPC URL off loopback. For a wrapper that checks the
-  /// configured URLs: this crate hands every URL to the transport.
-  const factory WalletError.rpcUrlInsecure({required String url}) =
-      WalletError_RpcUrlInsecure;
-
-  /// As [`Self::RpcUrlInsecure`], for the indexer URL.
-  const factory WalletError.indexerUrlInsecure({required String url}) =
-      WalletError_IndexerUrlInsecure;
-
-  /// As [`Self::RpcUrlInsecure`], for the prover.
-  const factory WalletError.proverUrlInsecure({required String url}) =
-      WalletError_ProverUrlInsecure;
-
-  /// Poseidon takes 1 to 12 inputs.
-  const factory WalletError.poseidonInputCountInvalid({required BigInt count}) =
-      WalletError_PoseidonInputCountInvalid;
-
-  /// Poseidon input `index` has `length` bytes; each input is 32.
-  const factory WalletError.poseidonInputLengthInvalid({
-    required BigInt index,
-    required BigInt length,
-  }) = WalletError_PoseidonInputLengthInvalid;
-
-  /// For a wrapper that holds the application's signer: the wallet was
-  /// opened without one. The `prepare` methods work.
-  const factory WalletError.signerMissing() = WalletError_SignerMissing;
-
-  /// As [`Self::SignerMissing`]: the signer signs for `signer`, not for
-  /// `wallet`.
-  const factory WalletError.signerMismatch({
-    required String wallet,
-    required String signer,
-  }) = WalletError_SignerMismatch;
-
-  /// As [`Self::SignerMissing`]: the transaction needs `signers`, not the
-  /// wallet's account alone.
-  const factory WalletError.unexpectedSigners({required List<String> signers}) =
-      WalletError_UnexpectedSigners;
-
-  /// For a wrapper whose wallet can be closed: it was.
+  /// The binding's handle was closed before the call, or while it ran.
+  /// Raised by bindings: a [`Wallet`](crate::Wallet) is closed by dropping
+  /// it.
   const factory WalletError.walletClosed() = WalletError_WalletClosed;
 
   /// Any other failure of the Zolana client: the error and its causes,
@@ -1359,7 +1321,7 @@ class WalletKeys {
 }
 
 /// The private balances, one per asset held, and the history, newest first.
-/// Notes in [`Self::unresolved_assets`] are excluded from both.
+/// UTXOs in [`Self::unresolved_assets`] are excluded from both.
 class WalletOverview {
   final List<TokenBalance> balances;
   final List<ActivityEntry> activity;

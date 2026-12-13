@@ -236,7 +236,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SpendLimit> dco_decode_list_spend_limit(dynamic raw);
 
   @protected
-  List<SpendableNote> dco_decode_list_spendable_note(dynamic raw);
+  List<SpendableUtxo> dco_decode_list_spendable_utxo(dynamic raw);
 
   @protected
   List<TokenBalance> dco_decode_list_token_balance(dynamic raw);
@@ -317,7 +317,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpendLimit dco_decode_spend_limit(dynamic raw);
 
   @protected
-  SpendableNote dco_decode_spendable_note(dynamic raw);
+  SpendableUtxo dco_decode_spendable_utxo(dynamic raw);
 
   @protected
   TokenBalance dco_decode_token_balance(dynamic raw);
@@ -584,7 +584,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SpendLimit> sse_decode_list_spend_limit(SseDeserializer deserializer);
 
   @protected
-  List<SpendableNote> sse_decode_list_spendable_note(
+  List<SpendableUtxo> sse_decode_list_spendable_utxo(
     SseDeserializer deserializer,
   );
 
@@ -683,7 +683,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpendLimit sse_decode_spend_limit(SseDeserializer deserializer);
 
   @protected
-  SpendableNote sse_decode_spendable_note(SseDeserializer deserializer);
+  SpendableUtxo sse_decode_spendable_utxo(SseDeserializer deserializer);
 
   @protected
   TokenBalance sse_decode_token_balance(SseDeserializer deserializer);
@@ -1007,8 +1007,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_spendable_note(
-    List<SpendableNote> self,
+  void sse_encode_list_spendable_utxo(
+    List<SpendableUtxo> self,
     SseSerializer serializer,
   );
 
@@ -1126,7 +1126,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_spend_limit(SpendLimit self, SseSerializer serializer);
 
   @protected
-  void sse_encode_spendable_note(SpendableNote self, SseSerializer serializer);
+  void sse_encode_spendable_utxo(SpendableUtxo self, SseSerializer serializer);
 
   @protected
   void sse_encode_token_balance(TokenBalance self, SseSerializer serializer);

@@ -26,7 +26,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, '8');
     await tester.pumpAndSettle();
     expect(
-      find.text('Merge notes with the TEE first to send this amount'),
+      find.text('Merge UTXOs with the TEE first to send this amount'),
       findsOneWidget,
     );
     expect(

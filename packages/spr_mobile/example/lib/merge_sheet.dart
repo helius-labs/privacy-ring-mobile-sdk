@@ -8,14 +8,14 @@ class MergeSheet extends StatefulWidget {
   const MergeSheet({
     super.key,
     required this.asset,
-    required this.notes,
+    required this.utxos,
     required this.readEnabled,
     required this.setEnabled,
     required this.merge,
   });
 
   final DemoAsset asset;
-  final BigInt notes;
+  final BigInt utxos;
   final Future<bool> Function() readEnabled;
   final Future<String?> Function(bool enabled) setEnabled;
   final Future<String> Function() merge;
@@ -91,12 +91,12 @@ class _MergeSheetState extends State<MergeSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Merge private notes',
+            'Merge private UTXOs',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
           Text(
-            'Combine up to 24 ${widget.asset.symbol} notes on one tree. '
+            'Combine up to 24 ${widget.asset.symbol} UTXOs on one tree. '
             'Your private balance stays the same; you pay network fees from public SOL. '
             'The proof is generated in an attested TEE over an encrypted connection.',
           ),
@@ -104,7 +104,7 @@ class _MergeSheetState extends State<MergeSheet> {
             contentPadding: EdgeInsets.zero,
             title: const Text('Allow merges'),
             subtitle: const Text(
-              'Allows a prover to combine your notes while keeping the funds in your wallet.',
+              'Allows a prover to combine your UTXOs while keeping the funds in your wallet.',
             ),
             value: _enabled ?? false,
             onChanged: _busy || _enabled == null
@@ -116,12 +116,12 @@ class _MergeSheetState extends State<MergeSheet> {
             const SizedBox(height: 12),
             Text(_progress, textAlign: TextAlign.center),
           ] else if (_merged)
-            const Text('Notes merged. Your private balance is unchanged.')
+            const Text('Utxos merged. Your private balance is unchanged.')
           else
             Text(
-              widget.notes < BigInt.two
-                  ? 'At least two notes are needed to merge.'
-                  : '${widget.notes} private notes available.',
+              widget.utxos < BigInt.two
+                  ? 'At least two UTXOs are needed to merge.'
+                  : '${widget.utxos} private UTXOs available.',
             ),
           if (_error != null) ...[
             const SizedBox(height: 12),
@@ -146,7 +146,7 @@ class _MergeSheetState extends State<MergeSheet> {
                 !_busy &&
                     !_merged &&
                     _enabled == true &&
-                    widget.notes >= BigInt.two
+                    widget.utxos >= BigInt.two
                 ? () => _run()
                 : null,
             child: const Text('Merge with TEE'),

@@ -18,7 +18,7 @@ import 'package:zolana_mobile_demo/wallet_screen.dart' show Network;
 /// (`package:http`, logged) and the test signs the spend after a blockhash
 /// refresh, as an application that signs itself does; B uses the package's
 /// default transport. Then the demo token is shielded, sent and unshielded,
-/// and B merges its notes. Opt in, since it spends devnet SOL and needs A
+/// and B merges its UTXOs. Opt in, since it spends devnet SOL and needs A
 /// funded and a Helius key for devnet:
 ///
 /// ```sh
@@ -212,7 +212,7 @@ void main() {
     await checkFreshLookup(collector, signature);
 
     // The transfer returned once the indexer had it, so both balances
-    // already read its notes.
+    // already read its UTXOs.
     expect(await sender.privateBalance(), senderBefore - lamports - fee);
     expect(await recipient.privateBalance(), recipientBefore + lamports);
     expect(await collector.privateBalance(), collectorBefore + fee);
@@ -302,7 +302,7 @@ void main() {
     );
   }, skip: !_enabled);
 
-  testWidgets('merges B notes from the merge sheet', (tester) async {
+  testWidgets('merges B UTXOs from the merge sheet', (tester) async {
     final transport = AppTransport();
     addTearDown(transport.close);
     final wallet = await SprWallet.open(
@@ -312,7 +312,7 @@ void main() {
     );
     addTearDown(wallet.close);
     await wallet.setMerging(false);
-    // Enough notes even when an earlier test already merged.
+    // Enough UTXOs even when an earlier test already merged.
     for (var i = 0; i < 2; i++) {
       await wallet.deposit(BigInt.from(1000000));
     }
@@ -325,7 +325,7 @@ void main() {
         home: Scaffold(
           body: MergeSheet(
             asset: sol,
-            notes: balance.notes,
+            utxos: balance.utxos,
             readEnabled: wallet.mergingEnabled,
             setEnabled: (enabled) => wallet.setMerging(enabled),
             merge: () async => signature = await wallet.merge(),
@@ -340,7 +340,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Merge with TEE'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Notes merged. Your private balance is unchanged.'),
+      find.text('Utxos merged. Your private balance is unchanged.'),
       findsOneWidget,
     );
     await tester.tap(find.byType(Switch));

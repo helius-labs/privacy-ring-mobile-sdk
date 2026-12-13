@@ -11,13 +11,13 @@ Targets the attested-proof protocol of
 the prover signs each proof, and the wallet carries that attestation into
 every transact and merge instruction.
 
-Pins privacy-rings commit `c18c5bf5b42d6aa1a5f09aecf2d1c68e3ce872e3` and shielded-pool program
+Pins privacy-rings commit `4407c22040caf75e5761eb2eb0d0ba61307a8323` and shielded-pool program
 `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`. Applications supply RPC, indexer
 and prover URLs and select `proverTeeNetwork`, the SDK-pinned signed policy of
 the prover's enclave. A missing policy fails before HTTP.
 Deployment endpoints are configured by the application.
 See [SDK configuration](packages/spr_mobile/README.md). Earlier programs'
-notes and pending transactions require their matching SDK and deployment.
+UTXOs and pending transactions require their matching SDK and deployment.
 
 ## Layout
 
@@ -50,7 +50,7 @@ flutter pub get
 flutter run --release -d YOUR_DEVICE_ID --dart-define=ZOLANA_API_KEY=...
 ```
 
-To send privately from A to B on a device or simulator, merge B's notes, and
+To send privately from A to B on a device or simulator, merge B's UTXOs, and
 shield, send and unshield the demo token:
 
 ```sh
@@ -124,11 +124,11 @@ Dart package and the example.
 `SprWallet` builds transactions and gets their proofs; the application signs
 them, and either the wallet or the application sends them. The wallet holds
 SOL and the SPL tokens the shielded pool has registered, keeps its state in
-memory, and merges notes on request.
+memory, and merges UTXOs on request.
 
 The end-to-end wallet tests register, deposit, send a private transfer, check
 the recipient's balance, and unshield from a second, stale
-session of the sender; merge notes; and deposit, transfer and withdraw an SPL
+session of the sender; merge UTXOs; and deposit, transfer and withdraw an SPL
 token. Zolana's devnet-e deployment runs the pinned release; the demo accounts
 avoid devnet airdrop limits once funded. `ZOLANA_E2E_MINT` names the token: the
 demo token `Y8FDajuDMQWu7d5ES3jbZ67NzZta266WuFgQ92N4yd6`, which account A

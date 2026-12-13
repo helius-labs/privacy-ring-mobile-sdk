@@ -38,7 +38,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.11.1";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1305235748;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1641469039;
 
 // Section: executor
 
@@ -1440,7 +1440,7 @@ fn wire__spr_wallet__Wallet_prepare_registration_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>,
             >>::sse_decode(&mut deserializer);
             let api_priority_fee_lamports = <Option<u64>>::sse_decode(&mut deserializer);
-            let api_enable_merging = <Option<bool>>::sse_decode(&mut deserializer);
+            let api_enable_merging = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, spr_wallet::WalletError>((move || {
@@ -1855,7 +1855,7 @@ fn wire__spr_wallet__Wallet_shielded_address_impl(
         },
     )
 }
-fn wire__spr_wallet__Wallet_spendable_notes_impl(
+fn wire__spr_wallet__Wallet_spendable_utxos_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1863,7 +1863,7 @@ fn wire__spr_wallet__Wallet_spendable_notes_impl(
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "Wallet_spendable_notes",
+            debug_name: "Wallet_spendable_utxos",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -1897,7 +1897,7 @@ fn wire__spr_wallet__Wallet_spendable_notes_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = spr_wallet::Wallet::spendable_notes(&*api_that_guard)?;
+                    let output_ok = spr_wallet::Wallet::spendable_utxos(&*api_that_guard)?;
                     Ok(output_ok)
                 })())
             }
@@ -2450,9 +2450,6 @@ const _: fn() = || {
             let _: Option<String> = mint;
             let _: u64 = amount;
         }
-        spr_wallet::Operation::Custom { programs } => {
-            let _: Vec<String> = programs;
-        }
     }
     match None::<spr_wallet::Output>.unwrap() {
         spr_wallet::Output::Private { recipient, amount } => {
@@ -2483,18 +2480,18 @@ const _: fn() = || {
         let _: u64 = SpendLimit.amount;
     }
     {
-        let SpendableNote = None::<spr_wallet::SpendableNote>.unwrap();
-        let _: String = SpendableNote.id;
-        let _: Option<String> = SpendableNote.mint;
-        let _: u64 = SpendableNote.amount;
-        let _: u16 = SpendableNote.tree_id;
-        let _: bool = SpendableNote.mergeable;
+        let SpendableUtxo = None::<spr_wallet::SpendableUtxo>.unwrap();
+        let _: String = SpendableUtxo.id;
+        let _: Option<String> = SpendableUtxo.mint;
+        let _: u64 = SpendableUtxo.amount;
+        let _: u16 = SpendableUtxo.tree_id;
+        let _: bool = SpendableUtxo.mergeable;
     }
     {
         let TokenBalance = None::<spr_wallet::TokenBalance>.unwrap();
         let _: Option<String> = TokenBalance.mint;
         let _: u64 = TokenBalance.amount;
-        let _: u64 = TokenBalance.notes;
+        let _: u64 = TokenBalance.utxos;
         let _: u64 = TokenBalance.reserved;
         let _: Vec<spr_wallet::SpendLimit> = TokenBalance.limits;
     }
@@ -2532,7 +2529,7 @@ const _: fn() = || {
         let _: std::collections::HashMap<String, String> = TransportRequest.headers;
         let _: Vec<u8> = TransportRequest.body;
         let _: Option<u32> = TransportRequest.max_response_bytes;
-        let _: Option<u32> = TransportRequest.timeout_ms;
+        let _: u32 = TransportRequest.timeout_ms;
     }
     {
         let TransportResponse = None::<spr_wallet::TransportResponse>.unwrap();
@@ -2553,7 +2550,7 @@ const _: fn() = || {
         let _: Option<spr_wallet::ProverTeeNetwork> = WalletConfig.prover_tee_network;
         let _: Option<bool> = WalletConfig.prover_sync_only;
         let _: Option<u32> = WalletConfig.max_spend_inputs;
-        let _: Option<u64> = WalletConfig.reuse_notes_ms;
+        let _: Option<u64> = WalletConfig.reuse_utxos_ms;
         let _: Option<Vec<spr_wallet::MintConfig>> = WalletConfig.mints;
         let _: Option<u64> = WalletConfig.priority_fee_lamports;
     }
@@ -2586,8 +2583,8 @@ const _: fn() = || {
             let _: u64 = indexer_slot;
             let _: u64 = rpc_slot;
         }
-        spr_wallet::WalletError::NotesAlreadySpent => {}
-        spr_wallet::WalletError::NotesReserved { amount } => {
+        spr_wallet::WalletError::UtxosAlreadySpent => {}
+        spr_wallet::WalletError::UtxosReserved { amount } => {
             let _: u64 = amount;
         }
         spr_wallet::WalletError::RecipientNotRegistered { recipient } => {
@@ -2621,9 +2618,6 @@ const _: fn() = || {
         }
         spr_wallet::WalletError::InvalidDerivationSignature => {}
         spr_wallet::WalletError::InvalidWalletKeys => {}
-        spr_wallet::WalletError::TransportFailed { message } => {
-            let _: String = message;
-        }
         spr_wallet::WalletError::SignatureInvalid => {}
         spr_wallet::WalletError::SignatureCountMismatch { expected, got } => {
             let _: u64 = expected;
@@ -2633,34 +2627,13 @@ const _: fn() = || {
             let _: String = signature;
             let _: String = message;
         }
+        spr_wallet::WalletError::TransactionNotIndexed { signature, message } => {
+            let _: String = signature;
+            let _: String = message;
+        }
         spr_wallet::WalletError::ProverPolicyMissing => {}
         spr_wallet::WalletError::ProofMalformed => {}
         spr_wallet::WalletError::ProofInvalid => {}
-        spr_wallet::WalletError::UnsupportedCircuit => {}
-        spr_wallet::WalletError::RpcUrlInsecure { url } => {
-            let _: String = url;
-        }
-        spr_wallet::WalletError::IndexerUrlInsecure { url } => {
-            let _: String = url;
-        }
-        spr_wallet::WalletError::ProverUrlInsecure { url } => {
-            let _: String = url;
-        }
-        spr_wallet::WalletError::PoseidonInputCountInvalid { count } => {
-            let _: u64 = count;
-        }
-        spr_wallet::WalletError::PoseidonInputLengthInvalid { index, length } => {
-            let _: u64 = index;
-            let _: u64 = length;
-        }
-        spr_wallet::WalletError::SignerMissing => {}
-        spr_wallet::WalletError::SignerMismatch { wallet, signer } => {
-            let _: String = wallet;
-            let _: String = signer;
-        }
-        spr_wallet::WalletError::UnexpectedSigners { signers } => {
-            let _: Vec<String> = signers;
-        }
         spr_wallet::WalletError::WalletClosed => {}
         spr_wallet::WalletError::Client { message } => {
             let _: String = message;
@@ -3068,13 +3041,13 @@ impl SseDecode for Vec<spr_wallet::SpendLimit> {
     }
 }
 
-impl SseDecode for Vec<spr_wallet::SpendableNote> {
+impl SseDecode for Vec<spr_wallet::SpendableUtxo> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = vec![];
         for idx_ in 0..len_ {
-            ans_.push(<spr_wallet::SpendableNote>::sse_decode(deserializer));
+            ans_.push(<spr_wallet::SpendableUtxo>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -3156,12 +3129,6 @@ impl SseDecode for spr_wallet::Operation {
                 return spr_wallet::Operation::Merge {
                     mint: var_mint,
                     amount: var_amount,
-                };
-            }
-            5 => {
-                let mut var_programs = <Vec<String>>::sse_decode(deserializer);
-                return spr_wallet::Operation::Custom {
-                    programs: var_programs,
                 };
             }
             _ => {
@@ -3427,7 +3394,7 @@ impl SseDecode for spr_wallet::SpendLimit {
     }
 }
 
-impl SseDecode for spr_wallet::SpendableNote {
+impl SseDecode for spr_wallet::SpendableUtxo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -3435,7 +3402,7 @@ impl SseDecode for spr_wallet::SpendableNote {
         let mut var_amount = <u64>::sse_decode(deserializer);
         let mut var_treeId = <u16>::sse_decode(deserializer);
         let mut var_mergeable = <bool>::sse_decode(deserializer);
-        return spr_wallet::SpendableNote {
+        return spr_wallet::SpendableUtxo {
             id: var_id,
             mint: var_mint,
             amount: var_amount,
@@ -3450,13 +3417,13 @@ impl SseDecode for spr_wallet::TokenBalance {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_mint = <Option<String>>::sse_decode(deserializer);
         let mut var_amount = <u64>::sse_decode(deserializer);
-        let mut var_notes = <u64>::sse_decode(deserializer);
+        let mut var_utxos = <u64>::sse_decode(deserializer);
         let mut var_reserved = <u64>::sse_decode(deserializer);
         let mut var_limits = <Vec<spr_wallet::SpendLimit>>::sse_decode(deserializer);
         return spr_wallet::TokenBalance {
             mint: var_mint,
             amount: var_amount,
-            notes: var_notes,
+            utxos: var_utxos,
             reserved: var_reserved,
             limits: var_limits,
         };
@@ -3547,7 +3514,7 @@ impl SseDecode for spr_wallet::TransportRequest {
         let mut var_headers = <std::collections::HashMap<String, String>>::sse_decode(deserializer);
         let mut var_body = <Vec<u8>>::sse_decode(deserializer);
         let mut var_maxResponseBytes = <Option<u32>>::sse_decode(deserializer);
-        let mut var_timeoutMs = <Option<u32>>::sse_decode(deserializer);
+        let mut var_timeoutMs = <u32>::sse_decode(deserializer);
         return spr_wallet::TransportRequest {
             method: var_method,
             url: var_url,
@@ -3635,7 +3602,7 @@ impl SseDecode for spr_wallet::WalletConfig {
             <Option<spr_wallet::ProverTeeNetwork>>::sse_decode(deserializer);
         let mut var_proverSyncOnly = <Option<bool>>::sse_decode(deserializer);
         let mut var_maxSpendInputs = <Option<u32>>::sse_decode(deserializer);
-        let mut var_reuseNotesMs = <Option<u64>>::sse_decode(deserializer);
+        let mut var_reuseUtxosMs = <Option<u64>>::sse_decode(deserializer);
         let mut var_mints = <Option<Vec<spr_wallet::MintConfig>>>::sse_decode(deserializer);
         let mut var_priorityFeeLamports = <Option<u64>>::sse_decode(deserializer);
         return spr_wallet::WalletConfig {
@@ -3645,7 +3612,7 @@ impl SseDecode for spr_wallet::WalletConfig {
             prover_tee_network: var_proverTeeNetwork,
             prover_sync_only: var_proverSyncOnly,
             max_spend_inputs: var_maxSpendInputs,
-            reuse_notes_ms: var_reuseNotesMs,
+            reuse_utxos_ms: var_reuseUtxosMs,
             mints: var_mints,
             priority_fee_lamports: var_priorityFeeLamports,
         };
@@ -3703,11 +3670,11 @@ impl SseDecode for spr_wallet::WalletError {
                 };
             }
             8 => {
-                return spr_wallet::WalletError::NotesAlreadySpent;
+                return spr_wallet::WalletError::UtxosAlreadySpent;
             }
             9 => {
                 let mut var_amount = <u64>::sse_decode(deserializer);
-                return spr_wallet::WalletError::NotesReserved { amount: var_amount };
+                return spr_wallet::WalletError::UtxosReserved { amount: var_amount };
             }
             10 => {
                 let mut var_recipient = <String>::sse_decode(deserializer);
@@ -3758,15 +3725,9 @@ impl SseDecode for spr_wallet::WalletError {
                 return spr_wallet::WalletError::InvalidWalletKeys;
             }
             20 => {
-                let mut var_message = <String>::sse_decode(deserializer);
-                return spr_wallet::WalletError::TransportFailed {
-                    message: var_message,
-                };
-            }
-            21 => {
                 return spr_wallet::WalletError::SignatureInvalid;
             }
-            22 => {
+            21 => {
                 let mut var_expected = <u64>::sse_decode(deserializer);
                 let mut var_got = <u64>::sse_decode(deserializer);
                 return spr_wallet::WalletError::SignatureCountMismatch {
@@ -3774,10 +3735,18 @@ impl SseDecode for spr_wallet::WalletError {
                     got: var_got,
                 };
             }
-            23 => {
+            22 => {
                 let mut var_signature = <String>::sse_decode(deserializer);
                 let mut var_message = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::TransactionOutcomeUnknown {
+                    signature: var_signature,
+                    message: var_message,
+                };
+            }
+            23 => {
+                let mut var_signature = <String>::sse_decode(deserializer);
+                let mut var_message = <String>::sse_decode(deserializer);
+                return spr_wallet::WalletError::TransactionNotIndexed {
                     signature: var_signature,
                     message: var_message,
                 };
@@ -3792,53 +3761,9 @@ impl SseDecode for spr_wallet::WalletError {
                 return spr_wallet::WalletError::ProofInvalid;
             }
             27 => {
-                return spr_wallet::WalletError::UnsupportedCircuit;
-            }
-            28 => {
-                let mut var_url = <String>::sse_decode(deserializer);
-                return spr_wallet::WalletError::RpcUrlInsecure { url: var_url };
-            }
-            29 => {
-                let mut var_url = <String>::sse_decode(deserializer);
-                return spr_wallet::WalletError::IndexerUrlInsecure { url: var_url };
-            }
-            30 => {
-                let mut var_url = <String>::sse_decode(deserializer);
-                return spr_wallet::WalletError::ProverUrlInsecure { url: var_url };
-            }
-            31 => {
-                let mut var_count = <u64>::sse_decode(deserializer);
-                return spr_wallet::WalletError::PoseidonInputCountInvalid { count: var_count };
-            }
-            32 => {
-                let mut var_index = <u64>::sse_decode(deserializer);
-                let mut var_length = <u64>::sse_decode(deserializer);
-                return spr_wallet::WalletError::PoseidonInputLengthInvalid {
-                    index: var_index,
-                    length: var_length,
-                };
-            }
-            33 => {
-                return spr_wallet::WalletError::SignerMissing;
-            }
-            34 => {
-                let mut var_wallet = <String>::sse_decode(deserializer);
-                let mut var_signer = <String>::sse_decode(deserializer);
-                return spr_wallet::WalletError::SignerMismatch {
-                    wallet: var_wallet,
-                    signer: var_signer,
-                };
-            }
-            35 => {
-                let mut var_signers = <Vec<String>>::sse_decode(deserializer);
-                return spr_wallet::WalletError::UnexpectedSigners {
-                    signers: var_signers,
-                };
-            }
-            36 => {
                 return spr_wallet::WalletError::WalletClosed;
             }
-            37 => {
+            28 => {
                 let mut var_message = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::Client {
                     message: var_message,
@@ -3922,7 +3847,7 @@ fn pde_ffi_dispatcher_primary_impl(
             data_len,
         ),
         35 => wire__spr_wallet__Wallet_shielded_address_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__spr_wallet__Wallet_spendable_notes_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__spr_wallet__Wallet_spendable_utxos_impl(port, ptr, rust_vec_len, data_len),
         37 => wire__spr_wallet__Wallet_submit_impl(port, ptr, rust_vec_len, data_len),
         38 => wire__spr_wallet__Wallet_transaction_impl(port, ptr, rust_vec_len, data_len),
         39 => wire__spr_wallet__Wallet_transaction_with_prepared_impl(
@@ -4180,9 +4105,6 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::Operation> {
                 amount.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            spr_wallet::Operation::Custom { programs } => {
-                [5.into_dart(), programs.into_into_dart().into_dart()].into_dart()
-            }
             _ => {
                 unimplemented!("");
             }
@@ -4325,7 +4247,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::SpendLimit>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::SpendableNote> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::SpendableUtxo> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -4338,13 +4260,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::SpendableNote> {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<spr_wallet::SpendableNote>
+    for FrbWrapper<spr_wallet::SpendableUtxo>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::SpendableNote>>
-    for spr_wallet::SpendableNote
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::SpendableUtxo>>
+    for spr_wallet::SpendableUtxo
 {
-    fn into_into_dart(self) -> FrbWrapper<spr_wallet::SpendableNote> {
+    fn into_into_dart(self) -> FrbWrapper<spr_wallet::SpendableUtxo> {
         self.into()
     }
 }
@@ -4354,7 +4276,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::TokenBalance> {
         [
             self.0.mint.into_into_dart().into_dart(),
             self.0.amount.into_into_dart().into_dart(),
-            self.0.notes.into_into_dart().into_dart(),
+            self.0.utxos.into_into_dart().into_dart(),
             self.0.reserved.into_into_dart().into_dart(),
             self.0.limits.into_into_dart().into_dart(),
         ]
@@ -4564,7 +4486,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::WalletConfig> {
             self.0.prover_tee_network.into_into_dart().into_dart(),
             self.0.prover_sync_only.into_into_dart().into_dart(),
             self.0.max_spend_inputs.into_into_dart().into_dart(),
-            self.0.reuse_notes_ms.into_into_dart().into_dart(),
+            self.0.reuse_utxos_ms.into_into_dart().into_dart(),
             self.0.mints.into_into_dart().into_dart(),
             self.0.priority_fee_lamports.into_into_dart().into_dart(),
         ]
@@ -4622,8 +4544,8 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::WalletError> {
                 rpc_slot.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            spr_wallet::WalletError::NotesAlreadySpent => [8.into_dart()].into_dart(),
-            spr_wallet::WalletError::NotesReserved { amount } => {
+            spr_wallet::WalletError::UtxosAlreadySpent => [8.into_dart()].into_dart(),
+            spr_wallet::WalletError::UtxosReserved { amount } => {
                 [9.into_dart(), amount.into_into_dart().into_dart()].into_dart()
             }
             spr_wallet::WalletError::RecipientNotRegistered { recipient } => {
@@ -4661,17 +4583,20 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::WalletError> {
             .into_dart(),
             spr_wallet::WalletError::InvalidDerivationSignature => [18.into_dart()].into_dart(),
             spr_wallet::WalletError::InvalidWalletKeys => [19.into_dart()].into_dart(),
-            spr_wallet::WalletError::TransportFailed { message } => {
-                [20.into_dart(), message.into_into_dart().into_dart()].into_dart()
-            }
-            spr_wallet::WalletError::SignatureInvalid => [21.into_dart()].into_dart(),
+            spr_wallet::WalletError::SignatureInvalid => [20.into_dart()].into_dart(),
             spr_wallet::WalletError::SignatureCountMismatch { expected, got } => [
-                22.into_dart(),
+                21.into_dart(),
                 expected.into_into_dart().into_dart(),
                 got.into_into_dart().into_dart(),
             ]
             .into_dart(),
             spr_wallet::WalletError::TransactionOutcomeUnknown { signature, message } => [
+                22.into_dart(),
+                signature.into_into_dart().into_dart(),
+                message.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            spr_wallet::WalletError::TransactionNotIndexed { signature, message } => [
                 23.into_dart(),
                 signature.into_into_dart().into_dart(),
                 message.into_into_dart().into_dart(),
@@ -4680,38 +4605,9 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::WalletError> {
             spr_wallet::WalletError::ProverPolicyMissing => [24.into_dart()].into_dart(),
             spr_wallet::WalletError::ProofMalformed => [25.into_dart()].into_dart(),
             spr_wallet::WalletError::ProofInvalid => [26.into_dart()].into_dart(),
-            spr_wallet::WalletError::UnsupportedCircuit => [27.into_dart()].into_dart(),
-            spr_wallet::WalletError::RpcUrlInsecure { url } => {
-                [28.into_dart(), url.into_into_dart().into_dart()].into_dart()
-            }
-            spr_wallet::WalletError::IndexerUrlInsecure { url } => {
-                [29.into_dart(), url.into_into_dart().into_dart()].into_dart()
-            }
-            spr_wallet::WalletError::ProverUrlInsecure { url } => {
-                [30.into_dart(), url.into_into_dart().into_dart()].into_dart()
-            }
-            spr_wallet::WalletError::PoseidonInputCountInvalid { count } => {
-                [31.into_dart(), count.into_into_dart().into_dart()].into_dart()
-            }
-            spr_wallet::WalletError::PoseidonInputLengthInvalid { index, length } => [
-                32.into_dart(),
-                index.into_into_dart().into_dart(),
-                length.into_into_dart().into_dart(),
-            ]
-            .into_dart(),
-            spr_wallet::WalletError::SignerMissing => [33.into_dart()].into_dart(),
-            spr_wallet::WalletError::SignerMismatch { wallet, signer } => [
-                34.into_dart(),
-                wallet.into_into_dart().into_dart(),
-                signer.into_into_dart().into_dart(),
-            ]
-            .into_dart(),
-            spr_wallet::WalletError::UnexpectedSigners { signers } => {
-                [35.into_dart(), signers.into_into_dart().into_dart()].into_dart()
-            }
-            spr_wallet::WalletError::WalletClosed => [36.into_dart()].into_dart(),
+            spr_wallet::WalletError::WalletClosed => [27.into_dart()].into_dart(),
             spr_wallet::WalletError::Client { message } => {
-                [37.into_dart(), message.into_into_dart().into_dart()].into_dart()
+                [28.into_dart(), message.into_into_dart().into_dart()].into_dart()
             }
             _ => {
                 unimplemented!("");
@@ -5061,12 +4957,12 @@ impl SseEncode for Vec<spr_wallet::SpendLimit> {
     }
 }
 
-impl SseEncode for Vec<spr_wallet::SpendableNote> {
+impl SseEncode for Vec<spr_wallet::SpendableUtxo> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <spr_wallet::SpendableNote>::sse_encode(item, serializer);
+            <spr_wallet::SpendableUtxo>::sse_encode(item, serializer);
         }
     }
 }
@@ -5134,10 +5030,6 @@ impl SseEncode for spr_wallet::Operation {
                 <i32>::sse_encode(4, serializer);
                 <Option<String>>::sse_encode(mint, serializer);
                 <u64>::sse_encode(amount, serializer);
-            }
-            spr_wallet::Operation::Custom { programs } => {
-                <i32>::sse_encode(5, serializer);
-                <Vec<String>>::sse_encode(programs, serializer);
             }
             _ => {
                 unimplemented!("");
@@ -5372,7 +5264,7 @@ impl SseEncode for spr_wallet::SpendLimit {
     }
 }
 
-impl SseEncode for spr_wallet::SpendableNote {
+impl SseEncode for spr_wallet::SpendableUtxo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -5388,7 +5280,7 @@ impl SseEncode for spr_wallet::TokenBalance {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.mint, serializer);
         <u64>::sse_encode(self.amount, serializer);
-        <u64>::sse_encode(self.notes, serializer);
+        <u64>::sse_encode(self.utxos, serializer);
         <u64>::sse_encode(self.reserved, serializer);
         <Vec<spr_wallet::SpendLimit>>::sse_encode(self.limits, serializer);
     }
@@ -5459,7 +5351,7 @@ impl SseEncode for spr_wallet::TransportRequest {
         <std::collections::HashMap<String, String>>::sse_encode(self.headers, serializer);
         <Vec<u8>>::sse_encode(self.body, serializer);
         <Option<u32>>::sse_encode(self.max_response_bytes, serializer);
-        <Option<u32>>::sse_encode(self.timeout_ms, serializer);
+        <u32>::sse_encode(self.timeout_ms, serializer);
     }
 }
 
@@ -5532,7 +5424,7 @@ impl SseEncode for spr_wallet::WalletConfig {
         <Option<spr_wallet::ProverTeeNetwork>>::sse_encode(self.prover_tee_network, serializer);
         <Option<bool>>::sse_encode(self.prover_sync_only, serializer);
         <Option<u32>>::sse_encode(self.max_spend_inputs, serializer);
-        <Option<u64>>::sse_encode(self.reuse_notes_ms, serializer);
+        <Option<u64>>::sse_encode(self.reuse_utxos_ms, serializer);
         <Option<Vec<spr_wallet::MintConfig>>>::sse_encode(self.mints, serializer);
         <Option<u64>>::sse_encode(self.priority_fee_lamports, serializer);
     }
@@ -5581,10 +5473,10 @@ impl SseEncode for spr_wallet::WalletError {
                 <u64>::sse_encode(indexer_slot, serializer);
                 <u64>::sse_encode(rpc_slot, serializer);
             }
-            spr_wallet::WalletError::NotesAlreadySpent => {
+            spr_wallet::WalletError::UtxosAlreadySpent => {
                 <i32>::sse_encode(8, serializer);
             }
-            spr_wallet::WalletError::NotesReserved { amount } => {
+            spr_wallet::WalletError::UtxosReserved { amount } => {
                 <i32>::sse_encode(9, serializer);
                 <u64>::sse_encode(amount, serializer);
             }
@@ -5631,19 +5523,20 @@ impl SseEncode for spr_wallet::WalletError {
             spr_wallet::WalletError::InvalidWalletKeys => {
                 <i32>::sse_encode(19, serializer);
             }
-            spr_wallet::WalletError::TransportFailed { message } => {
-                <i32>::sse_encode(20, serializer);
-                <String>::sse_encode(message, serializer);
-            }
             spr_wallet::WalletError::SignatureInvalid => {
-                <i32>::sse_encode(21, serializer);
+                <i32>::sse_encode(20, serializer);
             }
             spr_wallet::WalletError::SignatureCountMismatch { expected, got } => {
-                <i32>::sse_encode(22, serializer);
+                <i32>::sse_encode(21, serializer);
                 <u64>::sse_encode(expected, serializer);
                 <u64>::sse_encode(got, serializer);
             }
             spr_wallet::WalletError::TransactionOutcomeUnknown { signature, message } => {
+                <i32>::sse_encode(22, serializer);
+                <String>::sse_encode(signature, serializer);
+                <String>::sse_encode(message, serializer);
+            }
+            spr_wallet::WalletError::TransactionNotIndexed { signature, message } => {
                 <i32>::sse_encode(23, serializer);
                 <String>::sse_encode(signature, serializer);
                 <String>::sse_encode(message, serializer);
@@ -5657,47 +5550,11 @@ impl SseEncode for spr_wallet::WalletError {
             spr_wallet::WalletError::ProofInvalid => {
                 <i32>::sse_encode(26, serializer);
             }
-            spr_wallet::WalletError::UnsupportedCircuit => {
+            spr_wallet::WalletError::WalletClosed => {
                 <i32>::sse_encode(27, serializer);
             }
-            spr_wallet::WalletError::RpcUrlInsecure { url } => {
-                <i32>::sse_encode(28, serializer);
-                <String>::sse_encode(url, serializer);
-            }
-            spr_wallet::WalletError::IndexerUrlInsecure { url } => {
-                <i32>::sse_encode(29, serializer);
-                <String>::sse_encode(url, serializer);
-            }
-            spr_wallet::WalletError::ProverUrlInsecure { url } => {
-                <i32>::sse_encode(30, serializer);
-                <String>::sse_encode(url, serializer);
-            }
-            spr_wallet::WalletError::PoseidonInputCountInvalid { count } => {
-                <i32>::sse_encode(31, serializer);
-                <u64>::sse_encode(count, serializer);
-            }
-            spr_wallet::WalletError::PoseidonInputLengthInvalid { index, length } => {
-                <i32>::sse_encode(32, serializer);
-                <u64>::sse_encode(index, serializer);
-                <u64>::sse_encode(length, serializer);
-            }
-            spr_wallet::WalletError::SignerMissing => {
-                <i32>::sse_encode(33, serializer);
-            }
-            spr_wallet::WalletError::SignerMismatch { wallet, signer } => {
-                <i32>::sse_encode(34, serializer);
-                <String>::sse_encode(wallet, serializer);
-                <String>::sse_encode(signer, serializer);
-            }
-            spr_wallet::WalletError::UnexpectedSigners { signers } => {
-                <i32>::sse_encode(35, serializer);
-                <Vec<String>>::sse_encode(signers, serializer);
-            }
-            spr_wallet::WalletError::WalletClosed => {
-                <i32>::sse_encode(36, serializer);
-            }
             spr_wallet::WalletError::Client { message } => {
-                <i32>::sse_encode(37, serializer);
+                <i32>::sse_encode(28, serializer);
                 <String>::sse_encode(message, serializer);
             }
             _ => {

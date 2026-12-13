@@ -100,7 +100,7 @@ class _ActionSheetState extends State<ActionSheet> {
     WalletAction.shield => 'Shielding is public: this account and the amount.',
     WalletAction.unshield =>
       'Unshielding is public: the recipient and the amount. The privacy fee '
-          'is a private note, its amount hidden.',
+          'is a private UTXO, its amount hidden.',
   };
 
   String get _working => switch (widget.action) {
@@ -128,10 +128,10 @@ class _ActionSheetState extends State<ActionSheet> {
     if (units == null || units <= BigInt.zero) return 'Enter an amount';
     final total = units + _fee(units);
     if (total > widget.available) return 'More than available';
-    // The notes would not fit in one proof; a wallet that merges its notes
+    // The UTXOs would not fit in one proof; a wallet that merges its UTXOs
     // first can send it.
     if (total > _cap) {
-      return 'Merge notes with the TEE first to send this amount';
+      return 'Merge UTXOs with the TEE first to send this amount';
     }
     return null;
   }

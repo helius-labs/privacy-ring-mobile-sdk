@@ -7,8 +7,8 @@ Unreleased.
   restoring the prepared transaction without scanning wallet history. Signature-only
   lookup still returns `incomplete` when padding cannot be authenticated.
 
-* Add `spendableNotes()` with stable commitment IDs, mint, amount, tree ID and
-  merge eligibility, excluding zero-value and reserved notes.
+* Add `spendableUtxos()` with stable commitment IDs, mint, amount, tree ID and
+  merge eligibility, excluding zero-value and reserved UTXOs.
 * Add exact ordered `inputIds` to `prepareMerge(cacheTarget: ...)`. Infer the
   mint and reject missing, reserved, duplicate or incompatible inputs without
   replacements. The sponsored example persists every round's IDs before merging
@@ -29,7 +29,7 @@ Unreleased.
 * The native wallet is the `spr-wallet` crate of privacy-rings. The Dart API
   is the same, except that `ActivityEntry.recipients` and
   `TransactionLookup.outputs` are required constructor parameters.
-* Pin privacy-rings `c18c5bf` (SDK 0.10.0). Transact and merge instructions
+* Pin privacy-rings `4407c22` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, then
@@ -106,25 +106,25 @@ Unreleased.
   `activity()` and every spend read the indexer when they run.
   The wallet holds every mint the shielded pool registered, reading a mint's
   asset id and token program when a call names it or a read meets its
-  notes; `WalletConfig.mints` limits it to the listed mints, each with its
+  UTXOs; `WalletConfig.mints` limits it to the listed mints, each with its
   token program, and then reads only their asset ids. A mint the pool has
   not registered yet reads as no balance and no history, and its first
   deposit registers it in the same transaction:
   `Operation.deposit.createsSplInterface` shows the extra rent. A spend takes the
-  largest notes first, at most 40 from at most two trees, as the Zolana
+  largest UTXOs first, at most 40 from at most two trees, as the Zolana
   SDK selects them, and fails with `WalletError.mergeRequired` or
   `WalletError.tooManyInputTrees` beyond that and with
   `WalletError.amountZero` for a zero amount.
-* `WalletConfig.maxSpendInputs` caps the notes a spend takes
+* `WalletConfig.maxSpendInputs` caps the UTXOs a spend takes
   (40 when unset); a spend that needs more fails with
   `WalletError.mergeRequired` before proving.
-* `TokenBalance` reports `amount`, `reserved` included; `notes`, how many
+* `TokenBalance` reports `amount`, `reserved` included; `utxos`, how many
   the amount is in; `reserved`, what this wallet's prepared spends hold; and
   `limits`, the most one spend of 2, 4, 8 or 16 outputs can take now without
-  a merge, from the unreserved notes within the width's note cap and two
+  a merge, from the unreserved UTXOs within the width's UTXO cap and two
   trees. A spend with `k` private outputs uses `k + 1` outputs, public
   outputs take no slot.
-* `WalletConfig.reuseNotesMs` lets a spend take its notes from a read made
+* `WalletConfig.reuseUtxosMs` lets a spend take its UTXOs from a read made
   within that window instead of reading the indexer again; a send or a
   confirmation ends the reuse. A spend's other lookups, the recipient's
   registration or token account, run beside the read, and the wait for
@@ -136,11 +136,11 @@ Unreleased.
 * `overview()`: the balances and the history from one read of the indexer,
   for a screen that shows both.
   `unresolvedAssets` lists asset ids and mints that remain unresolved after
-  refreshing the pool's registrations. Their notes are excluded from balances
+  refreshing the pool's registrations. Their UTXOs are excluded from balances
   and history, so non-empty lists mean the portfolio is incomplete.
 * `spend` / `prepareSpend` take `outputs` of one asset, proved together in
-  one transaction: `Output.private`, a note for a registered wallet with its
-  amount hidden and the note tagged with the recipient's Solana address on
+  one transaction: `Output.private`, a UTXO for a registered wallet with its
+  amount hidden and the UTXO tagged with the recipient's Solana address on
   chain, and `Output.public`, funds to a Solana account with recipient and
   amount public, tokens to its associated token account, which the spend
   creates when it does not exist, the fee payer paying its rent. The
@@ -157,7 +157,7 @@ Unreleased.
   `PreparedTransaction.priorityFeeLamports` reads the fee from the message
   header before signing; `refresh` preserves it.
 * Merges: `setMerging` / `prepareMerging` and `mergingEnabled()` for the
-  account's opt-in, and `merge` / `prepareMerge` to combine up to 52 notes of
+  account's opt-in, and `merge` / `prepareMerge` to combine up to 52 UTXOs of
   one asset on one tree into one.
   A merge needs only the fee payer's signature and expires ten minutes after
   it is prepared.
@@ -165,8 +165,8 @@ Unreleased.
   verdict, using RPC history and indexed events. It returns
   `WalletError.transactionOutcomeUnknown` when neither source establishes
   an outcome, including after blockhash expiry.
-  A spend of a note the chain already spent fails with
-  `WalletError.notesAlreadySpent`.
+  A spend of a UTXO the chain already spent fails with
+  `WalletError.utxosAlreadySpent`.
 * Balances, activity and every spend wait for the indexer to reach the RPC's
   confirmed slot, and fail with `WalletError.indexerBehind` when it does not
   within about ten seconds.
@@ -174,9 +174,9 @@ Unreleased.
   waiting for them; the step they held fails with `WalletError.walletClosed`.
 * `registrationStatus()`: `notRegistered`, `registered` or `conflict`.
   `register()` never replaces a record that holds other keys.
-* Prepared spends reserve their notes, so the next spend selects others;
+* Prepared spends reserve their UTXOs, so the next spend selects others;
   `release(tx)` frees them, and so does a send with a verdict: landed,
-  refused by the chain, or a note already spent. A send whose
+  refused by the chain, or a UTXO already spent. A send whose
   outcome is unknown keeps them. `waitForTransaction(signature,
   lastValidBlockHeight:)` waits for a transaction sent before a restart and
   ends confirmed, refused or unknown, as `submit` does.
@@ -186,9 +186,7 @@ Unreleased.
   `operation` has one variant per kind, each with its own fields
   (`Operation_Spend` its `mint`, `outputs` and `createdTokenAccounts`,
   `Operation_Merging` whether it
-  turns merges on,
-  `Operation_Custom` the top-level programs of a transaction the application
-  composes, which the wallet does not prepare yet); the application builds
+  turns merges on); the application builds
   its approval text from it, and the `SolanaSigner` receives the transaction
   it signs.
 * `exportKeys()` and `SprWallet.openWithKeys()`: open the wallet from its
@@ -209,10 +207,16 @@ Unreleased.
   plaintext URLs off loopback unless `allowInsecureHttp` is passed. A
   transport returns each response with its headers, and throws
   `TransportResponseLost` when a body fails after its status arrived, so a
-  proof request is not sent twice.
+  proof request is not sent twice. Every request carries `timeoutMs`, and
+  the wallet fails it a second after that whatever the transport does.
 * Errors are `WalletError`s with the data of what happened: amounts,
   accounts, mints. They carry no key material, and `api-key` values in them
-  are masked.
+  are masked. Misuse of the Dart API is an `ArgumentError` (a plaintext URL
+  off loopback, a signer for another account) or a `StateError` (a call that
+  signs on a wallet without a signer).
+* `WalletError.transactionNotIndexed` carries the signature of a transaction
+  that landed and the indexer did not have in time: wait for it with
+  `waitForTransaction`, never send it again.
 * `poseidonHash`: the Rust Poseidon primitive.
 * `initSprMobile()` loads the native library on every platform.
 * Android native libraries are aligned for 16 KB memory pages.

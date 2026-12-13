@@ -17,7 +17,7 @@ void main() {
         home: Scaffold(
           body: MergeSheet(
             asset: sol,
-            notes: BigInt.from(9),
+            utxos: BigInt.from(9),
             readEnabled: () async => false,
             setEnabled: (value) async {
               enabled.add(value);
@@ -45,7 +45,7 @@ void main() {
     proof.complete('merged');
     await tester.pumpAndSettle();
     expect(
-      find.text('Notes merged. Your private balance is unchanged.'),
+      find.text('Utxos merged. Your private balance is unchanged.'),
       findsOneWidget,
     );
     expect(find.text('Copy explorer link'), findsOneWidget);
@@ -60,7 +60,7 @@ void main() {
         home: Scaffold(
           body: MergeSheet(
             asset: sol,
-            notes: BigInt.two,
+            utxos: BigInt.two,
             readEnabled: () async => false,
             setEnabled: (_) async => throw StateError('Setting was rejected'),
             merge: () async => throw StateError('Must not merge'),
@@ -83,13 +83,13 @@ void main() {
     expect(find.textContaining('Setting was rejected'), findsOneWidget);
   });
 
-  testWidgets('one note cannot be merged', (tester) async {
+  testWidgets('one UTXO cannot be merged', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: MergeSheet(
             asset: sol,
-            notes: BigInt.one,
+            utxos: BigInt.one,
             readEnabled: () async => true,
             setEnabled: (_) async => null,
             merge: () async => throw StateError('Must not merge'),
@@ -99,7 +99,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.text('At least two notes are needed to merge.'),
+      find.text('At least two UTXOs are needed to merge.'),
       findsOneWidget,
     );
     expect(

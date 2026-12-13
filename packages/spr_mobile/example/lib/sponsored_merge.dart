@@ -193,25 +193,25 @@ class SponsoredFlow {
       throw StateError('Resume the existing run first');
     }
     if (rounds < 1 || rounds > 4 || maxInputs < 2 || maxInputs > 51) {
-      throw ArgumentError('Use 1–4 rounds of 2–51 notes');
+      throw ArgumentError('Use 1–4 rounds of 2–51 UTXOs');
     }
-    final notes =
-        (await wallet.spendableNotes())
+    final utxos =
+        (await wallet.spendableUtxos())
             .where(
-              (note) =>
-                  note.mint == mint && note.treeId == treeId && note.mergeable,
+              (utxo) =>
+                  utxo.mint == mint && utxo.treeId == treeId && utxo.mergeable,
             )
             .toList()
           ..sort((a, b) {
             final amount = a.amount.compareTo(b.amount);
             return amount == 0 ? a.id.compareTo(b.id) : amount;
           });
-    if (notes.length < rounds * 2) {
+    if (utxos.length < rounds * 2) {
       throw StateError(
-        'Not enough free notes on the selected tree for this run',
+        'Not enough free UTXOs on the selected tree for this run',
       );
     }
-    final count = notes.length.clamp(0, rounds * maxInputs);
+    final count = utxos.length.clamp(0, rounds * maxInputs);
     final inputs = <List<String>>[];
     var offset = 0;
     for (var slot = 0; slot < rounds; slot++) {
@@ -220,7 +220,7 @@ class SponsoredFlow {
         2,
         maxInputs,
       );
-      inputs.add(notes.skip(offset).take(size).map((note) => note.id).toList());
+      inputs.add(utxos.skip(offset).take(size).map((utxo) => utxo.id).toList());
       offset += size;
     }
     final run = await backend.call('runs', {

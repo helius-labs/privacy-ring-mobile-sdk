@@ -6,7 +6,7 @@ import 'package:zolana_mobile_demo/spend_limit.dart';
 TokenBalance _balance(List<(int, int)> limits) => TokenBalance(
   mint: null,
   amount: BigInt.from(1000),
-  notes: BigInt.from(30),
+  utxos: BigInt.from(30),
   reserved: BigInt.zero,
   limits: [
     for (final (outputs, amount) in limits)

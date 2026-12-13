@@ -15,7 +15,7 @@ this example hosts them in one process.
 
 Build the app and server from the same mobile SDK checkout, including its two
 Cargo lockfiles and generated bridge.
-Both use privacy-rings commit **c18c5bf5b42d6aa1a5f09aecf2d1c68e3ce872e3**.
+Both use privacy-rings commit **4407c22040caf75e5761eb2eb0d0ba61307a8323**.
 These additions are unreleased; the older mobile pin e30b328a does not expose them.
 Use the eventual reviewed mobile commit containing this example as the client
 pin; the upstream protocol revision alone is not a mobile SDK release.
@@ -68,11 +68,11 @@ The public demo account A needs devnet SOL for registration, shielding and the
 final payment, plus tokens when testing a token. The sponsor pays merge network
 fees and cache creation. Never put real funds in the published demo accounts.
 
-1. Register / enable merging, then shield demo notes.
-2. Start the run. The app lists free mergeable notes of the selected mint/tree,
+1. Register / enable merging, then shield demo UTXOs.
+2. Start the run. The app lists free mergeable UTXOs of the selected mint/tree,
    chooses each round's ordered input IDs, then persists that plan with the run.
    Each round uses distinct original inputs and writes a separate slot in the
-   same cache. The example creates two notes per round, so use
+   same cache. The example creates two UTXOs per round, so use
    `ZOLANA_MERGE_INPUTS=2` for a deterministic multiple-round demonstration.
 3. Select a private send or public withdrawal and prepare the final payment.
    Private recipients must already be registered. Preparation verifies the
@@ -85,7 +85,7 @@ fees and cache creation. Never put real funds in the published demo accounts.
    is unknown. **Refresh unsigned payment** replaces an expired
    blockhash before signing without extending cache or proof validity.
 
-New notes arriving after planning are left out of this run. Restart preserves
+New UTXOs arriving after planning are left out of this run. Restart preserves
 each round's ordered inputs; an unavailable or reserved input stops preparation
 instead of being replaced. The example reserves inputs only as it prepares
 rounds, so keep other spending flows closed while it is active. It does not lock

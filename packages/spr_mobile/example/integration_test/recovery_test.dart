@@ -65,7 +65,7 @@ void main() {
     final approvals = <String>[];
     final old = await SprWallet.open(signer: await signer(), config: config());
     addTearDown(old.close);
-    // The new phone holds no keys or notes.
+    // The new phone holds no keys or UTXOs.
     final phone = await openWallet(
       config: config(),
       signer: await signer(approvals),
@@ -81,8 +81,8 @@ void main() {
       old.overview(),
     ]);
     expect(
-      restored.balances.map((b) => (b.mint, b.amount, b.notes, b.reserved)),
-      original.balances.map((b) => (b.mint, b.amount, b.notes, b.reserved)),
+      restored.balances.map((b) => (b.mint, b.amount, b.utxos, b.reserved)),
+      original.balances.map((b) => (b.mint, b.amount, b.utxos, b.reserved)),
     );
     expect(
       restored.activity.map((entry) => entry.signature),
