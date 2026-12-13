@@ -357,6 +357,12 @@ await wallet.spend(
   spent right after a read would.
 - **Errors** are `WalletError`s that say what happened, with its data; the
   table below lists them. Errors never contain key material.
+- **Calls side by side**: a read does not wait for a proof, and two spends
+  prepared at once take different UTXOs, or the second fails with
+  `WalletError.utxosReserved`.
+- **Tests**: `package:spr_mobile/testing.dart` exports `WalletBackend`, which
+  a test implements over a fake of the native wallet and passes as the
+  `backend` of `SprWallet.open`.
 
 - **Lock and account switch**: call `wallet.close()`. Operations not yet
   started fail with `WalletError.walletClosed`, and so does a running prepare:
@@ -366,7 +372,7 @@ await wallet.spend(
   prompt's answer is dropped, so lock the UI without awaiting `close()`. The package's default
   transport aborts its requests in flight at once; an application's transport
   should abort its own when the application locks. `close()` waits for the
-  running native step. Then it releases the native wallet and its keys; copies of a
+  running native calls. Then it releases the native wallet and its keys; copies of a
   secret that Dart or the bridge made are not guaranteed to be erased.
   Open the next account after `close()` completes. A transaction already
   submitted is not recalled.

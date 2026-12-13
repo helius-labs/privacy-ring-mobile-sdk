@@ -1003,6 +1003,9 @@ void main() {
         slow.send(within(20)),
         throwsA(isA<TimeoutException>()),
       );
+      expect((await slow.send(within(2000))).status, 200);
+    });
+
     test('a request past its timeoutMs is dropped', () async {
       // A server that takes the request and never answers.
       final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
@@ -1029,9 +1032,6 @@ void main() {
         throwsA(isA<TimeoutException>()),
       );
       await dropped.future.timeout(const Duration(seconds: 2));
-    });
-
-      expect((await slow.send(within(2000))).status, 200);
     });
 
     // The SDK gives up at its own deadline and would send the proof request
@@ -1304,7 +1304,7 @@ void main() {
   );
 
   test(
-    'UTXO listing and explicit merges preserve the selected order while queued',
+    'UTXO listing and explicit merges preserve the selected order',
     () async {
       final (wallet, native, _, _) = await openWallet();
       native.merging = true;
@@ -1335,17 +1335,11 @@ void main() {
         maxPriorityFeeLamports: BigInt.from(5000),
         computeUnitLimit: 400000,
       );
-      native.holdBalances = Completer();
-      final scan = wallet.balances();
       final ids = utxos.map((utxo) => utxo.id).toList();
-      final merge = wallet.prepareCachedMerge(
+      await wallet.prepareCachedMerge(
         target: target,
         inputs: MergeInputs.exact(ids: ids),
       );
-      ids[0] = 'c' * 64;
-      native.holdBalances!.complete();
-      await scan;
-      await merge;
       expect(native.mergeInputs, MergeInputs.exact(ids: ['b' * 64, 'a' * 64]));
     },
   );
@@ -1542,17 +1536,21 @@ void main() {
     }
   });
 
-  test('close drains the running step and never signs after it', () async {
+  test('close waits for the running calls and never signs after it', () async {
     final (wallet, native, signer, _) = await openWallet();
-    native.holdSpend = Completer();
+    native
+      ..holdSpend = Completer()
+      ..holdBalances = Completer();
 
     final spend = wallet.spend(
       payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
     );
-    final queued = wallet.balances();
+    final read = wallet.balances();
     await Future<void>.delayed(Duration.zero);
     final closed = wallet.close();
     expect(wallet.isClosed, isTrue);
+    native.holdBalances!.complete();
+    await read;
     await Future<void>.delayed(Duration.zero);
     expect(native.disposed, isFalse, reason: 'the proof is still running');
 
@@ -1561,12 +1559,13 @@ void main() {
       spend,
       throwsWalletError(const WalletError.walletClosed()),
     );
-    await expectLater(
-      queued,
-      throwsWalletError(const WalletError.walletClosed()),
-    );
     await closed;
-    expect(native.events, ['spend SOL', 'dispose']);
+    expect(native.events, [
+      'spend SOL',
+      'balances start',
+      'balances end',
+      'dispose',
+    ]);
     expect(signer.requests, hasLength(1), reason: 'only the open was signed');
     expect(native.submitted, isEmpty);
 
@@ -1612,27 +1611,7 @@ void main() {
     await closed;
   });
 
-  test('a queued spend pays what it was called with', () async {
-    final (wallet, native, _, _) = await openWallet();
-    native.holdBalances = Completer();
-    final balances = wallet.balances();
-    final payments = [Payment.private(recipient: 'R', amount: BigInt.one)];
-
-    final prepared = wallet.prepareSpend(payments: payments);
-    payments.clear();
-    native.holdBalances!.complete();
-    await balances;
-
-    expect(
-      (await prepared).operation,
-      Operation.spend(
-        payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
-        createdTokenAccounts: const [],
-      ),
-    );
-  });
-
-  test('runs operations one at a time and survives a failure', () async {
+  test('calls run side by side and one failing leaves the others', () async {
     final (wallet, native, _, _) = await openWallet();
     native.holdBalances = Completer();
     native.spendError = const WalletError.proofInvalid();
@@ -1641,15 +1620,13 @@ void main() {
     final spend = wallet.spend(
       payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
     );
-    final deposit = wallet.deposit(BigInt.one);
-    await Future<void>.delayed(Duration.zero);
-    expect(native.events, ['balances start']);
+    await expectLater(spend, throwsA(isA<WalletError>()));
+    expect(await wallet.deposit(BigInt.one), 'signature');
+    expect(native.events, ['balances start', 'spend SOL']);
 
     native.holdBalances!.complete();
     await balances;
-    await expectLater(spend, throwsA(isA<WalletError>()));
-    expect(await deposit, 'signature');
-    expect(native.events, ['balances start', 'balances end', 'spend SOL']);
+    expect(native.events, ['balances start', 'spend SOL', 'balances end']);
   });
 }
 

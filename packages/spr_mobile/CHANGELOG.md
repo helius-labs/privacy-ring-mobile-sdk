@@ -36,10 +36,18 @@ Unreleased.
 * `transaction(signature)` reads only events the confirmed transaction
   emitted and fails when the RPC returns a transaction the signature did not
   sign; without the RPC's transaction it returns `incomplete`.
-* `spend`, `deposit`, `merge`, `register` and `setMerging` wait their turn
-  only for their native steps: the signer may call the wallet while it is
-  asked, and a wallet opened without a signer fails before anything is
-  prepared.
+* Wallet calls run side by side: a read does not wait for a proof, and two
+  spends prepared at once take different UTXOs. `close()` waits for the calls
+  in flight. The signer may call the wallet while it is asked, and a wallet
+  opened without a signer fails before anything is prepared.
+* `TransactionLookup.status` is a `LookupStatus`.
+* A spend or cached merge whose transaction would pass the v1 limits fails
+  before the prover is asked.
+* `prepareMerging(true)` fails for an account that is not registered;
+  `prepareRegistration(enableMerging: true)` registers it with merging on.
+* The default transport drops a request at its `timeoutMs`.
+* `package:spr_mobile/testing.dart` exports `WalletBackend`,
+  `NativeTransport` and the native types a test fakes.
 * A send that `close()` interrupts keeps its `transactionOutcomeUnknown` or
   `transactionNotIndexed` error.
 * A Solana RPC or indexer read that the transport fails without a response in
