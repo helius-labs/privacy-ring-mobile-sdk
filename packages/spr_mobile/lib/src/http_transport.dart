@@ -11,7 +11,7 @@ import 'rust/third_party/spr_wallet.dart'
 ///
 /// It sends each request as it is and follows redirects. A request fails
 /// when the whole of it, body included, takes longer than
-/// [TransportRequest.timeoutMs]. It stops reading a body past
+/// [TransportRequest.timeoutMs], and is then dropped. It stops reading a body past
 /// [TransportRequest.maxResponseBytes]. A body that fails after the status
 /// arrived, its deadline included, is a [TransportResponseLost]: the SDK
 /// gives up at its own deadline and would otherwise send a proof request
@@ -28,10 +28,28 @@ class HttpTransport {
   final bool followRedirects;
 
   Future<TransportResponse> send(TransportRequest request) async {
-    final outgoing = http.Request(request.method, Uri.parse(request.url))
-      ..followRedirects = followRedirects
-      ..headers.addAll(request.headers)
-      ..bodyBytes = request.body;
+    // Completed when the send ends: a request still in flight is dropped.
+    final ended = Completer<void>();
+    try {
+      return await _send(request, ended.future);
+    } finally {
+      ended.complete();
+    }
+  }
+
+  Future<TransportResponse> _send(
+    TransportRequest request,
+    Future<void> ended,
+  ) async {
+    final outgoing =
+        http.AbortableRequest(
+            request.method,
+            Uri.parse(request.url),
+            abortTrigger: ended,
+          )
+          ..followRedirects = followRedirects
+          ..headers.addAll(request.headers)
+          ..bodyBytes = request.body;
     final deadline = Duration(milliseconds: request.timeoutMs);
     final clock = Stopwatch()..start();
     // What is left of the request's deadline for the next event.

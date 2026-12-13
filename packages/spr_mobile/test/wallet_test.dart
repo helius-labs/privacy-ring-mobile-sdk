@@ -1006,6 +1006,34 @@ void main() {
         slow.send(within(20)),
         throwsA(isA<TimeoutException>()),
       );
+    test('a request past its timeoutMs is dropped', () async {
+      // A server that takes the request and never answers.
+      final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(server.close);
+      final dropped = Completer<void>();
+      void drop([Object? _]) {
+        if (!dropped.isCompleted) dropped.complete();
+      }
+
+      server.listen(
+        (socket) => socket.listen((_) {}, onDone: drop, onError: drop),
+      );
+      final transport = HttpTransport();
+      addTearDown(transport.close);
+      final unanswered = TransportRequest(
+        method: 'POST',
+        url: 'http://127.0.0.1:${server.port}/',
+        headers: const {},
+        body: Uint8List(0),
+        timeoutMs: 100,
+      );
+      await expectLater(
+        transport.send(unanswered),
+        throwsA(isA<TimeoutException>()),
+      );
+      await dropped.future.timeout(const Duration(seconds: 2));
+    });
+
       expect((await slow.send(within(2000))).status, 200);
     });
 
