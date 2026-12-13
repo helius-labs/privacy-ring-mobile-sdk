@@ -2629,12 +2629,6 @@ const _: fn() = || {
             let _: u64 = expected;
             let _: u64 = got;
         }
-        spr_wallet::WalletError::TransactionNotConfirmed { signature } => {
-            let _: String = signature;
-        }
-        spr_wallet::WalletError::TransactionExpired { signature } => {
-            let _: String = signature;
-        }
         spr_wallet::WalletError::TransactionOutcomeUnknown { signature, message } => {
             let _: String = signature;
             let _: String = message;
@@ -3782,53 +3776,41 @@ impl SseDecode for spr_wallet::WalletError {
             }
             23 => {
                 let mut var_signature = <String>::sse_decode(deserializer);
-                return spr_wallet::WalletError::TransactionNotConfirmed {
-                    signature: var_signature,
-                };
-            }
-            24 => {
-                let mut var_signature = <String>::sse_decode(deserializer);
-                return spr_wallet::WalletError::TransactionExpired {
-                    signature: var_signature,
-                };
-            }
-            25 => {
-                let mut var_signature = <String>::sse_decode(deserializer);
                 let mut var_message = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::TransactionOutcomeUnknown {
                     signature: var_signature,
                     message: var_message,
                 };
             }
-            26 => {
+            24 => {
                 return spr_wallet::WalletError::ProverPolicyMissing;
             }
-            27 => {
+            25 => {
                 return spr_wallet::WalletError::ProofMalformed;
             }
-            28 => {
+            26 => {
                 return spr_wallet::WalletError::ProofInvalid;
             }
-            29 => {
+            27 => {
                 return spr_wallet::WalletError::UnsupportedCircuit;
             }
-            30 => {
+            28 => {
                 let mut var_url = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::RpcUrlInsecure { url: var_url };
             }
-            31 => {
+            29 => {
                 let mut var_url = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::IndexerUrlInsecure { url: var_url };
             }
-            32 => {
+            30 => {
                 let mut var_url = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::ProverUrlInsecure { url: var_url };
             }
-            33 => {
+            31 => {
                 let mut var_count = <u64>::sse_decode(deserializer);
                 return spr_wallet::WalletError::PoseidonInputCountInvalid { count: var_count };
             }
-            34 => {
+            32 => {
                 let mut var_index = <u64>::sse_decode(deserializer);
                 let mut var_length = <u64>::sse_decode(deserializer);
                 return spr_wallet::WalletError::PoseidonInputLengthInvalid {
@@ -3836,10 +3818,10 @@ impl SseDecode for spr_wallet::WalletError {
                     length: var_length,
                 };
             }
-            35 => {
+            33 => {
                 return spr_wallet::WalletError::SignerMissing;
             }
-            36 => {
+            34 => {
                 let mut var_wallet = <String>::sse_decode(deserializer);
                 let mut var_signer = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::SignerMismatch {
@@ -3847,16 +3829,16 @@ impl SseDecode for spr_wallet::WalletError {
                     signer: var_signer,
                 };
             }
-            37 => {
+            35 => {
                 let mut var_signers = <Vec<String>>::sse_decode(deserializer);
                 return spr_wallet::WalletError::UnexpectedSigners {
                     signers: var_signers,
                 };
             }
-            38 => {
+            36 => {
                 return spr_wallet::WalletError::WalletClosed;
             }
-            39 => {
+            37 => {
                 let mut var_message = <String>::sse_decode(deserializer);
                 return spr_wallet::WalletError::Client {
                     message: var_message,
@@ -4689,53 +4671,47 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::WalletError> {
                 got.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            spr_wallet::WalletError::TransactionNotConfirmed { signature } => {
-                [23.into_dart(), signature.into_into_dart().into_dart()].into_dart()
-            }
-            spr_wallet::WalletError::TransactionExpired { signature } => {
-                [24.into_dart(), signature.into_into_dart().into_dart()].into_dart()
-            }
             spr_wallet::WalletError::TransactionOutcomeUnknown { signature, message } => [
-                25.into_dart(),
+                23.into_dart(),
                 signature.into_into_dart().into_dart(),
                 message.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            spr_wallet::WalletError::ProverPolicyMissing => [26.into_dart()].into_dart(),
-            spr_wallet::WalletError::ProofMalformed => [27.into_dart()].into_dart(),
-            spr_wallet::WalletError::ProofInvalid => [28.into_dart()].into_dart(),
-            spr_wallet::WalletError::UnsupportedCircuit => [29.into_dart()].into_dart(),
+            spr_wallet::WalletError::ProverPolicyMissing => [24.into_dart()].into_dart(),
+            spr_wallet::WalletError::ProofMalformed => [25.into_dart()].into_dart(),
+            spr_wallet::WalletError::ProofInvalid => [26.into_dart()].into_dart(),
+            spr_wallet::WalletError::UnsupportedCircuit => [27.into_dart()].into_dart(),
             spr_wallet::WalletError::RpcUrlInsecure { url } => {
-                [30.into_dart(), url.into_into_dart().into_dart()].into_dart()
+                [28.into_dart(), url.into_into_dart().into_dart()].into_dart()
             }
             spr_wallet::WalletError::IndexerUrlInsecure { url } => {
-                [31.into_dart(), url.into_into_dart().into_dart()].into_dart()
+                [29.into_dart(), url.into_into_dart().into_dart()].into_dart()
             }
             spr_wallet::WalletError::ProverUrlInsecure { url } => {
-                [32.into_dart(), url.into_into_dart().into_dart()].into_dart()
+                [30.into_dart(), url.into_into_dart().into_dart()].into_dart()
             }
             spr_wallet::WalletError::PoseidonInputCountInvalid { count } => {
-                [33.into_dart(), count.into_into_dart().into_dart()].into_dart()
+                [31.into_dart(), count.into_into_dart().into_dart()].into_dart()
             }
             spr_wallet::WalletError::PoseidonInputLengthInvalid { index, length } => [
-                34.into_dart(),
+                32.into_dart(),
                 index.into_into_dart().into_dart(),
                 length.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            spr_wallet::WalletError::SignerMissing => [35.into_dart()].into_dart(),
+            spr_wallet::WalletError::SignerMissing => [33.into_dart()].into_dart(),
             spr_wallet::WalletError::SignerMismatch { wallet, signer } => [
-                36.into_dart(),
+                34.into_dart(),
                 wallet.into_into_dart().into_dart(),
                 signer.into_into_dart().into_dart(),
             ]
             .into_dart(),
             spr_wallet::WalletError::UnexpectedSigners { signers } => {
-                [37.into_dart(), signers.into_into_dart().into_dart()].into_dart()
+                [35.into_dart(), signers.into_into_dart().into_dart()].into_dart()
             }
-            spr_wallet::WalletError::WalletClosed => [38.into_dart()].into_dart(),
+            spr_wallet::WalletError::WalletClosed => [36.into_dart()].into_dart(),
             spr_wallet::WalletError::Client { message } => {
-                [39.into_dart(), message.into_into_dart().into_dart()].into_dart()
+                [37.into_dart(), message.into_into_dart().into_dart()].into_dart()
             }
             _ => {
                 unimplemented!("");
@@ -5667,69 +5643,61 @@ impl SseEncode for spr_wallet::WalletError {
                 <u64>::sse_encode(expected, serializer);
                 <u64>::sse_encode(got, serializer);
             }
-            spr_wallet::WalletError::TransactionNotConfirmed { signature } => {
-                <i32>::sse_encode(23, serializer);
-                <String>::sse_encode(signature, serializer);
-            }
-            spr_wallet::WalletError::TransactionExpired { signature } => {
-                <i32>::sse_encode(24, serializer);
-                <String>::sse_encode(signature, serializer);
-            }
             spr_wallet::WalletError::TransactionOutcomeUnknown { signature, message } => {
-                <i32>::sse_encode(25, serializer);
+                <i32>::sse_encode(23, serializer);
                 <String>::sse_encode(signature, serializer);
                 <String>::sse_encode(message, serializer);
             }
             spr_wallet::WalletError::ProverPolicyMissing => {
-                <i32>::sse_encode(26, serializer);
+                <i32>::sse_encode(24, serializer);
             }
             spr_wallet::WalletError::ProofMalformed => {
-                <i32>::sse_encode(27, serializer);
+                <i32>::sse_encode(25, serializer);
             }
             spr_wallet::WalletError::ProofInvalid => {
-                <i32>::sse_encode(28, serializer);
+                <i32>::sse_encode(26, serializer);
             }
             spr_wallet::WalletError::UnsupportedCircuit => {
-                <i32>::sse_encode(29, serializer);
+                <i32>::sse_encode(27, serializer);
             }
             spr_wallet::WalletError::RpcUrlInsecure { url } => {
-                <i32>::sse_encode(30, serializer);
+                <i32>::sse_encode(28, serializer);
                 <String>::sse_encode(url, serializer);
             }
             spr_wallet::WalletError::IndexerUrlInsecure { url } => {
-                <i32>::sse_encode(31, serializer);
+                <i32>::sse_encode(29, serializer);
                 <String>::sse_encode(url, serializer);
             }
             spr_wallet::WalletError::ProverUrlInsecure { url } => {
-                <i32>::sse_encode(32, serializer);
+                <i32>::sse_encode(30, serializer);
                 <String>::sse_encode(url, serializer);
             }
             spr_wallet::WalletError::PoseidonInputCountInvalid { count } => {
-                <i32>::sse_encode(33, serializer);
+                <i32>::sse_encode(31, serializer);
                 <u64>::sse_encode(count, serializer);
             }
             spr_wallet::WalletError::PoseidonInputLengthInvalid { index, length } => {
-                <i32>::sse_encode(34, serializer);
+                <i32>::sse_encode(32, serializer);
                 <u64>::sse_encode(index, serializer);
                 <u64>::sse_encode(length, serializer);
             }
             spr_wallet::WalletError::SignerMissing => {
-                <i32>::sse_encode(35, serializer);
+                <i32>::sse_encode(33, serializer);
             }
             spr_wallet::WalletError::SignerMismatch { wallet, signer } => {
-                <i32>::sse_encode(36, serializer);
+                <i32>::sse_encode(34, serializer);
                 <String>::sse_encode(wallet, serializer);
                 <String>::sse_encode(signer, serializer);
             }
             spr_wallet::WalletError::UnexpectedSigners { signers } => {
-                <i32>::sse_encode(37, serializer);
+                <i32>::sse_encode(35, serializer);
                 <Vec<String>>::sse_encode(signers, serializer);
             }
             spr_wallet::WalletError::WalletClosed => {
-                <i32>::sse_encode(38, serializer);
+                <i32>::sse_encode(36, serializer);
             }
             spr_wallet::WalletError::Client { message } => {
-                <i32>::sse_encode(39, serializer);
+                <i32>::sse_encode(37, serializer);
                 <String>::sse_encode(message, serializer);
             }
             _ => {

@@ -2970,55 +2970,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           got: dco_decode_u_64(raw[2]),
         );
       case 23:
-        return WalletError_TransactionNotConfirmed(
-          signature: dco_decode_String(raw[1]),
-        );
-      case 24:
-        return WalletError_TransactionExpired(
-          signature: dco_decode_String(raw[1]),
-        );
-      case 25:
         return WalletError_TransactionOutcomeUnknown(
           signature: dco_decode_String(raw[1]),
           message: dco_decode_String(raw[2]),
         );
-      case 26:
+      case 24:
         return WalletError_ProverPolicyMissing();
-      case 27:
+      case 25:
         return WalletError_ProofMalformed();
-      case 28:
+      case 26:
         return WalletError_ProofInvalid();
-      case 29:
+      case 27:
         return WalletError_UnsupportedCircuit();
-      case 30:
+      case 28:
         return WalletError_RpcUrlInsecure(url: dco_decode_String(raw[1]));
-      case 31:
+      case 29:
         return WalletError_IndexerUrlInsecure(url: dco_decode_String(raw[1]));
-      case 32:
+      case 30:
         return WalletError_ProverUrlInsecure(url: dco_decode_String(raw[1]));
-      case 33:
+      case 31:
         return WalletError_PoseidonInputCountInvalid(
           count: dco_decode_u_64(raw[1]),
         );
-      case 34:
+      case 32:
         return WalletError_PoseidonInputLengthInvalid(
           index: dco_decode_u_64(raw[1]),
           length: dco_decode_u_64(raw[2]),
         );
-      case 35:
+      case 33:
         return WalletError_SignerMissing();
-      case 36:
+      case 34:
         return WalletError_SignerMismatch(
           wallet: dco_decode_String(raw[1]),
           signer: dco_decode_String(raw[2]),
         );
-      case 37:
+      case 35:
         return WalletError_UnexpectedSigners(
           signers: dco_decode_list_String(raw[1]),
         );
-      case 38:
+      case 36:
         return WalletError_WalletClosed();
-      case 39:
+      case 37:
         return WalletError_Client(message: dco_decode_String(raw[1]));
       default:
         throw Exception("unreachable");
@@ -4191,59 +4183,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 23:
         var var_signature = sse_decode_String(deserializer);
-        return WalletError_TransactionNotConfirmed(signature: var_signature);
-      case 24:
-        var var_signature = sse_decode_String(deserializer);
-        return WalletError_TransactionExpired(signature: var_signature);
-      case 25:
-        var var_signature = sse_decode_String(deserializer);
         var var_message = sse_decode_String(deserializer);
         return WalletError_TransactionOutcomeUnknown(
           signature: var_signature,
           message: var_message,
         );
-      case 26:
+      case 24:
         return WalletError_ProverPolicyMissing();
-      case 27:
+      case 25:
         return WalletError_ProofMalformed();
-      case 28:
+      case 26:
         return WalletError_ProofInvalid();
-      case 29:
+      case 27:
         return WalletError_UnsupportedCircuit();
-      case 30:
+      case 28:
         var var_url = sse_decode_String(deserializer);
         return WalletError_RpcUrlInsecure(url: var_url);
-      case 31:
+      case 29:
         var var_url = sse_decode_String(deserializer);
         return WalletError_IndexerUrlInsecure(url: var_url);
-      case 32:
+      case 30:
         var var_url = sse_decode_String(deserializer);
         return WalletError_ProverUrlInsecure(url: var_url);
-      case 33:
+      case 31:
         var var_count = sse_decode_u_64(deserializer);
         return WalletError_PoseidonInputCountInvalid(count: var_count);
-      case 34:
+      case 32:
         var var_index = sse_decode_u_64(deserializer);
         var var_length = sse_decode_u_64(deserializer);
         return WalletError_PoseidonInputLengthInvalid(
           index: var_index,
           length: var_length,
         );
-      case 35:
+      case 33:
         return WalletError_SignerMissing();
-      case 36:
+      case 34:
         var var_wallet = sse_decode_String(deserializer);
         var var_signer = sse_decode_String(deserializer);
         return WalletError_SignerMismatch(
           wallet: var_wallet,
           signer: var_signer,
         );
-      case 37:
+      case 35:
         var var_signers = sse_decode_list_String(deserializer);
         return WalletError_UnexpectedSigners(signers: var_signers);
-      case 38:
+      case 36:
         return WalletError_WalletClosed();
-      case 39:
+      case 37:
         var var_message = sse_decode_String(deserializer);
         return WalletError_Client(message: var_message);
       default:
@@ -5375,62 +5361,56 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(22, serializer);
         sse_encode_u_64(expected, serializer);
         sse_encode_u_64(got, serializer);
-      case WalletError_TransactionNotConfirmed(signature: final signature):
-        sse_encode_i_32(23, serializer);
-        sse_encode_String(signature, serializer);
-      case WalletError_TransactionExpired(signature: final signature):
-        sse_encode_i_32(24, serializer);
-        sse_encode_String(signature, serializer);
       case WalletError_TransactionOutcomeUnknown(
         signature: final signature,
         message: final message,
       ):
-        sse_encode_i_32(25, serializer);
+        sse_encode_i_32(23, serializer);
         sse_encode_String(signature, serializer);
         sse_encode_String(message, serializer);
       case WalletError_ProverPolicyMissing():
-        sse_encode_i_32(26, serializer);
+        sse_encode_i_32(24, serializer);
       case WalletError_ProofMalformed():
-        sse_encode_i_32(27, serializer);
+        sse_encode_i_32(25, serializer);
       case WalletError_ProofInvalid():
-        sse_encode_i_32(28, serializer);
+        sse_encode_i_32(26, serializer);
       case WalletError_UnsupportedCircuit():
-        sse_encode_i_32(29, serializer);
+        sse_encode_i_32(27, serializer);
       case WalletError_RpcUrlInsecure(url: final url):
-        sse_encode_i_32(30, serializer);
+        sse_encode_i_32(28, serializer);
         sse_encode_String(url, serializer);
       case WalletError_IndexerUrlInsecure(url: final url):
-        sse_encode_i_32(31, serializer);
+        sse_encode_i_32(29, serializer);
         sse_encode_String(url, serializer);
       case WalletError_ProverUrlInsecure(url: final url):
-        sse_encode_i_32(32, serializer);
+        sse_encode_i_32(30, serializer);
         sse_encode_String(url, serializer);
       case WalletError_PoseidonInputCountInvalid(count: final count):
-        sse_encode_i_32(33, serializer);
+        sse_encode_i_32(31, serializer);
         sse_encode_u_64(count, serializer);
       case WalletError_PoseidonInputLengthInvalid(
         index: final index,
         length: final length,
       ):
-        sse_encode_i_32(34, serializer);
+        sse_encode_i_32(32, serializer);
         sse_encode_u_64(index, serializer);
         sse_encode_u_64(length, serializer);
       case WalletError_SignerMissing():
-        sse_encode_i_32(35, serializer);
+        sse_encode_i_32(33, serializer);
       case WalletError_SignerMismatch(
         wallet: final wallet,
         signer: final signer,
       ):
-        sse_encode_i_32(36, serializer);
+        sse_encode_i_32(34, serializer);
         sse_encode_String(wallet, serializer);
         sse_encode_String(signer, serializer);
       case WalletError_UnexpectedSigners(signers: final signers):
-        sse_encode_i_32(37, serializer);
+        sse_encode_i_32(35, serializer);
         sse_encode_list_String(signers, serializer);
       case WalletError_WalletClosed():
-        sse_encode_i_32(38, serializer);
+        sse_encode_i_32(36, serializer);
       case WalletError_Client(message: final message):
-        sse_encode_i_32(39, serializer);
+        sse_encode_i_32(37, serializer);
         sse_encode_String(message, serializer);
     }
   }

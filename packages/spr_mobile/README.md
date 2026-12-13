@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `48325b675cb633356b8fa8bc4e58a05d413ce9c7`
+This SDK pins privacy-rings source `60ace0599e4fb9db2869daf58c2dec56381e2e9f`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -395,8 +395,6 @@ Every failure throws one of these `WalletError` variants. Amounts are in base un
 | `transportFailed` | `message` | the Solana RPC client could not be built |
 | `signatureInvalid` | | a signature is malformed or not the signer's over the message |
 | `signatureCountMismatch` | `expected`, `got` | `submit` received the wrong number of signatures |
-| `transactionNotConfirmed` | `signature` | Solana did not confirm the transaction within the wait |
-| `transactionExpired` | `signature` | retained for compatibility; missing history after expiry now returns `transactionOutcomeUnknown` |
 | `transactionOutcomeUnknown` | `signature`, `message` | a send went unanswered and whether it landed could not be told; wait for it before sending it again |
 | `proverPolicyMissing` | | a prover off loopback without `WalletConfig.proverTeeNetwork` |
 | `proofMalformed` | | the prover's response is not a proof of the pinned proving key |
@@ -703,7 +701,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`48325b675cb633356b8fa8bc4e58a05d413ce9c7` and the artifacts in
+`60ace0599e4fb9db2869daf58c2dec56381e2e9f` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.

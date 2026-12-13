@@ -29,7 +29,7 @@ Unreleased.
 * The native wallet is the `spr-wallet` crate of privacy-rings. The Dart API
   is the same, except that `ActivityEntry.recipients` and
   `TransactionLookup.outputs` are required constructor parameters.
-* Pin privacy-rings `48325b6` (SDK 0.10.0). Transact and merge instructions
+* Pin privacy-rings `60ace05` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, then
@@ -75,8 +75,7 @@ Unreleased.
 
 * Fix historical transaction recovery in `waitForTransaction`, `confirm` and
   lost-send handling: search RPC history and accept matching indexed events.
-  Missing history remains `transactionOutcomeUnknown` after blockhash expiry;
-  the SDK no longer reports it as `transactionExpired`.
+  Missing history remains `transactionOutcomeUnknown` after blockhash expiry.
 
 * `SprWallet.transaction(signature)` fetches and decrypts one signature
   without history pagination. Its result distinguishes ready (possibly empty),

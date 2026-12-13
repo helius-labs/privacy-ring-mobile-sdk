@@ -1212,16 +1212,6 @@ sealed class WalletError with _$WalletError implements FrbException {
     required BigInt got,
   }) = WalletError_SignatureCountMismatch;
 
-  /// Solana did not confirm the transaction within the wait.
-  const factory WalletError.transactionNotConfirmed({
-    required String signature,
-  }) = WalletError_TransactionNotConfirmed;
-
-  /// Retained for compatibility with older SDK versions. Missing history
-  /// after blockhash expiry now returns `TransactionOutcomeUnknown`.
-  const factory WalletError.transactionExpired({required String signature}) =
-      WalletError_TransactionExpired;
-
   /// RPC history and the indexer could not establish a confirmed outcome.
   /// Keep the signature and check with `wait_for_transaction` again. An
   /// expired blockhash does not prove that the payment never succeeded.
@@ -1245,9 +1235,8 @@ sealed class WalletError with _$WalletError implements FrbException {
   const factory WalletError.unsupportedCircuit() =
       WalletError_UnsupportedCircuit;
 
-  /// With the default transport, `open` refuses a plaintext Solana RPC URL
-  /// off loopback unless `allowInsecureHttp` is set. `api-key` values in
-  /// `url` are masked.
+  /// A plaintext Solana RPC URL off loopback. For a wrapper that checks the
+  /// configured URLs: this crate hands every URL to the transport.
   const factory WalletError.rpcUrlInsecure({required String url}) =
       WalletError_RpcUrlInsecure;
 
@@ -1269,21 +1258,23 @@ sealed class WalletError with _$WalletError implements FrbException {
     required BigInt length,
   }) = WalletError_PoseidonInputLengthInvalid;
 
-  /// The wallet was opened without a signer. The `prepare` methods work.
+  /// For a wrapper that holds the application's signer: the wallet was
+  /// opened without one. The `prepare` methods work.
   const factory WalletError.signerMissing() = WalletError_SignerMissing;
 
-  /// The signer signs for `signer`, not for `wallet`.
+  /// As [`Self::SignerMissing`]: the signer signs for `signer`, not for
+  /// `wallet`.
   const factory WalletError.signerMismatch({
     required String wallet,
     required String signer,
   }) = WalletError_SignerMismatch;
 
-  /// The transaction needs `signers`, not the wallet's account alone. Sign
-  /// it in the application.
+  /// As [`Self::SignerMissing`]: the transaction needs `signers`, not the
+  /// wallet's account alone.
   const factory WalletError.unexpectedSigners({required List<String> signers}) =
       WalletError_UnexpectedSigners;
 
-  /// The wallet was closed.
+  /// For a wrapper whose wallet can be closed: it was.
   const factory WalletError.walletClosed() = WalletError_WalletClosed;
 
   /// Any other failure of the Zolana client: the error and its causes,
