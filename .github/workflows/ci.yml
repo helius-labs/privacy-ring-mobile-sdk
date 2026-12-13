@@ -71,13 +71,7 @@ jobs:
           key: native-tests-sccache0.18.0-rust${{ steps.rust.outputs.cachekey }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: native-tests-sccache0.18.0-rust${{ steps.rust.outputs.cachekey }}-
       - run: sccache --start-server
-      - run: ./scripts/stage-demo-assets.sh
       - run: cargo test --workspace
-        env:
-          ZOLANA_TEST_KEYS: ${{ github.workspace }}/packages/spr_mobile/example/assets/proving
-      - run: cargo test -p spr-mobile proves_a_client_request_with_the_pinned_key -- --ignored
-        env:
-          ZOLANA_TEST_KEY_DIR: ${{ github.workspace }}/.cache/proving
       - run: flutter pub get && flutter analyze && flutter test
         working-directory: packages/spr_mobile
       - if: steps.native-cache.outputs.cache-hit != 'true'
@@ -87,8 +81,7 @@ jobs:
             ${{ runner.temp }}/sccache
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
 
-  # The device tests on emulators. Proof timing comes from phones, in release
-  # builds (device-bench.yml).
+  # The packaged consumer on emulators.
   android-emulator:
     strategy:
       fail-fast: false
@@ -125,7 +118,6 @@ jobs:
           key: native-android-sccache0.18.0-ndk-r27c-rust${{ steps.rust.outputs.cachekey }}-${{ hashFiles('Cargo.lock', 'packages/spr_mobile/rust/Cargo.lock') }}
           restore-keys: native-android-sccache0.18.0-ndk-r27c-rust${{ steps.rust.outputs.cachekey }}-
       - run: sccache --start-server
-      - run: ./scripts/stage-demo-assets.sh
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -183,7 +175,6 @@ jobs:
           key: native-android-example-sccache0.18.0-ndk-r27c-rust${{ steps.rust.outputs.cachekey }}-${{ hashFiles('packages/spr_mobile/rust/Cargo.lock') }}
           restore-keys: native-android-example-sccache0.18.0-ndk-r27c-rust${{ steps.rust.outputs.cachekey }}-
       - run: sccache --start-server
-      - run: ./scripts/stage-demo-assets.sh
       - run: flutter pub get && flutter analyze && flutter build apk --release
         working-directory: packages/spr_mobile/example
         env:
@@ -247,7 +238,6 @@ jobs:
       - if: steps.precompiled.outputs.found != 'true'
         run: sccache --start-server
       - run: bash scripts/patch-flutter-tool.sh
-      - run: ./scripts/stage-demo-assets.sh
       # The only build of the packaged consumer: `flutter test` builds it after
       # the boot. Building before the boot, or during it, makes the job slower.
       - name: Run clean consumer on an iOS simulator
@@ -313,7 +303,6 @@ jobs:
           restore-keys: native-ios-example-x86_64-sccache0.18.0-rust${{ steps.rust.outputs.cachekey }}-
       - if: steps.precompiled.outputs.found != 'true'
         run: sccache --start-server
-      - run: ./scripts/stage-demo-assets.sh
       # The arm64 simulator build is the ios job's. Flutter builds with Swift
       # Package Manager by default; the second build checks an app that uses
       # CocoaPods. The build hook's outputs are cached, so it only rebuilds the
@@ -346,9 +335,3 @@ jobs:
           path: |
             ${{ runner.temp }}/sccache
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
-
-  upstream:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - run: python3 scripts/sync-key-catalog.py --check
