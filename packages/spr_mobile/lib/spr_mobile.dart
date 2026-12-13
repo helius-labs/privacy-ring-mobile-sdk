@@ -6,9 +6,9 @@ export 'src/wallet.dart';
 export 'src/rust/frb_generated.dart' show RustLib;
 // The native wallet is reached through SprWallet, which serializes its
 // operations, closes it and makes a native transport from a SprTransport.
-export 'src/rust/third_party/spr_mobile.dart'
+export 'src/rust/third_party/spr_wallet.dart'
     hide
-        MobileWallet,
+        Wallet,
         Transport,
         TransportFailure,
         TransportOutcome,

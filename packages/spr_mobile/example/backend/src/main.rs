@@ -19,9 +19,9 @@ use spr_interface::{
     instruction::{tag, CreateCacheData, MergeTransactIxData},
     pda,
 };
-use spr_mobile::CacheTarget;
 use spr_program::instruction::{CacheWriteAccounts, CloseCache, CreateCache, MergeTransact};
 use spr_user_registry_interface::user_record_pda;
+use spr_wallet::CacheTarget;
 use std::{
     collections::BTreeMap,
     path::PathBuf,

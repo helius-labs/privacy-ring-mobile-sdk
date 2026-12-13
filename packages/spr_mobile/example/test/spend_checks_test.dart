@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cryptography/cryptography.dart';
-import 'package:spr_mobile/src/rust/third_party/spr_mobile.dart' as native;
+import 'package:spr_mobile/src/rust/third_party/spr_wallet.dart' as native;
 import 'package:zolana_mobile_demo/demo_signer.dart';
 import 'package:zolana_mobile_demo/encoding.dart';
 import 'package:spr_mobile/spr_mobile.dart';
@@ -200,7 +200,7 @@ class Pending implements PreparedTransaction {
   void dispose() {}
 }
 
-class Backend implements WalletBackend, native.MobileWallet {
+class Backend implements WalletBackend, native.Wallet {
   Backend(this.pending);
   final Pending pending;
   Uint8List? signature;
@@ -208,7 +208,7 @@ class Backend implements WalletBackend, native.MobileWallet {
   @override
   Future<Uint8List> derivationMessage(String key) async => Uint8List(1);
   @override
-  Future<native.MobileWallet> open(
+  Future<native.Wallet> open(
     WalletConfig config,
     String key,
     Uint8List signature,

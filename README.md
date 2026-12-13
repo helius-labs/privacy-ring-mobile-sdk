@@ -11,7 +11,7 @@ Targets the attested-proof protocol of
 the prover signs each proof, and the wallet carries that attestation into
 every transact and merge instruction.
 
-Pins privacy-rings commit `245380492c9958b83f491d3d068fc6864785de97` and shielded-pool program
+Pins privacy-rings commit `48325b675cb633356b8fa8bc4e58a05d413ce9c7` and shielded-pool program
 `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`. Applications supply RPC, indexer
 and prover URLs and select `proverTeeNetwork`, the SDK-pinned signed policy of
 the prover's enclave. A missing policy fails before HTTP.
@@ -21,7 +21,8 @@ notes and pending transactions require their matching SDK and deployment.
 
 ## Layout
 
-- `packages/spr_mobile/native/spr-mobile`: the native wallet.
+- `packages/spr_mobile/native/spr-mobile`: the Dart callback as the transport of
+  `spr-wallet`, the wallet in privacy-rings `sdk-libs/wallet`.
 - `packages/spr_mobile`: the Flutter plugin, and an example devnet wallet.
 - `scripts`: packaging and platform checks.
 
@@ -96,7 +97,8 @@ which must be on Zolana `main`.
 The `Precompiled binaries` workflow runs on every push to `main`:
 
 1. It computes the crate hash of `packages/spr_mobile/rust` and its path
-   dependency `native/spr-mobile`.
+   dependency `native/spr-mobile`; the pinned `spr-wallet` revision is in
+   their manifests.
 2. It builds the library for Android (`aarch64`, `armv7`, `x86_64`) and iOS
    (device, `arm64` and `x86_64` simulator).
 3. It signs every file and uploads it to the release `precompiled_<hash>`.
@@ -112,17 +114,10 @@ public key together. Releases signed with the old key stop verifying.
 
 ## Wallet implementation
 
-[`wallet.rs`](packages/spr_mobile/native/spr-mobile/src/wallet.rs) holds
-the wallet state and public re-exports.
-Its modules separate account setup, balances, note descriptions, deposits,
-spends, merges, cache run policy, prepared snapshots, submission, activity
-history and activity lookup. Unit tests live in `wallet/tests/` and
-module-specific `tests.rs` files.
-
-Mobile resolves ordered note IDs, builds cached merges, verifies cache accounts,
-and reads activity for a single signature. These helpers stay private to the
-wallet modules. The SDK supplies the transaction, prover-client and decryption
-primitives.
+The wallet is the `spr-wallet` crate of privacy-rings (`sdk-libs/wallet`),
+with its unit tests. The bridge generates Dart from it with its `frb` feature;
+this repository adds the transport's constructor in `native/spr-mobile`, the
+Dart package and the example.
 
 ## Current boundary
 
@@ -148,7 +143,8 @@ ZOLANA_E2E_TEE_NETWORK=devnet \
 ZOLANA_E2E_SENDER_SEED=a0a60f24c56c18101be405cc2ddb750d88961c1ee781bd17cd174fe1f5ff55dd \
 ZOLANA_E2E_RECIPIENT_SEED=7138835c906af341f4eec548684b5204d5b617b19573a0dd758050982601bb67 \
 ZOLANA_E2E_MINT=Y8FDajuDMQWu7d5ES3jbZ67NzZta266WuFgQ92N4yd6 \
-cargo test -p spr-mobile --release --test wallet_flow -- --ignored --nocapture --test-threads 1
+# in a privacy-rings checkout at the pinned commit
+cargo test -p spr-wallet --release --test wallet_flow -- --ignored --nocapture --test-threads 1
 ```
 
 A local cluster started by `just` in the zolana repository works as well.

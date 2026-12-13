@@ -26,7 +26,10 @@ Unreleased.
   tags need no extra RPC reads. The existing per-asset rows and their
   identities are preserved.
 
-* Pin privacy-rings `2453804` (SDK 0.10.0). Transact and merge instructions
+* The native wallet is the `spr-wallet` crate of privacy-rings. The Dart API
+  is the same, except that `ActivityEntry.recipients` and
+  `TransactionLookup.outputs` are required constructor parameters.
+* Pin privacy-rings `48325b6` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, then

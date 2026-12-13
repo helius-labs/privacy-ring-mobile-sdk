@@ -3,7 +3,8 @@ import 'dart:typed_data';
 
 import 'http_transport.dart';
 import 'rust/third_party/spr_mobile.dart' as native;
-import 'rust/third_party/spr_mobile.dart' show PreparedTransaction, WalletError;
+import 'rust/third_party/spr_wallet.dart' as native;
+import 'rust/third_party/spr_wallet.dart' show PreparedTransaction, WalletError;
 
 /// Signs as one Solana account: a platform keystore, a wallet adapter or a
 /// remote custodian. The Solana secret key never enters this package.
@@ -59,13 +60,13 @@ typedef NativeTransport = Future<native.TransportOutcome> Function(
 /// The native calls that open a [SprWallet]; replaced in tests.
 abstract interface class WalletBackend {
   Future<Uint8List> derivationMessage(String solanaPubkey);
-  Future<native.MobileWallet> open(
+  Future<native.Wallet> open(
     native.WalletConfig config,
     String solanaPubkey,
     Uint8List derivationSignature,
     NativeTransport transport,
   );
-  Future<native.MobileWallet> openWithKeys(
+  Future<native.Wallet> openWithKeys(
     native.WalletConfig config,
     String solanaPubkey,
     native.WalletKeys keys,
@@ -118,7 +119,7 @@ class SprWallet {
   );
 
   final SolanaSigner? _signer;
-  final native.MobileWallet _wallet;
+  final native.Wallet _wallet;
 
   /// The package's transport, when the application passed none; closed with
   /// the wallet.
@@ -207,10 +208,10 @@ class SprWallet {
     String solanaPublicKey,
     SolanaSigner? signer,
     SprTransport? transport,
-    Future<native.MobileWallet> Function(NativeTransport transport) open,
+    Future<native.Wallet> Function(NativeTransport transport) open,
   ) async {
     final http = transport == null ? HttpTransport() : null;
-    native.MobileWallet? wallet;
+    native.Wallet? wallet;
     try {
       wallet = await open(_nativeTransport(transport ?? http!.send));
       return SprWallet._(
@@ -826,29 +827,29 @@ class _NativeBackend implements WalletBackend {
       native.derivationMessage(solanaPubkey: solanaPubkey);
 
   @override
-  Future<native.MobileWallet> open(
+  Future<native.Wallet> open(
     native.WalletConfig config,
     String solanaPubkey,
     Uint8List derivationSignature,
     NativeTransport transport,
-  ) async => native.MobileWallet.open(
+  ) async => native.Wallet.open(
     config: config,
     solanaPubkey: solanaPubkey,
     derivationSignature: derivationSignature,
-    transport: await native.Transport.newInstance(send: transport),
+    transport: await native.transport(send: transport),
   );
 
   @override
-  Future<native.MobileWallet> openWithKeys(
+  Future<native.Wallet> openWithKeys(
     native.WalletConfig config,
     String solanaPubkey,
     native.WalletKeys keys,
     NativeTransport transport,
-  ) async => native.MobileWallet.openWithKeys(
+  ) async => native.Wallet.openWithKeys(
     config: config,
     solanaPubkey: solanaPubkey,
     keys: keys,
     // A native transport per wallet: opening a wallet consumes it.
-    transport: await native.Transport.newInstance(send: transport),
+    transport: await native.transport(send: transport),
   );
 }

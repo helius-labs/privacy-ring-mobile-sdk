@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
-import 'rust/third_party/spr_mobile.dart'
+import 'rust/third_party/spr_wallet.dart'
     show TransportRequest, TransportResponse;
 
 /// The wallet's transport when the application passes none: `package:http`,

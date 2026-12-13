@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'spr_mobile.dart';
+part of 'spr_wallet.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -213,7 +213,7 @@ return $default(_that.kind,_that.mint,_that.amount,_that.signature,_that.slot,_t
 
 
 class _ActivityEntry implements ActivityEntry {
-  const _ActivityEntry({required this.kind, this.mint, required this.amount, required this.signature, required this.slot, this.blockTime,  List<String> recipients = const [], required this.index}): _recipients = recipients;
+  const _ActivityEntry({required this.kind, this.mint, required this.amount, required this.signature, required this.slot, this.blockTime, required  List<String> recipients, required this.index}): _recipients = recipients;
   
 
 @override final  ActivityKind kind;
@@ -223,7 +223,7 @@ class _ActivityEntry implements ActivityEntry {
 @override final  BigInt slot;
 @override final  PlatformInt64? blockTime;
  final  List<String> _recipients;
-@override@JsonKey() List<String> get recipients {
+@override List<String> get recipients {
   if (_recipients is EqualUnmodifiableListView) return _recipients;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_recipients);
@@ -1418,7 +1418,7 @@ return $default(_that.status,_that.entries,_that.outputs,_that.slot,_that.blockT
 
 
 class _TransactionLookup implements TransactionLookup {
-  const _TransactionLookup({required this.status, required  List<ActivityEntry> entries,  List<TransactionOutput> outputs = const [], this.slot, this.blockTime, this.fee, required this.indexedSlot}): _entries = entries,_outputs = outputs;
+  const _TransactionLookup({required this.status, required  List<ActivityEntry> entries, required  List<TransactionOutput> outputs, this.slot, this.blockTime, this.fee, required this.indexedSlot}): _entries = entries,_outputs = outputs;
   
 
 @override final  TransactionLookupStatus status;
@@ -1430,7 +1430,7 @@ class _TransactionLookup implements TransactionLookup {
 }
 
  final  List<TransactionOutput> _outputs;
-@override@JsonKey() List<TransactionOutput> get outputs {
+@override List<TransactionOutput> get outputs {
   if (_outputs is EqualUnmodifiableListView) return _outputs;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_outputs);

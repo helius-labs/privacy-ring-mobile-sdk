@@ -15,7 +15,7 @@ this example hosts them in one process.
 
 Build the app and server from the same mobile SDK checkout, including its two
 Cargo lockfiles and generated bridge.
-Both use privacy-rings commit **245380492c9958b83f491d3d068fc6864785de97**.
+Both use privacy-rings commit **48325b675cb633356b8fa8bc4e58a05d413ce9c7**.
 These additions are unreleased; the older mobile pin e30b328a does not expose them.
 Use the eventual reviewed mobile commit containing this example as the client
 pin; the upstream protocol revision alone is not a mobile SDK release.
@@ -235,7 +235,7 @@ The ignored native integration test
 `sponsored_cache_rounds_restore_and_pay` exercises the actual server,
 TEE proofs, two slots, restart restoration and a payment with both private
 and public outputs for SOL and optionally SPL tokens. See its environment setup
-in `native/spr-mobile/tests/wallet_flow.rs`; it submits devnet transactions
+in privacy-rings `sdk-libs/wallet/tests/wallet_flow.rs`; it submits devnet transactions
 and requires funded demo keys. This is not a claim of compatibility with the client's staging
 proxy or production quote contract.
 

@@ -2597,6 +2597,7 @@ dependencies = [
  "cc",
  "flutter_rust_bridge",
  "spr-mobile",
+ "spr-wallet",
 ]
 
 [[package]]
@@ -5128,10 +5129,9 @@ dependencies = [
 [[package]]
 name = "spr-api"
 version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
 dependencies = [
  "http",
- "reqwest",
  "serde",
  "serde_json",
  "serde_path_to_error",
@@ -5143,7 +5143,7 @@ dependencies = [
 [[package]]
 name = "spr-client"
 version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -5156,7 +5156,6 @@ dependencies = [
  "num-bigint",
  "num-traits",
  "rand_core 0.9.5",
- "reqwest",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -5197,7 +5196,7 @@ dependencies = [
 [[package]]
 name = "spr-event"
 version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
 dependencies = [
  "borsh",
  "wincode",
@@ -5206,7 +5205,7 @@ dependencies = [
 [[package]]
 name = "spr-event-parser"
 version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
 dependencies = [
  "borsh",
  "solana-pubkey 4.3.0",
@@ -5217,7 +5216,7 @@ dependencies = [
 [[package]]
 name = "spr-hasher"
 version = "0.8.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
 dependencies = [
  "ark-bn254 0.6.0",
  "ark-ff 0.6.0",
@@ -5233,7 +5232,7 @@ dependencies = [
 [[package]]
 name = "spr-indexer-api"
 version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
 dependencies = [
  "base64 0.22.1",
  "bs58",
@@ -5246,7 +5245,7 @@ dependencies = [
 [[package]]
 name = "spr-instruction"
 version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
 dependencies = [
  "solana-address 2.7.0",
  "solana-instruction 3.5.1",
@@ -5260,7 +5259,7 @@ dependencies = [
 [[package]]
 name = "spr-interface"
 version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
 dependencies = [
  "arrayvec",
  "borsh",
@@ -5279,7 +5278,7 @@ dependencies = [
 [[package]]
 name = "spr-keypair"
 version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
 dependencies = [
  "aes 0.8.4",
  "bs58",
@@ -5304,14 +5303,102 @@ dependencies = [
 name = "spr-mobile"
 version = "0.1.0"
 dependencies = [
+ "flutter_rust_bridge",
+ "mopro-ffi",
+ "spr-wallet",
+]
+
+[[package]]
+name = "spr-program"
+version = "0.10.0"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
+dependencies = [
+ "solana-address 2.7.0",
+ "spr-hasher",
+ "spr-instruction",
+ "spr-interface",
+ "wincode",
+]
+
+[[package]]
+name = "spr-prover-tee"
+version = "0.11.0"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
+dependencies = [
+ "aes-gcm 0.10.3",
+ "ciborium",
+ "ciborium-ll",
+ "coset",
+ "dcap-qvl",
+ "ed25519-dalek",
+ "form_urlencoded",
+ "hex",
+ "hpke",
+ "p384",
+ "rand_core 0.9.5",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+ "x509-cert",
+ "zeroize",
+]
+
+[[package]]
+name = "spr-transaction"
+version = "0.10.0"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
+dependencies = [
+ "borsh",
+ "num-bigint",
+ "solana-address 2.7.0",
+ "solana-signature",
+ "spr-event",
+ "spr-hasher",
+ "spr-instruction",
+ "spr-interface",
+ "spr-keypair",
+ "thiserror 2.0.21",
+ "wincode",
+]
+
+[[package]]
+name = "spr-tree"
+version = "0.10.0"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
+dependencies = [
+ "borsh",
+ "bytemuck",
+ "groth16-solana",
+ "spr-event",
+ "spr-hasher",
+ "thiserror 2.0.21",
+ "wincode",
+ "zerocopy",
+]
+
+[[package]]
+name = "spr-user-registry-interface"
+version = "0.10.0"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
+dependencies = [
+ "borsh",
+ "solana-instruction 3.5.1",
+ "solana-pubkey 4.3.0",
+]
+
+[[package]]
+name = "spr-wallet"
+version = "0.10.0"
+source = "git+https://github.com/helius-labs/privacy-rings?rev=48325b675cb633356b8fa8bc4e58a05d413ce9c7#48325b675cb633356b8fa8bc4e58a05d413ce9c7"
+dependencies = [
  "async-trait",
  "bytemuck",
  "flutter_rust_bridge",
- "futures-executor",
+ "futures",
  "hex",
  "hmac 0.12.1",
  "http",
- "mopro-ffi",
  "reqwest",
  "reqwest-middleware",
  "serde",
@@ -5339,85 +5426,6 @@ dependencies = [
  "spr-user-registry-interface",
  "wincode",
  "zeroize",
-]
-
-[[package]]
-name = "spr-program"
-version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
-dependencies = [
- "solana-address 2.7.0",
- "spr-hasher",
- "spr-instruction",
- "spr-interface",
- "wincode",
-]
-
-[[package]]
-name = "spr-prover-tee"
-version = "0.11.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
-dependencies = [
- "aes-gcm 0.10.3",
- "ciborium",
- "ciborium-ll",
- "coset",
- "dcap-qvl",
- "ed25519-dalek",
- "form_urlencoded",
- "hex",
- "hpke",
- "p384",
- "rand_core 0.9.5",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "thiserror 2.0.21",
- "x509-cert",
- "zeroize",
-]
-
-[[package]]
-name = "spr-transaction"
-version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
-dependencies = [
- "borsh",
- "num-bigint",
- "solana-address 2.7.0",
- "solana-signature",
- "spr-event",
- "spr-hasher",
- "spr-instruction",
- "spr-interface",
- "spr-keypair",
- "thiserror 2.0.21",
- "wincode",
-]
-
-[[package]]
-name = "spr-tree"
-version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
-dependencies = [
- "borsh",
- "bytemuck",
- "groth16-solana",
- "spr-event",
- "spr-hasher",
- "thiserror 2.0.21",
- "wincode",
- "zerocopy",
-]
-
-[[package]]
-name = "spr-user-registry-interface"
-version = "0.10.0"
-source = "git+https://github.com/helius-labs/privacy-rings?rev=245380492c9958b83f491d3d068fc6864785de97#245380492c9958b83f491d3d068fc6864785de97"
-dependencies = [
- "borsh",
- "solana-instruction 3.5.1",
- "solana-pubkey 4.3.0",
 ]
 
 [[package]]

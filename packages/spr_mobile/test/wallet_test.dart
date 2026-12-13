@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:spr_mobile/src/http_transport.dart';
-import 'package:spr_mobile/src/rust/third_party/spr_mobile.dart'
-    show MobileWallet, PreparedTransaction, TransportOutcome;
+import 'package:spr_mobile/src/rust/third_party/spr_wallet.dart'
+    show Wallet, PreparedTransaction, TransportOutcome;
 import 'package:spr_mobile/spr_mobile.dart';
 
 const owner = 'Owner1111111111111111111111111111111111111';
@@ -107,7 +107,7 @@ class FakeCachedOutput implements CachedOutput {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class FakeWallet implements MobileWallet {
+class FakeWallet implements Wallet {
   CacheTarget? cachedTarget;
   List<String>? cachedInputIds;
   List<SpendableNote> notes = [];
@@ -424,7 +424,7 @@ class FakeBackend implements WalletBackend {
       Uint8List.fromList(solanaPubkey.codeUnits);
 
   @override
-  Future<MobileWallet> open(
+  Future<Wallet> open(
     WalletConfig config,
     String solanaPubkey,
     Uint8List derivationSignature,
@@ -437,7 +437,7 @@ class FakeBackend implements WalletBackend {
   }
 
   @override
-  Future<MobileWallet> openWithKeys(
+  Future<Wallet> openWithKeys(
     WalletConfig config,
     String solanaPubkey,
     WalletKeys keys,
@@ -482,14 +482,6 @@ void main() {
     expect(first.hashCode, second.hashCode);
     expect(row(recipients: ['other']), isNot(first));
     expect(row(), row());
-    final withoutRecipients = ActivityEntry(
-      kind: ActivityKind.received,
-      amount: BigInt.one,
-      signature: 'signature',
-      slot: BigInt.from(10),
-      index: BigInt.one,
-    );
-    expect(withoutRecipients.recipients, isEmpty);
   });
 
   test('transaction lookups compare rows and outputs by value', () {
@@ -518,12 +510,6 @@ void main() {
     expect(lookup(), lookup());
     expect(lookup().hashCode, lookup().hashCode);
     expect(lookup().copyWith(outputs: const []), isNot(lookup()));
-    final withoutOutputs = TransactionLookup(
-      status: TransactionLookupStatus.notFound,
-      entries: const [],
-      indexedSlot: BigInt.zero,
-    );
-    expect(withoutOutputs.outputs, isEmpty);
   });
 
   test(
