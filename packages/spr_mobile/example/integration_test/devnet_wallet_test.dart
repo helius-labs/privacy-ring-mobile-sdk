@@ -229,13 +229,12 @@ void main() {
     );
     // The wallet fetches the signed devnet policy and the prover attests
     // before it gets the encrypted request; nothing else is fetched.
-    const fetched = {'GET /attestation', 'GET /tee-policy/devnet.json'};
-    expect(transport.sent, containsAll(fetched));
     expect(
-      transport.sent.where(
-        (r) => r.startsWith('GET ') && !_isProof(r) && !fetched.contains(r),
-      ),
-      isEmpty,
+      transport.sent.where((r) => r.startsWith('GET ') && !_isProof(r)).toSet(),
+      unorderedMatches([
+        endsWith('/tee-policy/v2/devnet.json'),
+        endsWith('/attestation'),
+      ]),
     );
   }, skip: !_enabled);
 
@@ -363,7 +362,7 @@ void main() {
       transport.sent.where((r) => r.startsWith('POST ') && _isProof(r)),
       hasLength(1),
     );
-    expect(transport.sent, contains('GET /attestation'));
+    expect(transport.sent, anyElement(endsWith('/attestation')));
   }, skip: !_enabled);
 }
 
