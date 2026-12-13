@@ -589,6 +589,7 @@ mod tests {
                 writer: payer,
             }),
             data: MergeTransactIxData {
+                attestation: None,
                 expiry_unix_ts: (now() + 300) as u64,
                 proof: MergeProof::zeroed(),
                 output_utxo_hash: [1; 32],
@@ -654,10 +655,10 @@ mod http_tests {
 
     #[tokio::test]
     async fn queued_tee_jobs_preserve_encryption_delivery_and_exact_status_query() {
-        use spr_prover_tee::{seal_response, EncryptedRequest, FixtureProver};
+        use spr_prover_tee::{seal_response, EncryptedRequest, ProverKeyPair};
         use std::sync::atomic::{AtomicUsize, Ordering};
-        let fixture = Arc::new(FixtureProver::from_ikm(&[42; 32]));
-        let key = fixture.hpke_public_key();
+        let fixture = Arc::new(ProverKeyPair::<[u8; 32]>::derive(&[42; 32]));
+        let key = *fixture.public_key();
         let polls = Arc::new(AtomicUsize::new(0));
         let upstream = Router::new().route(
             "/{*path}",

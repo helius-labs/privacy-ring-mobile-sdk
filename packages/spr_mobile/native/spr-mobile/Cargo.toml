@@ -39,18 +39,18 @@ solana-transaction-status-client-types = "4.1"
 serde_json = "1.0"
 sha2 = "0.10"
 zeroize = "1.9"
-solana-address = "=2.6.1"
-solana-pubkey = "=4.2.0"
-solana-signature = "=3.4.1"
-wincode = "=0.5.5"
-spr-hasher = { git = "https://github.com/helius-labs/zolana", rev = "c5297afa13e8bfb6edadf6408304ef3fc2f8c676", features = ["std"] }
-spr-interface = { git = "https://github.com/helius-labs/zolana", rev = "c5297afa13e8bfb6edadf6408304ef3fc2f8c676", features = ["borsh"] }
-spr-keypair = { git = "https://github.com/helius-labs/zolana", rev = "c5297afa13e8bfb6edadf6408304ef3fc2f8c676" }
-spr-program = { git = "https://github.com/helius-labs/zolana", rev = "c5297afa13e8bfb6edadf6408304ef3fc2f8c676" }
-spr-api = { git = "https://github.com/helius-labs/zolana", rev = "c5297afa13e8bfb6edadf6408304ef3fc2f8c676" }
-spr-client = { git = "https://github.com/helius-labs/zolana", rev = "c5297afa13e8bfb6edadf6408304ef3fc2f8c676", features = ["client"] }
-spr-transaction = { git = "https://github.com/helius-labs/zolana", rev = "c5297afa13e8bfb6edadf6408304ef3fc2f8c676" }
-spr-user-registry-interface = { git = "https://github.com/helius-labs/zolana", rev = "c5297afa13e8bfb6edadf6408304ef3fc2f8c676" }
+solana-address = "=2.7.0"
+solana-pubkey = "=4.3.0"
+solana-signature = "=3.5.2"
+wincode = "=0.6.3"
+spr-hasher = { git = "https://github.com/helius-labs/privacy-rings", rev = "245380492c9958b83f491d3d068fc6864785de97", features = ["std"] }
+spr-interface = { git = "https://github.com/helius-labs/privacy-rings", rev = "245380492c9958b83f491d3d068fc6864785de97", features = ["borsh"] }
+spr-keypair = { git = "https://github.com/helius-labs/privacy-rings", rev = "245380492c9958b83f491d3d068fc6864785de97" }
+spr-program = { git = "https://github.com/helius-labs/privacy-rings", rev = "245380492c9958b83f491d3d068fc6864785de97" }
+spr-api = { git = "https://github.com/helius-labs/privacy-rings", rev = "245380492c9958b83f491d3d068fc6864785de97" }
+spr-client = { git = "https://github.com/helius-labs/privacy-rings", rev = "245380492c9958b83f491d3d068fc6864785de97", features = ["client"] }
+spr-transaction = { git = "https://github.com/helius-labs/privacy-rings", rev = "245380492c9958b83f491d3d068fc6864785de97" }
+spr-user-registry-interface = { git = "https://github.com/helius-labs/privacy-rings", rev = "245380492c9958b83f491d3d068fc6864785de97" }
 
 [dev-dependencies]
 base64 = "0.22"

@@ -27,6 +27,9 @@
 //! `ZOLANA_E2E_TEE_NETWORK` (`mainnet` or `devnet`) for the signed policy the
 //! SDK pins.
 //!
+//! `ZOLANA_E2E_ATTESTED=true` requires the prover's attestation in every
+//! proved transaction, as a prover of wire version 2 signs it.
+//!
 //! `ZOLANA_E2E_PRIORITY_FEE` gives every transaction that priority fee, in
 //! lamports.
 //! `ZOLANA_E2E_SENDER_SEED` / `ZOLANA_E2E_RECIPIENT_SEED` (32-byte hex) reuse
@@ -43,13 +46,15 @@ use std::{
 use solana_address::Address;
 use solana_instruction::{AccountMeta, Instruction};
 use solana_keypair::Keypair;
+use solana_message::VersionedMessage;
 use solana_pubkey::Pubkey;
 use solana_rpc_client_api::request::RpcRequest;
 use solana_signer::Signer;
 use solana_transaction_status_client_types::EncodedConfirmedTransactionWithStatusMeta;
 use spr_client::{ComputeBudgetConfig, Rpc, SolanaRpc};
 use spr_interface::{
-    pda, SPL_TOKEN_INITIALIZE_MINT2_DISCRIMINATOR, SPL_TOKEN_MINT_ACCOUNT_LEN,
+    instruction::{tag, MergeTransactIxData, TransactIxData},
+    pda, PROGRAM_ID_PUBKEY, SPL_TOKEN_INITIALIZE_MINT2_DISCRIMINATOR, SPL_TOKEN_MINT_ACCOUNT_LEN,
     SPL_TOKEN_MINT_TO_DISCRIMINATOR, SPL_TOKEN_PROGRAM_ID,
 };
 use spr_mobile::{
@@ -246,6 +251,31 @@ fn recovers_a_historical_transaction() {
     );
 }
 
+/// Whether the message's transact or merge instruction carries the prover's
+/// attestation; `None` without such an instruction.
+fn attested(message: &[u8]) -> Option<bool> {
+    let VersionedMessage::V1(message) = wincode::deserialize_exact(message).expect("message")
+    else {
+        panic!("expected a v1 message");
+    };
+    message.instructions.iter().find_map(|instruction| {
+        let program = message.account_keys[usize::from(instruction.program_id_index)];
+        let (tag, data) = instruction.data.split_first()?;
+        if program.to_bytes() != PROGRAM_ID_PUBKEY.to_bytes() {
+            return None;
+        }
+        match *tag {
+            tag::TRANSACT => TransactIxData::deserialize(data)
+                .ok()
+                .map(|data| data.attestation.is_some()),
+            tag::MERGE_TRANSACT => MergeTransactIxData::deserialize(data)
+                .ok()
+                .map(|data| data.attestation.is_some()),
+            _ => None,
+        }
+    })
+}
+
 /// Sign as `signers`, which must be the required signers in order.
 fn submit(wallet: &MobileWallet, signers: &[&Keypair], pending: PreparedTransaction) -> String {
     let expected: Vec<String> = signers.iter().map(|s| s.pubkey().to_string()).collect();
@@ -256,6 +286,11 @@ fn submit(wallet: &MobileWallet, signers: &[&Keypair], pending: PreparedTransact
         .collect();
     let operation = pending.operation();
     println!("{operation:?}");
+    if env::var("ZOLANA_E2E_ATTESTED").is_ok_and(|v| v == "true")
+        && matches!(operation, Operation::Spend { .. } | Operation::Merge { .. })
+    {
+        assert_eq!(attested(&pending.message()), Some(true));
+    }
     let signature = wallet.submit(&pending, signatures).expect("submit");
     if matches!(
         operation,

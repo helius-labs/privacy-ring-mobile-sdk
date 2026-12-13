@@ -6,10 +6,12 @@ transaction with the Zolana Rust client and getting its proof from an
 attested prover, with the proof verified on the device. The Solana key stays
 with the application's signer.
 
-Targets the finalized ceremony keys and signed-policy protocol in
-[Zolana #521](https://github.com/helius-labs/zolana/pull/521).
+Targets the attested-proof protocol of
+[privacy-rings #694](https://github.com/helius-labs/privacy-rings/pull/694):
+the prover signs each proof, and the wallet carries that attestation into
+every transact and merge instruction.
 
-Pins Zolana commit `c5297afa13e8bfb6edadf6408304ef3fc2f8c676` and shielded-pool program
+Pins privacy-rings commit `245380492c9958b83f491d3d068fc6864785de97` and shielded-pool program
 `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`. Applications supply RPC, indexer
 and prover URLs and select `proverTeeNetwork`, the SDK-pinned signed policy of
 the prover's enclave. A missing policy fails before HTTP.

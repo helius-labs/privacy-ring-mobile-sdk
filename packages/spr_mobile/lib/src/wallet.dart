@@ -299,7 +299,9 @@ class SprWallet {
   /// padding on exact-balance payments. Each padding commitment is verified;
   /// saved amounts do not substitute for on-chain details. Without these
   /// openings, an exact-balance send may return `incomplete`. This status
-  /// describes activity details, not confirmation of the payment.
+  /// describes activity details, not confirmation of the payment. It carries
+  /// rows only when an output's asset is not in the registry: the rows cover
+  /// the other outputs, as [activity] reports them.
   Future<native.TransactionLookup> transaction(
     String signature, {
     native.PreparedTransaction? prepared,

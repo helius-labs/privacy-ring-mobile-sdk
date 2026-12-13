@@ -192,6 +192,7 @@ fn spend_check_vectors_match_example() {
                 interface_transfer_accounts: settlement,
                 data: TransactIxData {
                     expiry_unix_ts: u64::MAX,
+                    attestation: None,
                     tx_viewing_pk: [0; 33],
                     salt: [0; 16],
                     interface_transfers: transfers,
