@@ -36,7 +36,19 @@ Unreleased.
 * `transaction(signature)` reads only events the confirmed transaction
   emitted and fails when the RPC returns a transaction the signature did not
   sign; without the RPC's transaction it returns `incomplete`.
-* Pin privacy-rings `9eb876e` (SDK 0.10.0). Transact and merge instructions
+* `spend`, `deposit`, `merge`, `register` and `setMerging` wait their turn
+  only for their native steps: the signer may call the wallet while it is
+  asked, and a wallet opened without a signer fails before anything is
+  prepared.
+* A send that `close()` interrupts keeps its `transactionOutcomeUnknown` or
+  `transactionNotIndexed` error.
+* A Solana RPC or indexer read that the transport fails without a response in
+  the first half of its bound is sent once more, within the same bound. The
+  send of a transaction is not.
+* A send refused for its blockhash fails with `transactionOutcomeUnknown`,
+  its UTXOs still held, when the RPC could not say whether an earlier send
+  landed.
+* Pin privacy-rings `1bf98e3` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, then

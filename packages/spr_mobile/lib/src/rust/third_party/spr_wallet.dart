@@ -1054,7 +1054,8 @@ class WalletConfig {
 
   /// For how many milliseconds a spend may take its UTXOs from the last
   /// read ([`Wallet::balances`], [`Wallet::overview`],
-  /// [`Wallet::private_balance`] or [`Wallet::activity`])
+  /// [`Wallet::private_balance`], [`Wallet::spendable_utxos`] or
+  /// [`Wallet::activity`])
   /// instead of reading the indexer again; `None` reads before every
   /// spend. A send or a confirmation ends the reuse. A UTXO spent
   /// elsewhere since the read fails the spend when it is sent, with

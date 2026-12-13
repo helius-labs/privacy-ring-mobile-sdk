@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `9eb876e773cbee77071c95c83af4c51f8b577bc6`
+This SDK pins privacy-rings source `1bf98e3e2b02c240aed100c4639c690f94a6e102`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -359,13 +359,14 @@ await wallet.spend(
   table below lists them. Errors never contain key material.
 
 - **Lock and account switch**: call `wallet.close()`. Operations not yet
-  started fail with `WalletError.walletClosed`, and so does the running one:
-  the application never receives a transaction after the lock. Nothing is signed or submitted after
-  the call, so lock the UI without awaiting `close()`. The package's default
+  started fail with `WalletError.walletClosed`, and so does a running prepare:
+  the application never receives a transaction after the lock. A send that was
+  running still reports `transactionOutcomeUnknown` or `transactionNotIndexed`
+  with its signature. Nothing is submitted after the call and an open signer
+  prompt's answer is dropped, so lock the UI without awaiting `close()`. The package's default
   transport aborts its requests in flight at once; an application's transport
   should abort its own when the application locks. `close()` waits for the
-  running native step and for an open signer prompt, so cancel your prompt
-  on lock. Then it releases the native wallet and its keys; copies of a
+  running native step. Then it releases the native wallet and its keys; copies of a
   secret that Dart or the bridge made are not guaranteed to be erased.
   Open the next account after `close()` completes. A transaction already
   submitted is not recalled.
@@ -451,8 +452,9 @@ final wallet = await SprWallet.openWithKeys(
 `WalletError.invalidWalletKeys` otherwise; the error never contains key bytes.
 Keys of another account open under another shielded address, and
 `registrationStatus()` reports `conflict` for them. Without a `signer`,
-`register`, `deposit` and `spend` throw a `StateError`; the `prepare`
-methods, `submit` and `confirm` work. A `signer` for another account is an
+`register`, `setMerging`, `merge`, `deposit` and `spend` throw a `StateError`
+before they prepare anything; the `prepare` methods, `submit` and `confirm`
+work. A `signer` for another account is an
 `ArgumentError`.
 
 The keys cannot move funds: spending needs the Solana account's signature.
@@ -701,7 +703,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`9eb876e773cbee77071c95c83af4c51f8b577bc6` and the artifacts in
+`1bf98e3e2b02c240aed100c4639c690f94a6e102` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.
@@ -925,7 +927,9 @@ final wallet = await SprWallet.open(
   timeout while reading it), throw `TransportResponseLost(status, error)`.
   The server has the request and may be acting on it, so the wallet does not
   send it again: a prover would otherwise prove the same spend twice. Any
-  other exception counts as no response, and a proof request is sent again.
+  other exception counts as no response: a proof request is sent again, and
+  so is, once, a Solana RPC or indexer read that failed in the first half of
+  its bound. The send of a transaction is not.
 - Every request carries `timeoutMs`, the bound for the whole request, body
   included, in milliseconds: just under 600 000 for a proof request, which
   the prover may answer only when the proof is done, and 29 000 for any
