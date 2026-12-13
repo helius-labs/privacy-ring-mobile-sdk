@@ -233,21 +233,21 @@ fn a_spend_reuses_the_last_read_within_its_window() {
     assert_eq!(tag_reads(&asked), 1);
     // The merge finds nothing to take, in the notes of the read.
     assert!(matches!(
-        wallet.prepare_merge(None, None, None, None, None).err(),
+        wallet.prepare_merge(None, None, None, None).err(),
         Some(WalletError::NothingToMerge { .. })
     ));
     assert_eq!(tag_reads(&asked), 1, "no read within the window");
     wallet.forget_notes();
-    let _ = wallet.prepare_merge(None, None, None, None, None);
+    let _ = wallet.prepare_merge(None, None, None, None);
     assert_eq!(tag_reads(&asked), 2, "read again once forgotten");
     let stale = Instant::now().checked_sub(Duration::from_secs(61)).unwrap();
     wallet.recent().as_mut().unwrap().at = stale;
-    let _ = wallet.prepare_merge(None, None, None, None, None);
+    let _ = wallet.prepare_merge(None, None, None, None);
     assert_eq!(tag_reads(&asked), 3, "a read older than the window");
 
     let (mut wallet, asked) = rpc_wallet_with(&signer, config(), caught_up);
     wallet.balances().unwrap();
-    let _ = wallet.prepare_merge(None, None, None, None, None);
+    let _ = wallet.prepare_merge(None, None, None, None);
     assert_eq!(tag_reads(&asked), 2, "every spend reads without a window");
 }
 

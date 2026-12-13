@@ -24,15 +24,15 @@ abstract interface class SolanaSigner {
 }
 
 /// Sends one HTTP request of the wallet. The wallet never opens a connection:
-/// Solana RPC and indexer calls (`POST`, JSON), proving-key downloads (`GET`,
-/// files of several MB) and remote proofs (`POST` to `WalletConfig.proverUrl`,
-/// then `GET` of a queued proof's status) all go through its transport, the
-/// package's own on `package:http` or the one the application passes to
+/// Solana RPC and indexer calls (`POST`, JSON) and proof requests (`POST` to
+/// `WalletConfig.proverUrl`, with `GET` of the prover's policy, attestation
+/// and a queued proof's status) all go through its transport, the package's
+/// own on `package:http` or the one the application passes to
 /// [SprWallet.open]. The request carries the method, the URL with its
-/// `api-key`, the content type of a `POST` and `x-sync` or `x-async` on a
-/// proof request, nothing else; send it as it is, following redirects (the
-/// key host may redirect). A proof request's body is the transaction's
-/// witness, the wallet's nullifier secret included: do not log it.
+/// `api-key`, the content type of a `POST` and the prover client's headers on
+/// a proof request, nothing else; send it as it is. A proof request's body is
+/// the transaction's witness, the wallet's nullifier secret included,
+/// encrypted to the attested prover: do not log it.
 ///
 /// Return the server's response whatever its status, with its headers (a
 /// prover inside a TEE marks its encrypted body in them), and throw only when
@@ -73,7 +73,7 @@ abstract interface class WalletBackend {
   );
 }
 
-/// A private wallet for SOL and SPL tokens that proves on the device.
+/// A private wallet for SOL and SPL tokens.
 ///
 /// Amounts are in base units: lamports for SOL, the mint's smallest unit for
 /// a token. `mint` is the base58 mint address, or `null` for SOL. The wallet
@@ -101,9 +101,8 @@ abstract interface class WalletBackend {
 /// that would need a reserved note fails with [WalletError.notesReserved];
 /// [native.TokenBalance.reserved] says how much the reserved notes hold.
 ///
-/// Every operation runs after the previous one finishes: the native wallet
-/// holds one proving key at a time. [close] it when the application locks or
-/// switches accounts.
+/// Every operation runs after the previous one finishes. [close] it when the
+/// application locks or switches accounts.
 ///
 /// [register], [deposit] and [spend] prepare, sign with the wallet's
 /// [SolanaSigner] and submit. An application that signs and sends
@@ -114,14 +113,12 @@ class SprWallet {
     this.solanaPublicKey,
     this._signer,
     this._wallet,
-    this._keys,
     this.shieldedAddress,
     this._defaultTransport,
   );
 
   final SolanaSigner? _signer;
   final native.MobileWallet _wallet;
-  final native.ProvingKeys _keys;
 
   /// The package's transport, when the application passed none; closed with
   /// the wallet.
@@ -145,10 +142,10 @@ class SprWallet {
   /// package sends with `package:http`: one connection pool per wallet,
   /// closed with it. It refuses a plaintext URL off loopback in [config]
   /// before anything else, with [WalletError.rpcUrlInsecure],
-  /// [WalletError.indexerUrlInsecure], [WalletError.provingKeyUrlInsecure] or
-  /// [WalletError.proverUrlInsecure], unless [allowInsecureHttp] is set: the
-  /// indexer sees the wallet's view tags and a prover its witnesses, so set
-  /// it only for a test cluster. The wallet opens no connection itself either
+  /// [WalletError.indexerUrlInsecure] or [WalletError.proverUrlInsecure],
+  /// unless [allowInsecureHttp] is set: the indexer sees the wallet's view
+  /// tags and a plaintext prover its witnesses, so set it only for a test
+  /// cluster. The wallet opens no connection itself either
   /// way.
   static Future<SprWallet> open({
     required native.WalletConfig config,
@@ -220,7 +217,6 @@ class SprWallet {
         solanaPublicKey,
         signer,
         wallet,
-        await wallet.provingKeys(),
         await wallet.shieldedAddress(),
         http,
       );
@@ -303,7 +299,9 @@ class SprWallet {
   /// padding on exact-balance payments. Each padding commitment is verified;
   /// saved amounts do not substitute for on-chain details. Without these
   /// openings, an exact-balance send may return `incomplete`. This status
-  /// describes activity details, not confirmation of the payment.
+  /// describes activity details, not confirmation of the payment. It carries
+  /// rows only when an output's asset is not in the registry: the rows cover
+  /// the other outputs, as [activity] reports them.
   Future<native.TransactionLookup> transaction(
     String signature, {
     native.PreparedTransaction? prepared,
@@ -375,9 +373,8 @@ class SprWallet {
   /// [WalletError.mergingDisabled] until [prepareMerging] turned merging on.
   ///
   /// A merge needs no signature of this account: [feePayer] (this account
-  /// when null) pays and signs alone. [proving] works as in
-  /// [prepareSpend]; a remote prover receives this wallet's nullifier
-  /// secret and learns every merged amount. The proof expires ten minutes
+  /// when null) pays and signs alone. The prover receives this wallet's
+  /// nullifier secret and every merged amount. The proof expires ten minutes
   /// after this call, and [refresh] does not extend it.
   ///
   /// [cacheTarget] builds CreateCache + MergeTransact for the target sponsor,
@@ -399,7 +396,6 @@ class SprWallet {
     String? mint,
     int? maxInputs,
     String? feePayer,
-    native.Proving? proving,
     BigInt? priorityFeeLamports,
     native.CacheTarget? cacheTarget,
     List<String>? inputIds,
@@ -423,7 +419,6 @@ class SprWallet {
             target: cacheTarget,
             mint: mint,
             maxInputs: maxInputs,
-            proving: proving,
             priorityFeeLamports: priorityFeeLamports,
             inputIds: ids,
           ),
@@ -434,7 +429,6 @@ class SprWallet {
           mint: mint,
           maxInputs: maxInputs,
           feePayer: feePayer,
-          proving: proving,
           priorityFeeLamports: priorityFeeLamports,
         ),
       );
@@ -471,7 +465,8 @@ class SprWallet {
   /// [native.Output_Public] moves funds to a Solana account, tokens to its
   /// associated token account. The application's own fee is one more private
   /// output, to its registered collector. Reads the spendable notes, takes
-  /// the largest first, builds and proves on the device.
+  /// the largest first, and has the prover at `WalletConfig.proverUrl` prove
+  /// the spend.
   ///
   /// What is public: this account, the asset, each public output's recipient
   /// and amount, and the Solana address each private output's note is tagged
@@ -498,32 +493,21 @@ class SprWallet {
   /// `[feePayer, solanaPublicKey]`.
   ///
   /// [cachedInputs] consumes only the supplied distinct slots of one verified
-  /// run cache. This path always proves locally and enforces the run fee cap;
-  /// an explicit `Proving.remote` is rejected. Persist prepared transactions
+  /// run cache and enforces the run fee cap. Persist prepared transactions
   /// with [exportPreparedTransaction] for restoration between rounds.
   ///
-  /// [proving] says where the spend is proved, `WalletConfig.proving` when
-  /// null. `Proving.remote` asks the prover at `WalletConfig.proverUrl`
-  /// through the transport; without one it fails with
-  /// [WalletError.remoteProverMissing]. The wallet verifies a remote proof
-  /// against the pinned verifying key before it builds the message: a
-  /// response that is not a proof of the pinned key fails with
-  /// [WalletError.proofMalformed], a proof that does not verify with
-  /// [WalletError.proofInvalid].
+  /// The wallet verifies the proof against the pinned verifying key before
+  /// it builds the message: a response that is not a proof of the pinned key
+  /// fails with [WalletError.proofMalformed], a proof that does not verify
+  /// with [WalletError.proofInvalid].
   Future<PreparedTransaction> prepareSpend({
     required List<native.Output> outputs,
     String? mint,
     String? feePayer,
-    native.Proving? proving,
     BigInt? priorityFeeLamports,
     List<native.CachedOutput>? cachedInputs,
   }) => _serial(() {
     if (cachedInputs != null) {
-      if (proving == native.Proving.remote) {
-        throw const WalletError.client(
-          message: 'cached payments must be proved locally',
-        );
-      }
       return _prepare(
         _wallet.prepareCachedSpend(
           outputs: outputs,
@@ -539,7 +523,6 @@ class SprWallet {
         outputs: outputs,
         mint: mint,
         feePayer: feePayer,
-        proving: proving,
         priorityFeeLamports: priorityFeeLamports,
       ),
     );
@@ -665,14 +648,12 @@ class SprWallet {
   Future<String> merge({
     String? mint,
     int? maxInputs,
-    native.Proving? proving,
     BigInt? priorityFeeLamports,
   }) => _serial(
     () => _send(
       _wallet.prepareMerge(
         mint: mint,
         maxInputs: maxInputs,
-        proving: proving,
         priorityFeeLamports: priorityFeeLamports,
       ),
     ),
@@ -697,113 +678,32 @@ class SprWallet {
   Future<String> spend({
     required List<native.Output> outputs,
     String? mint,
-    native.Proving? proving,
     BigInt? priorityFeeLamports,
   }) => _serial(
     () => _send(
       _wallet.prepareSpend(
         outputs: outputs,
         mint: mint,
-        proving: proving,
         priorityFeeLamports: priorityFeeLamports,
       ),
     ),
   );
 
   /// Stop this wallet. Operations not yet started fail with
-  /// [WalletError.walletClosed], and so does the running one, whether it is
-  /// proving or waiting for the network: the application never receives a
-  /// transaction after it locks. Nothing is signed or submitted after this
-  /// call. The package's own transport aborts its requests at once; an
-  /// application's transport should abort its own when the application locks.
-  /// Waits for the running native step (a proof cannot be interrupted), then
-  /// releases the native wallet: its keys and proving key. Lock the UI
-  /// without waiting for it; wait only before opening the next account.
+  /// [WalletError.walletClosed], and so does the running one: the application
+  /// never receives a transaction after it locks. Nothing is signed or
+  /// submitted after this call. The package's own transport aborts its
+  /// requests at once; an application's transport should abort its own when
+  /// the application locks. Waits for the running native step, then releases
+  /// the native wallet and its keys. Lock the UI without waiting for it; wait
+  /// only before opening the next account.
   ///
   /// It does not recall a transaction already submitted.
   Future<void> close() => _closing ??= () {
     // Requests in flight fail now instead of holding up the lock.
     _defaultTransport?.close();
-    return _last.then((_) {
-      _wallet.dispose();
-      _keys.dispose();
-    });
+    return _last.then((_) => _wallet.dispose());
   }();
-
-  /// The proving keys this wallet proves with on the device, smallest
-  /// first, with how much of each is downloaded. Reads only file sizes.
-  Future<List<native.ProvingKeyStatus>> provingKeys() {
-    _ensureOpen();
-    return _keys.status();
-  }
-
-  /// Download ahead of time the proving keys of spends of up to [maxInputs]
-  /// notes with [outputs] outputs, and of merges of up to [maxMergeInputs]
-  /// notes, so the first proof of each shape does not wait for its key. A
-  /// spend with one private output, or none, has two outputs.
-  ///
-  /// The download starts when the stream is listened to and reports each
-  /// part of a few MB; keys already on the device are skipped. Cancelling the
-  /// subscription stops it after the part in flight, and so does [close]:
-  /// what was downloaded stays, and the next download of that key resumes
-  /// from it. It runs beside the wallet's other calls, and a proof that needs
-  /// a key it is downloading waits for it. A failure, such as
-  /// [WalletError.provingKeyDownloadFailed], ends the stream with a
-  /// [WalletError].
-  Stream<native.ProvingKeyProgress> prefetchProvingKeys({
-    required int maxInputs,
-    List<int> outputs = const [2],
-    int maxMergeInputs = 0,
-  }) {
-    var stopped = false;
-    late final StreamController<native.ProvingKeyProgress> updates;
-    updates = StreamController(
-      onListen: () async {
-        try {
-          _ensureOpen();
-          final names = await _keys.needed(
-            maxInputs: maxInputs,
-            outputs: outputs,
-            maxMergeInputs: maxMergeInputs,
-          );
-          final done = await _keys.prefetch(
-            names: names,
-            progress: (update) {
-              if (stopped || isClosed) return false;
-              updates.add(update);
-              return true;
-            },
-          );
-          if (!done && !stopped) _ensureOpen();
-        } catch (error, stack) {
-          if (!stopped) updates.addError(error, stack);
-        }
-        await updates.close();
-      },
-      onCancel: () => stopped = true,
-    );
-    return updates.stream;
-  }
-
-  /// Remove the downloaded proving keys and partial downloads from the
-  /// device. A prefetch or proof downloading a key finishes its part first;
-  /// the next proof downloads its key again.
-  Future<void> clearProvingKeys() {
-    _ensureOpen();
-    return _keys.clear();
-  }
-
-  /// Prove [requestJson], a Zolana `/prove` request, with the pinned key
-  /// [keyName] (such as `transfer_confidential_1_2.key`), as a spend is
-  /// proved: the key downloads when it is not on the device, loads when it
-  /// is not the loaded one, and the proof is verified. The result says where
-  /// the time went, so an application can time proofs on a device with the
-  /// fixed requests of `fixtures/` (see the README, "Proof timing"). Runs
-  /// after the wallet's other calls, like them.
-  Future<native.ProvedRequest> proveRequest({
-    required String keyName,
-    required String requestJson,
-  }) => _serial(() => _keys.prove(keyName: keyName, requestJson: requestJson));
 
   /// The transaction [prepared] built, unless the wallet was closed while it
   /// was being built.
@@ -903,13 +803,9 @@ void _refusePlaintext(native.WalletConfig config, bool allowInsecureHttp) {
       config.indexerUrl,
       (String url) => WalletError.indexerUrlInsecure(url: url),
     ),
-    (
-      config.provingKeyUrl,
-      (String url) => WalletError.provingKeyUrlInsecure(url: url),
-    ),
     (config.proverUrl, (String url) => WalletError.proverUrlInsecure(url: url)),
   ]) {
-    if (url != null && !isSecureUrl(url)) {
+    if (!isSecureUrl(url)) {
       throw insecure(_redactApiKeys(url));
     }
   }

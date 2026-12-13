@@ -1,6 +1,6 @@
 //! Ordinary tree merges through the shared SDK builder.
 use super::{prepared::PreparedTransaction, types::Operation, util::nullifiers, MobileWallet};
-use crate::{asset::mint_name, error::WalletError, prover::Proving};
+use crate::{asset::mint_name, error::WalletError};
 use spr_client::MergeSubmission;
 use spr_transaction::{
     instructions::merge::{MergeTransaction, MAX_MERGE_INPUTS, MERGE_DEFAULT_INPUT_COUNT},
@@ -18,9 +18,8 @@ impl MobileWallet {
     /// merging on.
     ///
     /// The merge needs no signature of this account: `fee_payer` pays and
-    /// signs alone, this account when `None`. `proving` works as in
-    /// [`Self::prepare_spend`]; a merge is proved with this wallet's
-    /// nullifier secret, which a remote prover receives. The proof expires
+    /// signs alone, this account when `None`. A merge is proved with this
+    /// wallet's nullifier secret, which the prover receives. The proof expires
     /// after ten minutes, so a merge cannot be sent later by whoever holds it;
     /// [`Self::refresh`] does not extend it.
     pub fn prepare_merge(
@@ -28,11 +27,9 @@ impl MobileWallet {
         mint: Option<String>,
         max_inputs: Option<u32>,
         fee_payer: Option<String>,
-        proving: Option<Proving>,
         priority_fee_lamports: Option<u64>,
     ) -> Result<PreparedTransaction, WalletError> {
         let payer = self.fee_payer(fee_payer)?;
-        let proving = self.proving(proving)?;
         let asset = self.asset(mint)?;
         let reserved = self.reserved()?;
         let max_inputs = max_inputs.map_or(MERGE_DEFAULT_INPUT_COUNT, |max| {
@@ -51,15 +48,8 @@ impl MobileWallet {
             .with_expiry(merge_expiry())
             .encrypt(&self.keys)?;
         let amount = merge.output_utxo.amount;
-        let mut submission =
+        let submission =
             MergeSubmission::new(&merge, self.owner, &self.address, &self.nullifier_key);
-        if proving == Proving::Remote {
-            let remote = self
-                .remote_prover
-                .clone()
-                .ok_or(WalletError::RemoteProverMissing)?;
-            submission = submission.with_prover(remote);
-        }
         let mut unsigned = submission.finish_unsigned_sync(&self.client, payer)?;
         unsigned.message = self.with_priority_fee(unsigned.message, priority_fee_lamports)?;
         let pending = self.proved(

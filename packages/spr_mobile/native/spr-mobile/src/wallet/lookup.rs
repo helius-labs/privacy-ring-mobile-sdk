@@ -156,13 +156,15 @@ pub(super) fn transaction(
             &padding,
         )?;
     }
-    match details {
-        Details::Complete(entries, outputs) => {
-            wallet.assets().remember_registry(registry);
-            Ok(result(Status::Ready, entries, outputs))
+    let (status, entries, outputs) = match details {
+        Details::Complete(entries, outputs) => (Status::Ready, entries, outputs),
+        Details::Unresolved(entries, outputs) => (Status::Incomplete, entries, outputs),
+        Details::Incomplete | Details::NeedAssets => {
+            return Ok(result(Status::Incomplete, vec![], vec![]))
         }
-        Details::Incomplete | Details::NeedAssets => Ok(result(Status::Incomplete, vec![], vec![])),
-    }
+    };
+    wallet.assets().remember_registry(registry);
+    Ok(result(status, entries, outputs))
 }
 
 /// The commitments of the dummy outputs among a prepared spend's openings,
@@ -194,6 +196,9 @@ fn padding_commitments(outputs: &[OutputOpening]) -> Result<HashSet<(u16, [u8; 3
 
 enum Details {
     Complete(Vec<ActivityEntry>, Vec<TransactionOutput>),
+    /// As a scan reads the transaction: outputs in an asset the registry does
+    /// not list are left out.
+    Unresolved(Vec<ActivityEntry>, Vec<TransactionOutput>),
     NeedAssets,
     Incomplete,
 }
@@ -215,16 +220,13 @@ impl MobileWallet {
         padding: &HashSet<(u16, [u8; 32])>,
     ) -> Result<Details, WalletError> {
         let decoded = decrypt(&self.keys, transactions, assets)?;
-        if discover && (!decoded.unknown_asset_ids.is_empty() || !decoded.unknown_mints.is_empty())
-        {
+        let unknown = !decoded.unknown_asset_ids.is_empty() || !decoded.unknown_mints.is_empty();
+        if discover && unknown {
             return Ok(Details::NeedAssets);
         }
-        if !discover
-            && self.assets().discovers()
-            && (!decoded.unknown_asset_ids.is_empty() || !decoded.unknown_mints.is_empty())
-        {
-            return Ok(Details::Incomplete);
-        }
+        // A wallet of configured mints does not report the assets it leaves out.
+        let discovers = self.assets().discovers();
+        let mut unresolved = unknown && discovers;
         let owned = verify_owned(&self.keys, &decoded)?;
         let by_hash: HashMap<_, _> = owned
             .utxos
@@ -270,7 +272,10 @@ impl MobileWallet {
                                 .is_ok()
                     })
                 {
-                    return Ok(Details::Incomplete);
+                    // An output in an unlisted asset cannot be told from an unreadable one.
+                    if !unresolved {
+                        return Ok(Details::Incomplete);
+                    }
                 } else if !tags.contains(&slot.view_tag) {
                     pays_another = true;
                 }
@@ -391,8 +396,9 @@ impl MobileWallet {
                     Err(TransactionError::UnknownAsset(_)) if discover => {
                         return Ok(Details::NeedAssets)
                     }
-                    Err(TransactionError::UnknownAsset(_)) if !self.assets().discovers() => {
-                        continue
+                    Err(TransactionError::UnknownAsset(_)) => {
+                        unresolved |= discovers;
+                        continue;
                     }
                     Err(_) => return Ok(Details::Incomplete),
                 };
@@ -434,9 +440,7 @@ impl MobileWallet {
                     if discover {
                         return Ok(Details::NeedAssets);
                     }
-                    if self.assets().discovers() {
-                        return Ok(Details::Incomplete);
-                    }
+                    unresolved |= discovers;
                     continue;
                 }
                 *net.entry(mint).or_default() += if leg.is_deposit() {
@@ -523,7 +527,11 @@ impl MobileWallet {
             }
             entries.push(entry);
         }
-        Ok(Details::Complete(entries, outputs))
+        Ok(if unresolved {
+            Details::Unresolved(entries, outputs)
+        } else {
+            Details::Complete(entries, outputs)
+        })
     }
 }
 

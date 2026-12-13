@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:spr_mobile/spr_mobile.dart';
 import 'package:zolana_mobile_demo/app_transport.dart';
 import 'package:zolana_mobile_demo/demo_assets.dart';
@@ -36,7 +35,7 @@ void main() {
 
   setUpAll(initSprMobile);
 
-  Future<WalletConfig> config({String? provingKeyDir}) async {
+  WalletConfig config() {
     expect(
       _apiKey,
       isNotEmpty,
@@ -45,9 +44,8 @@ void main() {
     return WalletConfig(
       rpcUrl: Network.devnet.rpcUrl,
       indexerUrl: Network.devnet.indexerUrl,
-      provingKeyDir:
-          provingKeyDir ??
-          '${(await getApplicationSupportDirectory()).path}/proving-keys',
+      proverUrl: Network.devnet.proverUrl,
+      proverTeeNetwork: ProverTeeNetwork.devnet,
       mints: [for (final asset in demoAssets) ?asset.config],
     );
   }
@@ -65,16 +63,11 @@ void main() {
 
   testWidgets('restores on a new phone from the signature', (tester) async {
     final approvals = <String>[];
-    final old = await SprWallet.open(
-      signer: await signer(),
-      config: await config(),
-    );
+    final old = await SprWallet.open(signer: await signer(), config: config());
     addTearDown(old.close);
-    // The new phone holds no keys, notes or proving keys.
-    final empty = await Directory.systemTemp.createTemp('new-phone-');
-    addTearDown(() => empty.delete(recursive: true));
+    // The new phone holds no keys or notes.
     final phone = await openWallet(
-      config: await config(provingKeyDir: empty.path),
+      config: config(),
       signer: await signer(approvals),
       vault: MemoryKeyVault(),
     );
@@ -101,7 +94,7 @@ void main() {
     final approvals = <String>[];
     final vault = MemoryKeyVault();
     final first = await openWallet(
-      config: await config(),
+      config: config(),
       signer: await signer(approvals),
       vault: vault,
     );
@@ -109,7 +102,7 @@ void main() {
     expect(approvals, [_derivation]);
 
     final reopened = await openWallet(
-      config: await config(),
+      config: config(),
       signer: await signer(approvals),
       vault: vault,
     );
@@ -131,7 +124,7 @@ void main() {
       ),
     );
     final repaired = await openWallet(
-      config: await config(),
+      config: config(),
       signer: await signer(approvals),
       vault: vault,
     );
@@ -150,7 +143,7 @@ void main() {
     final network = _Network();
     addTearDown(network.close);
     final wallet = await openWallet(
-      config: await config(),
+      config: config(),
       signer: await signer(),
       vault: vault,
       transport: network.send,
@@ -173,7 +166,7 @@ void main() {
 
     // The next launch waits for it before anything else is sent.
     final restarted = await openWallet(
-      config: await config(),
+      config: config(),
       signer: await signer(),
       vault: vault,
     );
@@ -193,7 +186,7 @@ void main() {
     final network = _Network();
     addTearDown(network.close);
     final wallet = await openWallet(
-      config: await config(),
+      config: config(),
       signer: await signer(),
       vault: MemoryKeyVault(),
       transport: network.send,
@@ -217,7 +210,7 @@ void main() {
     final pending = MemoryPendingSends();
     final vault = MemoryKeyVault();
     final wallet = await openWallet(
-      config: await config(),
+      config: config(),
       signer: await signer(),
       vault: vault,
     );
@@ -235,7 +228,7 @@ void main() {
 
     // Even with a past block height, missing history is not a verdict.
     final restarted = await openWallet(
-      config: await config(),
+      config: config(),
       signer: await signer(),
       vault: vault,
     );

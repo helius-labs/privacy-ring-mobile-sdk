@@ -7,11 +7,8 @@
 **/ephemeral/
 **/Generated.xcconfig
 **/flutter_export_environment.sh
-**/assets/proving/*.zopro
-**/assets/proving/*.json
 *.iml
 .DS_Store
-/.timing/
 
 # Local example relayer journals and sponsor keys
 .example-runs/

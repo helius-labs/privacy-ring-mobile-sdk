@@ -8,14 +8,14 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:spr_mobile/src/http_transport.dart';
 import 'package:spr_mobile/src/rust/third_party/spr_mobile.dart'
-    show MobileWallet, PreparedTransaction, ProvingKeys, TransportOutcome;
+    show MobileWallet, PreparedTransaction, TransportOutcome;
 import 'package:spr_mobile/spr_mobile.dart';
 
 const owner = 'Owner1111111111111111111111111111111111111';
 const config = WalletConfig(
   rpcUrl: 'https://rpc.example',
   indexerUrl: 'https://indexer.example',
-  provingKeyDir: '/keys',
+  proverUrl: 'https://prover.example',
 );
 
 final savedKeys = WalletKeys(
@@ -120,7 +120,6 @@ class FakeWallet implements MobileWallet {
     required CacheTarget target,
     String? mint,
     int? maxInputs,
-    Proving? proving,
     BigInt? priorityFeeLamports,
     List<String>? inputIds,
   }) async {
@@ -130,7 +129,6 @@ class FakeWallet implements MobileWallet {
       mint: mint,
       maxInputs: maxInputs,
       feePayer: target.sponsor,
-      proving: proving,
       priorityFeeLamports: priorityFeeLamports,
     );
   }
@@ -151,7 +149,6 @@ class FakeWallet implements MobileWallet {
       outputs: outputs,
       mint: mint,
       feePayer: feePayer,
-      proving: Proving.local,
       priorityFeeLamports: priorityFeeLamports,
     );
   }
@@ -193,7 +190,6 @@ class FakeWallet implements MobileWallet {
   bool disposed = false;
   List<String> spendSigners = const [owner];
   String? spendFeePayer;
-  final proved = <Proving?>[];
 
   /// The priority fee each prepare call was given, in call order.
   final priorityFees = <BigInt?>[];
@@ -296,7 +292,7 @@ class FakeWallet implements MobileWallet {
   }
 
   bool merging = false;
-  final merges = <(String?, int?, String?, Proving?)>[];
+  final merges = <(String?, int?, String?)>[];
 
   @override
   Future<bool> mergingEnabled() async => merging;
@@ -320,12 +316,11 @@ class FakeWallet implements MobileWallet {
     String? mint,
     int? maxInputs,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   }) async {
     priorityFees.add(priorityFeeLamports);
     if (!merging) throw const WalletError.mergingDisabled();
-    merges.add((mint, maxInputs, feePayer, proving));
+    merges.add((mint, maxInputs, feePayer));
     return FakePending(
       Uint8List.fromList([6]),
       operation: Operation.merge(mint: mint, amount: BigInt.two),
@@ -355,13 +350,11 @@ class FakeWallet implements MobileWallet {
     required List<Output> outputs,
     String? mint,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   }) async {
     priorityFees.add(priorityFeeLamports);
     events.add('spend ${mint ?? 'SOL'}');
     spendFeePayer = feePayer;
-    proved.add(proving);
     await holdSpend?.future;
     final error = spendError;
     if (error != null) throw error;
@@ -403,11 +396,6 @@ class FakeWallet implements MobileWallet {
   @override
   bool get isDisposed => disposed;
 
-  final keys = FakeProvingKeys();
-
-  @override
-  Future<ProvingKeys> provingKeys() async => keys;
-
   @override
   Future<WalletOverview> overview() async {
     events.add('overview');
@@ -420,92 +408,6 @@ class FakeWallet implements MobileWallet {
       ),
     );
   }
-}
-
-/// Downloads three parts of one key, each once the test lets it go.
-class FakeProvingKeys implements ProvingKeys {
-  final asked = <(int, List<int>, int)>[];
-
-  /// What each `progress` call answered.
-  final answers = <bool>[];
-  Completer<void>? holdPart;
-  WalletError? prefetchError;
-  bool disposed = false;
-
-  static ProvingKeyProgress part(int part) => ProvingKeyProgress(
-    name: 'transfer_confidential_1_2.key',
-    keyDownloaded: BigInt.from(part * 10),
-    keySize: BigInt.from(30),
-    keysDone: part == 3 ? 1 : 0,
-    keysTotal: 1,
-    downloaded: BigInt.from(part * 10),
-    total: BigInt.from(30),
-  );
-
-  @override
-  Future<List<String>> needed({
-    required int maxInputs,
-    required List<int> outputs,
-    required int maxMergeInputs,
-  }) async {
-    asked.add((maxInputs, outputs, maxMergeInputs));
-    return ['transfer_confidential_1_2.key'];
-  }
-
-  @override
-  Future<bool> prefetch({
-    required List<String> names,
-    required FutureOr<bool> Function(ProvingKeyProgress) progress,
-  }) async {
-    if (prefetchError case final error?) throw error;
-    for (var index = 0; index <= 3; index++) {
-      await holdPart?.future;
-      final answer = await progress(part(index));
-      answers.add(answer);
-      if (!answer) return false;
-    }
-    return true;
-  }
-
-  @override
-  Future<List<ProvingKeyStatus>> status() async => [
-    ProvingKeyStatus(
-      name: 'transfer_confidential_1_2.key',
-      size: BigInt.from(30),
-      downloaded: BigInt.from(10),
-    ),
-  ];
-
-  @override
-  Future<void> clear() async {}
-
-  /// What `prove` was asked: key name and request.
-  final proved = <(String, String)>[];
-
-  @override
-  Future<ProvedRequest> prove({
-    required String keyName,
-    required String requestJson,
-  }) async {
-    proved.add((keyName, requestJson));
-    return ProvedRequest(
-      proofJson: '{"ar":[]}',
-      key: keyName,
-      downloadedBytes: BigInt.zero,
-      downloadMs: BigInt.zero,
-      loadMs: BigInt.from(12),
-      witnessMs: BigInt.one,
-      proveMs: BigInt.from(300),
-      verifyMs: BigInt.one,
-      totalMs: BigInt.from(314),
-    );
-  }
-
-  @override
-  void dispose() => disposed = true;
-
-  @override
-  bool get isDisposed => disposed;
 }
 
 class FakeBackend implements WalletBackend {
@@ -804,18 +706,12 @@ void main() {
       return backend;
     }
 
-    WalletConfig withUrls({
-      String? rpc,
-      String? indexer,
-      String? keys,
-      String? prover,
-    }) => WalletConfig(
-      rpcUrl: rpc ?? config.rpcUrl,
-      indexerUrl: indexer ?? config.indexerUrl,
-      provingKeyDir: config.provingKeyDir,
-      provingKeyUrl: keys,
-      proverUrl: prover,
-    );
+    WalletConfig withUrls({String? rpc, String? indexer, String? prover}) =>
+        WalletConfig(
+          rpcUrl: rpc ?? config.rpcUrl,
+          indexerUrl: indexer ?? config.indexerUrl,
+          proverUrl: prover ?? config.proverUrl,
+        );
     const plaintext = 'http://10.0.2.2:8899/?api-key=secret';
     // The error names the URL without its key.
     const reported = 'http://10.0.2.2:8899/?api-key=redacted';
@@ -824,10 +720,6 @@ void main() {
       (
         withUrls(indexer: plaintext),
         WalletError.indexerUrlInsecure(url: reported),
-      ),
-      (
-        withUrls(keys: plaintext),
-        WalletError.provingKeyUrlInsecure(url: reported),
       ),
       (
         withUrls(prover: plaintext),
@@ -865,42 +757,35 @@ void main() {
       withUrls(
         rpc: 'http://localhost:8899',
         indexer: 'http://127.0.0.1:8784/v1/spr',
-        keys: 'http://[::1]:9000',
-        prover: 'http://127.0.0.1:3001',
+        prover: 'http://[::1]:3001',
       ),
     );
   });
 
-  test(
-    'hands the prover URL and proving default to the native wallet',
-    () async {
-      const remote = WalletConfig(
-        rpcUrl: 'https://rpc.example',
-        indexerUrl: 'https://indexer.example',
-        provingKeyDir: '/keys',
-        proving: Proving.remote,
-        proverUrl: 'https://backend.example/zolana?api-key=secret',
-      );
-      final opened = FakeBackend(FakeWallet());
-      await SprWallet.open(
-        config: remote,
-        signer: RecordingSigner(),
-        backend: opened,
-      );
-      final reopened = FakeBackend(FakeWallet());
-      await SprWallet.openWithKeys(
-        config: remote,
-        solanaPublicKey: owner,
-        keys: savedKeys,
-        backend: reopened,
-      );
-      for (final backend in [opened, reopened]) {
-        expect(backend.config!.proverUrl, remote.proverUrl);
-        expect(backend.config!.proving, Proving.remote);
-      }
-      expect(config.proverUrl, isNull);
-    },
-  );
+  test('hands the prover and its network to the native wallet', () async {
+    const remote = WalletConfig(
+      rpcUrl: 'https://rpc.example',
+      indexerUrl: 'https://indexer.example',
+      proverUrl: 'https://backend.example/spr?api-key=secret',
+      proverTeeNetwork: ProverTeeNetwork.devnet,
+    );
+    final opened = FakeBackend(FakeWallet());
+    await SprWallet.open(
+      config: remote,
+      signer: RecordingSigner(),
+      backend: opened,
+    );
+    final reopened = FakeBackend(FakeWallet());
+    await SprWallet.openWithKeys(
+      config: remote,
+      solanaPublicKey: owner,
+      keys: savedKeys,
+      backend: reopened,
+    );
+    for (final backend in [opened, reopened]) {
+      expect(backend.config, remote);
+    }
+  });
 
   test('a failed open releases the native wallet and its transport', () async {
     final native = FakeWallet()..shieldedAddressError = StateError('bridge');
@@ -917,7 +802,7 @@ void main() {
     final outcome = await backend.transport!(
       TransportRequest(
         method: 'GET',
-        url: 'https://keys.example/k.key',
+        url: 'https://prover.example/policy',
         headers: const {},
         body: Uint8List(0),
       ),
@@ -966,7 +851,7 @@ void main() {
     final outcome = await backend.transport!(
       TransportRequest(
         method: 'GET',
-        url: 'https://keys.example/k.key',
+        url: 'https://prover.example/policy',
         headers: const {},
         body: Uint8List(0),
       ),
@@ -1000,49 +885,10 @@ void main() {
       expect(sent!.followRedirects, isTrue);
     });
 
-    test('writes a key download to its file, not to memory', () async {
-      final dir = await Directory.systemTemp.createTemp('zolana-key');
-      addTearDown(() => dir.delete(recursive: true));
-      final path = '${dir.path}/k.key.partial';
-      final transport = HttpTransport(
-        client: MockClient.streaming(
-          (_, _) async => http.StreamedResponse(
-            Stream.fromIterable([
-              [1, 2, 3],
-              [4, 5],
-            ]),
-            200,
-          ),
-        ),
-      );
-      TransportRequest key(int max) => TransportRequest(
-        method: 'GET',
-        url: 'https://keys.example/k.key',
-        headers: const {},
-        body: Uint8List(0),
-        maxResponseBytes: max,
-        downloadPath: path,
-      );
-      final response = await transport.send(key(5));
-      expect(response.status, 200);
-      expect(response.body, isEmpty);
-      expect(await File(path).readAsBytes(), [1, 2, 3, 4, 5]);
-      await expectLater(
-        transport.send(key(4)),
-        throwsA(
-          isA<Exception>().having(
-            (e) => '$e',
-            'message',
-            'response body exceeds 4 bytes',
-          ),
-        ),
-      );
-    });
-
     test('stops reading a body past maxResponseBytes', () async {
       TransportRequest key(int? max) => TransportRequest(
         method: 'GET',
-        url: 'https://keys.example/k.key',
+        url: 'https://prover.example/policy',
         headers: const {},
         body: Uint8List(0),
         maxResponseBytes: max,
@@ -1174,7 +1020,6 @@ void main() {
       expect((await dripping.send(within(1000))).body, [1, 2, 3]);
     });
 
-    // A proving-key download has no timeoutMs: each wait is bounded.
     test(
       'without timeoutMs, fails a body that stalls, not one that keeps moving',
       () async {
@@ -1407,7 +1252,7 @@ void main() {
   });
 
   test(
-    'cached merges use the sponsor and cached payments stay local',
+    'cached merges use the sponsor and cached payments take their inputs',
     () async {
       final (wallet, native, _, _) = await openWallet();
       native.merging = true;
@@ -1420,7 +1265,7 @@ void main() {
         maxPriorityFeeLamports: BigInt.from(5000),
         computeUnitLimit: 400000,
       );
-      await wallet.prepareMerge(cacheTarget: target, proving: Proving.remote);
+      await wallet.prepareMerge(cacheTarget: target);
       expect(native.cachedTarget, target);
       await expectLater(
         wallet.prepareMerge(cacheTarget: target, feePayer: 'Other'),
@@ -1429,15 +1274,6 @@ void main() {
       final outputs = [Output.public(recipient: owner, amount: BigInt.one)];
       await wallet.prepareSpend(outputs: outputs, cachedInputs: const []);
       expect(native.cachedSpendInputs, isEmpty);
-      expect(native.proved.last, Proving.local);
-      await expectLater(
-        wallet.prepareSpend(
-          outputs: outputs,
-          cachedInputs: const [],
-          proving: Proving.remote,
-        ),
-        throwsA(isA<WalletError>()),
-      );
       final restored = await wallet.restorePreparedTransaction('snapshot');
       expect(await wallet.exportPreparedTransaction(restored), 'snapshot');
     },
@@ -1547,39 +1383,6 @@ void main() {
     expect(native.submitted.single.$2, signatures);
     expect(signer.requests, hasLength(1), reason: 'only the open was signed');
   });
-
-  test(
-    'passes the proving choice of each spend, null for the config',
-    () async {
-      final (wallet, native, _, _) = await openWallet();
-
-      await wallet.prepareSpend(
-        outputs: [Output.private(recipient: 'R', amount: BigInt.one)],
-      );
-      await wallet.prepareSpend(
-        outputs: [Output.private(recipient: 'R', amount: BigInt.one)],
-        proving: Proving.remote,
-      );
-      await wallet.prepareSpend(
-        outputs: [Output.public(recipient: 'R', amount: BigInt.one)],
-        proving: Proving.local,
-      );
-      await wallet.spend(
-        outputs: [Output.private(recipient: 'R', amount: BigInt.one)],
-        proving: Proving.remote,
-      );
-      await wallet.spend(
-        outputs: [Output.public(recipient: 'R', amount: BigInt.one)],
-      );
-      expect(native.proved, [
-        null,
-        Proving.remote,
-        Proving.local,
-        Proving.remote,
-        null,
-      ]);
-    },
-  );
 
   test('registration enables merging only when requested', () async {
     final (wallet, native, _, _) = await openWallet();
@@ -1698,15 +1501,9 @@ void main() {
     native.merging = true;
     expect(await wallet.setMerging(true), isNull);
 
-    expect(
-      await wallet.merge(mint: 'M', maxInputs: 8, proving: Proving.remote),
-      'signature',
-    );
+    expect(await wallet.merge(mint: 'M', maxInputs: 8), 'signature');
     final prepared = await wallet.prepareMerge(feePayer: 'P');
-    expect(native.merges, [
-      ('M', 8, null, Proving.remote),
-      (null, null, 'P', null),
-    ]);
+    expect(native.merges, [('M', 8, null), (null, null, 'P')]);
     expect(prepared.message, [6]);
     expect(native.submitted, hasLength(2));
     // After the derivation message: the merging change and the merge.
@@ -1783,110 +1580,10 @@ void main() {
     expect(identical(wallet.close(), closed), isTrue);
   });
 
-  test(
-    'prefetches the keys of the shapes it is asked for, beside a spend',
-    () async {
-      final (wallet, native, _, _) = await openWallet();
-      native.keys.holdPart = Completer();
-      final updates = <BigInt>[];
-      final done = wallet
-          .prefetchProvingKeys(maxInputs: 4, maxMergeInputs: 24)
-          .listen((update) => updates.add(update.downloaded))
-          .asFuture<void>();
-      await Future<void>.delayed(Duration.zero);
-      expect(native.keys.asked, [
-        (4, const [2], 24),
-      ]);
-
-      // The prefetch holds no place in the wallet's queue.
-      expect(await wallet.balances(), isEmpty);
-      native.keys.holdPart!.complete();
-      await done;
-      expect(updates, [0, 10, 20, 30].map(BigInt.from));
-      expect(native.keys.answers, [true, true, true, true]);
-      expect(await wallet.provingKeys(), hasLength(1));
-    },
-  );
-
-  test(
-    'proveRequest proves through the proving keys and reports timings',
-    () async {
-      final (wallet, native, _, _) = await openWallet();
-      final proved = await wallet.proveRequest(
-        keyName: 'transfer_confidential_1_2.key',
-        requestJson: '{"circuitType":"transfer-confidential"}',
-      );
-      expect(native.keys.proved, [
-        (
-          'transfer_confidential_1_2.key',
-          '{"circuitType":"transfer-confidential"}',
-        ),
-      ]);
-      expect(
-        (proved.key, proved.proveMs, proved.totalMs),
-        ('transfer_confidential_1_2.key', BigInt.from(300), BigInt.from(314)),
-      );
-      await wallet.close();
-      await expectLater(
-        wallet.proveRequest(keyName: 'k', requestJson: '{}'),
-        throwsA(const WalletError.walletClosed()),
-      );
-    },
-  );
-
-  test('a cancelled prefetch stops after the part in flight', () async {
-    final (wallet, native, _, _) = await openWallet();
-    native.keys.holdPart = Completer();
-    final subscription = wallet
-        .prefetchProvingKeys(maxInputs: 1)
-        .listen((_) {});
-    await Future<void>.delayed(Duration.zero);
-    await subscription.cancel();
-    native.keys.holdPart!.complete();
-    await Future<void>.delayed(Duration.zero);
-    expect(native.keys.answers, [false]);
-  });
-
-  test('close stops a prefetch and releases the proving keys', () async {
-    final (wallet, native, _, _) = await openWallet();
-    native.keys.holdPart = Completer();
-    final errors = <Object>[];
-    final done = wallet
-        .prefetchProvingKeys(maxInputs: 1)
-        .handleError(errors.add)
-        .drain<void>();
-    await Future<void>.delayed(Duration.zero);
-    await wallet.close();
-    expect(native.keys.disposed, isTrue);
-    native.keys.holdPart!.complete();
-    await done;
-    expect(native.keys.answers, [false]);
-    expect(errors, [const WalletError.walletClosed()]);
-    expect(
-      () => wallet.prefetchProvingKeys(maxInputs: 1).drain<void>(),
-      throwsWalletError(const WalletError.walletClosed()),
-    );
-  });
-
-  test('a failed prefetch ends its stream with the error', () async {
-    final (wallet, native, _, _) = await openWallet();
-    native.keys.prefetchError = const WalletError.provingKeyDownloadFailed(
-      name: 'transfer_confidential_1_2.key',
-    );
-    await expectLater(
-      wallet.prefetchProvingKeys(maxInputs: 1),
-      emitsError(
-        const WalletError.provingKeyDownloadFailed(
-          name: 'transfer_confidential_1_2.key',
-        ),
-      ),
-    );
-  });
-
   test('runs operations one at a time and survives a failure', () async {
     final (wallet, native, _, _) = await openWallet();
     native.holdBalances = Completer();
-    native.spendError = const WalletError.proofFailed();
+    native.spendError = const WalletError.proofInvalid();
 
     final balances = wallet.balances();
     final spend = wallet.spend(

@@ -1,5 +1,5 @@
 name: spr_mobile
-description: "Flutter SDK for Zolana proof-input primitives, Poseidon hashing, and local Groth16 proving."
+description: "Flutter SDK for private payments on Solana: a wallet that builds, proves through an attested prover, and sends shielded transactions."
 version: 0.1.0
 homepage: https://github.com/helius-labs/zolana-mobile-sdk
 

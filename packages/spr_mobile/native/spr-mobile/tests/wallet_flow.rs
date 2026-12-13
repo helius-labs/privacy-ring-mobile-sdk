@@ -1,11 +1,10 @@
-//! The whole wallet flow against a live cluster and indexer, proving on this
-//! machine with the pinned keys: register, deposit, private transfer sent with
-//! a refreshed blockhash, the recipient's balance, a spend that pays the
-//! sender's public account and the recipient's wallet in one proof from a
-//! session opened before the transfer from the sender's saved keys, with its
-//! network fee paid by another account, two transfers prepared before either
-//! is sent, and a transfer proved by a remote prover. Each step is the newest
-//! entry of its wallets' history. Another test merges notes, and another
+//! The whole wallet flow against a live cluster, indexer and prover: register,
+//! deposit, private transfer sent with a refreshed blockhash, the recipient's
+//! balance, a spend that pays the sender's public account and the recipient's
+//! wallet in one proof from a session opened before the transfer from the
+//! sender's saved keys, with its network fee paid by another account, and two
+//! transfers prepared before either is sent. Each step is the newest entry of
+//! its wallets' history. Another test merges notes, and another
 //! deposits, transfers and withdraws an SPL token: `ZOLANA_E2E_MINT`, a mint
 //! the sender is the mint authority of, or a new mint whose first deposit
 //! registers it with the shielded pool, on a cluster that allows that without
@@ -22,15 +21,15 @@
 //! cargo test -p spr-mobile --test wallet_flow -- --ignored --nocapture
 //! ```
 //!
-//! The remote proof comes from the prover at `ZOLANA_E2E_PROVER_URL`, such as
-//! devnet-e's attested prover (`https://devnet.helius-rpc.com/v1/spr?api-key=...`),
-//! asked through the test's transport. For remote URLs, set
-//! `ZOLANA_E2E_TEE_POLICY` to the path of a reviewed policy JSON file, or
+//! Every proof comes from the prover at `ZOLANA_E2E_PROVER_URL`, such as
+//! devnet's attested prover (`https://devnet.helius-rpc.com/v1/spr?api-key=...`),
+//! asked through the test's transport. Unless it is loopback, set
 //! `ZOLANA_E2E_TEE_NETWORK` (`mainnet` or `devnet`) for the signed policy the
-//! SDK pins; `ZOLANA_E2E_TEE_POLICY_URL` downloads that network's signed policy
-//! from another URL, such as a staging deployment's.
+//! SDK pins.
 //!
-//! `ZOLANA_E2E_KEY_DIR` keeps downloaded proving keys between runs.
+//! `ZOLANA_E2E_ATTESTED=true` requires the prover's attestation in every
+//! proved transaction, as a prover of wire version 2 signs it.
+//!
 //! `ZOLANA_E2E_PRIORITY_FEE` gives every transaction that priority fee, in
 //! lamports.
 //! `ZOLANA_E2E_SENDER_SEED` / `ZOLANA_E2E_RECIPIENT_SEED` (32-byte hex) reuse
@@ -47,20 +46,21 @@ use std::{
 use solana_address::Address;
 use solana_instruction::{AccountMeta, Instruction};
 use solana_keypair::Keypair;
+use solana_message::VersionedMessage;
 use solana_pubkey::Pubkey;
 use solana_rpc_client_api::request::RpcRequest;
 use solana_signer::Signer;
 use solana_transaction_status_client_types::EncodedConfirmedTransactionWithStatusMeta;
 use spr_client::{ComputeBudgetConfig, Rpc, SolanaRpc};
 use spr_interface::{
-    pda, SPL_TOKEN_INITIALIZE_MINT2_DISCRIMINATOR, SPL_TOKEN_MINT_ACCOUNT_LEN,
+    instruction::{tag, MergeTransactIxData, TransactIxData},
+    pda, PROGRAM_ID_PUBKEY, SPL_TOKEN_INITIALIZE_MINT2_DISCRIMINATOR, SPL_TOKEN_MINT_ACCOUNT_LEN,
     SPL_TOKEN_MINT_TO_DISCRIMINATOR, SPL_TOKEN_PROGRAM_ID,
 };
 use spr_mobile::{
     derivation_message, ActivityKind, MintConfig, MobileWallet, Operation, Output,
-    PreparedTransaction, Proving, RegistrationStatus, TransactionLookupStatus, Transport,
-    TransportFailure, TransportOutcome, TransportRequest, TransportResponse, WalletConfig,
-    WalletError,
+    PreparedTransaction, RegistrationStatus, TransactionLookupStatus, Transport, TransportFailure,
+    TransportOutcome, TransportRequest, TransportResponse, WalletConfig, WalletError,
 };
 use spr_program::instruction::CreateAssociatedTokenAccount;
 
@@ -95,24 +95,10 @@ fn account(seed_var: &str) -> Keypair {
 }
 
 fn config() -> WalletConfig {
-    let key_dir = env::var("ZOLANA_E2E_KEY_DIR").unwrap_or_else(|_| {
-        env::temp_dir()
-            .join("zolana-e2e-keys")
-            .display()
-            .to_string()
-    });
     WalletConfig {
         rpc_url: required("ZOLANA_E2E_RPC_URL"),
         indexer_url: required("ZOLANA_E2E_INDEXER_URL"),
-        proving_key_dir: key_dir,
-        proving_key_url: env::var("ZOLANA_E2E_KEY_URL").ok(),
-        proving_key_catalog: None,
-        proving: None,
-        prover_url: Some(required("ZOLANA_E2E_PROVER_URL")),
-        require_prover_tee: env::var("ZOLANA_E2E_REQUIRE_TEE").ok().map(|v| v == "true"),
-        prover_tee_policy: env::var("ZOLANA_E2E_TEE_POLICY")
-            .ok()
-            .map(|path| std::fs::read_to_string(path).expect("TEE policy file")),
+        prover_url: required("ZOLANA_E2E_PROVER_URL"),
         prover_tee_network: env::var("ZOLANA_E2E_TEE_NETWORK").ok().map(|network| {
             match network.as_str() {
                 "mainnet" => spr_mobile::ProverTeeNetwork::Mainnet,
@@ -120,7 +106,6 @@ fn config() -> WalletConfig {
                 _ => panic!("ZOLANA_E2E_TEE_NETWORK must be mainnet or devnet"),
             }
         }),
-        prover_tee_policy_url: env::var("ZOLANA_E2E_TEE_POLICY_URL").ok(),
         prover_sync_only: env::var("ZOLANA_E2E_SYNC_ONLY").ok().map(|v| v == "true"),
         max_spend_inputs: None,
         reuse_notes_ms: None,
@@ -179,7 +164,7 @@ fn send(
         return Ok(TransportResponse {
             status: 200,
             headers: Default::default(),
-            body: include_bytes!("../../../../../fixtures/prove-response-2x2.json").to_vec(),
+            body: include_bytes!("fixtures/prove-response-2x2.json").to_vec(),
         });
     }
     let failed = |error: reqwest::Error, status| TransportFailure {
@@ -209,25 +194,13 @@ fn send(
     if let Some(timeout) = request.timeout_ms {
         outgoing = outgoing.timeout(Duration::from_millis(timeout.into()));
     }
-    let mut response = outgoing.send().map_err(|error| failed(error, None))?;
+    let response = outgoing.send().map_err(|error| failed(error, None))?;
     let status = response.status().as_u16();
     let headers = response
         .headers()
         .iter()
         .filter_map(|(name, value)| Some((name.to_string(), value.to_str().ok()?.to_string())))
         .collect();
-    // A proving key goes to the file the wallet names, never into memory.
-    if let Some(path) = request.download_path {
-        let mut file = std::fs::File::create(path).expect("key file");
-        response
-            .copy_to(&mut file)
-            .map_err(|error| failed(error, Some(status)))?;
-        return Ok(TransportResponse {
-            status,
-            headers,
-            body: Vec::new(),
-        });
-    }
     Ok(TransportResponse {
         status,
         headers,
@@ -278,6 +251,31 @@ fn recovers_a_historical_transaction() {
     );
 }
 
+/// Whether the message's transact or merge instruction carries the prover's
+/// attestation; `None` without such an instruction.
+fn attested(message: &[u8]) -> Option<bool> {
+    let VersionedMessage::V1(message) = wincode::deserialize_exact(message).expect("message")
+    else {
+        panic!("expected a v1 message");
+    };
+    message.instructions.iter().find_map(|instruction| {
+        let program = message.account_keys[usize::from(instruction.program_id_index)];
+        let (tag, data) = instruction.data.split_first()?;
+        if program.to_bytes() != PROGRAM_ID_PUBKEY.to_bytes() {
+            return None;
+        }
+        match *tag {
+            tag::TRANSACT => TransactIxData::deserialize(data)
+                .ok()
+                .map(|data| data.attestation.is_some()),
+            tag::MERGE_TRANSACT => MergeTransactIxData::deserialize(data)
+                .ok()
+                .map(|data| data.attestation.is_some()),
+            _ => None,
+        }
+    })
+}
+
 /// Sign as `signers`, which must be the required signers in order.
 fn submit(wallet: &MobileWallet, signers: &[&Keypair], pending: PreparedTransaction) -> String {
     let expected: Vec<String> = signers.iter().map(|s| s.pubkey().to_string()).collect();
@@ -288,6 +286,11 @@ fn submit(wallet: &MobileWallet, signers: &[&Keypair], pending: PreparedTransact
         .collect();
     let operation = pending.operation();
     println!("{operation:?}");
+    if env::var("ZOLANA_E2E_ATTESTED").is_ok_and(|v| v == "true")
+        && matches!(operation, Operation::Spend { .. } | Operation::Merge { .. })
+    {
+        assert_eq!(attested(&pending.message()), Some(true));
+    }
     let signature = wallet.submit(&pending, signatures).expect("submit");
     if matches!(
         operation,
@@ -488,14 +491,14 @@ fn public(recipient: &Keypair, amount: u64) -> Output {
     }
 }
 
-/// A private transfer of `amount` to `recipient`, proved on this machine.
+/// A private transfer of `amount` to `recipient`.
 fn private_transfer(
     wallet: &mut MobileWallet,
     recipient: &Keypair,
     amount: u64,
 ) -> PreparedTransaction {
     wallet
-        .prepare_spend(vec![private(recipient, amount)], None, None, None, None)
+        .prepare_spend(vec![private(recipient, amount)], None, None, None)
         .expect("prove transfer")
 }
 
@@ -553,7 +556,7 @@ fn register_deposit_transfer_and_receive() {
 
     let started = std::time::Instant::now();
     let pending = private_transfer(&mut sender_wallet, &recipient, TRANSFER);
-    println!("built and proved on device in {:?}", started.elapsed());
+    println!("built and proved in {:?}", started.elapsed());
     // A slow approval: the same proof under a new blockhash.
     let refreshed = (0..40)
         .find_map(|_| {
@@ -603,7 +606,6 @@ fn register_deposit_transfer_and_receive() {
             outputs.clone(),
             None,
             Some(recipient.pubkey().to_string()),
-            None,
             None,
         )
         .expect("another session still builds a spendable withdrawal");
@@ -655,51 +657,22 @@ fn register_deposit_transfer_and_receive() {
         sender_before + DEPOSIT - TRANSFER - WITHDRAWAL - WITHDRAWAL_FEE - SPLIT
     );
 
-    // A remote proof the pinned verifying key rejects fails the spend before
-    // a message is built: here a real proof of another transaction.
+    // A proof the pinned verifying key rejects fails the spend before a
+    // message is built: here a real proof of another transaction.
     let pubkey = sender.pubkey().to_string();
     let signature = sender.sign_message(&derivation_message(pubkey.clone()).unwrap());
     let replaying = WalletConfig {
-        prover_url: Some(REPLAYING_PROVER.to_string()),
-        prover_tee_policy: None,
+        prover_url: REPLAYING_PROVER.to_string(),
         prover_tee_network: None,
-        prover_tee_policy_url: None,
-        require_prover_tee: None,
         ..config()
     };
     let error = MobileWallet::open(replaying, pubkey, signature.as_ref().to_vec(), transport())
         .expect("open wallet")
-        .prepare_spend(
-            vec![private(&recipient, SPLIT)],
-            None,
-            None,
-            Some(Proving::Remote),
-            None,
-        )
+        .prepare_spend(vec![private(&recipient, SPLIT)], None, None, None)
         .err();
     assert_eq!(error, Some(WalletError::ProofInvalid));
-    // A transfer the remote prover proves lands like one proved on the device.
-    let started = std::time::Instant::now();
-    let pending = sender_wallet
-        .prepare_spend(
-            vec![private(&recipient, SPLIT)],
-            None,
-            None,
-            Some(Proving::Remote),
-            None,
-        )
-        .expect("prove transfer remotely");
-    println!("built and proved remotely in {:?}", started.elapsed());
-    let transfer = submit(&sender_wallet, &[&sender], pending);
-    assert_eq!(
-        private_sol(&mut recipient_wallet),
-        recipient_before + 3 * SPLIT
-    );
-    newest(&mut sender_wallet, &transfer, ActivityKind::Sent, SPLIT);
 }
 
-/// The recipient's notes merged twice, proved by the remote prover and on this
-/// machine. A merge needs no signature of its owner: the sender pays alone.
 const TOKEN_DEPOSIT: u64 = 5_000_000;
 const TOKEN_TRANSFER: u64 = 2_000_000;
 const TOKEN_WITHDRAWAL: u64 = 1_000_000;
@@ -884,7 +857,6 @@ fn deposits_transfers_and_withdraws_an_spl_token() {
             Some(name.clone()),
             None,
             None,
-            None,
         )
         .expect("prove a token transfer");
     let transfer = submit(&sender_wallet, &[&sender], pending);
@@ -924,7 +896,6 @@ fn deposits_transfers_and_withdraws_an_spl_token() {
             Some(name.clone()),
             None,
             None,
-            None,
         )
         .expect("prove a token withdrawal");
     let withdrawal = submit(&recipient_wallet, &[&recipient], pending);
@@ -952,7 +923,7 @@ fn deposits_transfers_and_withdraws_an_spl_token() {
     let stranger = Keypair::new();
     let outputs = vec![public(&stranger, TOKEN_PUBLIC_SEND)];
     let pending = sender_wallet
-        .prepare_spend(outputs.clone(), Some(name.clone()), None, None, None)
+        .prepare_spend(outputs.clone(), Some(name.clone()), None, None)
         .expect("prove a public token send to an account without a token account");
     assert_eq!(
         pending.operation(),
@@ -1002,7 +973,7 @@ fn pays_two_recipients_in_one_transfer() {
 
     let outputs = vec![private(&recipient, SPLIT), private(&recipient, SPLIT / 4)];
     let pending = sender_wallet
-        .prepare_spend(outputs.clone(), None, None, None, None)
+        .prepare_spend(outputs.clone(), None, None, None)
         .expect("prove a transfer with two outputs");
     assert_eq!(
         pending.operation(),
@@ -1030,9 +1001,10 @@ fn pays_two_recipients_in_one_transfer() {
     );
 }
 
+/// A merge needs no signature of its owner: the sender pays alone.
 #[test]
 #[ignore = "needs a Zolana cluster and indexer"]
-fn merges_notes_proved_remotely_and_on_the_device() {
+fn merges_notes() {
     let owner = account("ZOLANA_E2E_RECIPIENT_SEED");
     let payer = account("ZOLANA_E2E_SENDER_SEED");
     let mut rpc = SolanaRpc::new(required("ZOLANA_E2E_RPC_URL"));
@@ -1054,42 +1026,33 @@ fn merges_notes_proved_remotely_and_on_the_device() {
             .map(|p| p.operation()),
         None
     );
-    for proving in [Proving::Remote, Proving::Local] {
-        // Notes to merge on a fresh account too, and after the last merge
-        // took them all.
-        for _ in 0..2 {
-            let pending = wallet.prepare_deposit(None, SPLIT, None).unwrap();
-            submit(&wallet, &[&owner], pending);
-        }
-        let before = private_sol(&mut wallet);
-        let started = std::time::Instant::now();
-        let pending = wallet
-            .prepare_merge(
-                None,
-                Some(8),
-                Some(payer.pubkey().to_string()),
-                Some(proving),
-                None,
-            )
-            .expect("prepare merge");
-        println!("merge proved {proving:?} in {:?}", started.elapsed());
-        let Operation::Merge {
-            mint: None,
-            amount: merged,
-        } = pending.operation()
-        else {
-            panic!("a SOL merge: {:?}", pending.operation());
-        };
-        let signature = submit(&wallet, &[&payer], pending);
-        assert_eq!(private_sol(&mut wallet), before);
-        newest(&mut wallet, &signature, ActivityKind::SelfTransfer, merged);
+    // Notes to merge on a fresh account too.
+    for _ in 0..2 {
+        let pending = wallet.prepare_deposit(None, SPLIT, None).unwrap();
+        submit(&wallet, &[&owner], pending);
     }
+    let before = private_sol(&mut wallet);
+    let started = std::time::Instant::now();
+    let pending = wallet
+        .prepare_merge(None, Some(8), Some(payer.pubkey().to_string()), None)
+        .expect("prepare merge");
+    println!("merge proved in {:?}", started.elapsed());
+    let Operation::Merge {
+        mint: None,
+        amount: merged,
+    } = pending.operation()
+    else {
+        panic!("a SOL merge: {:?}", pending.operation());
+    };
+    let signature = submit(&wallet, &[&payer], pending);
+    assert_eq!(private_sol(&mut wallet), before);
+    newest(&mut wallet, &signature, ActivityKind::SelfTransfer, merged);
 }
 
-/// The example backend, real remote merge proofs and local final proofs.
+/// The example backend: sponsored cache merges, then the user's payment.
 #[test]
 #[ignore = "needs funded devnet demo accounts, indexer, TEE and example backend"]
-fn sponsored_cache_rounds_restore_and_pay_locally() {
+fn sponsored_cache_rounds_restore_and_pay() {
     use base64::{engine::general_purpose::STANDARD, Engine};
     use serde_json::json;
     use spr_mobile::CacheTarget;
@@ -1145,7 +1108,6 @@ fn sponsored_cache_rounds_restore_and_pay_locally() {
                     target,
                     None,
                     None,
-                    Some(Proving::Remote),
                     Some(5_000),
                     Some(
                         plan[usize::from(slot) * 2..usize::from(slot) * 2 + 2]
@@ -1237,7 +1199,7 @@ fn sponsored_cache_rounds_restore_and_pay_locally() {
         ];
         let payment = wallet
             .prepare_cached_spend(outputs, cached, mint.clone(), None, Some(5_000))
-            .expect("cached send and withdrawal proved locally");
+            .expect("cached send and withdrawal");
         assert_eq!(payment.signers(), vec![owner.pubkey().to_string()]);
         assert!(!payment.outputs().is_empty());
         let saved = wallet.export_prepared_transaction(&payment).unwrap();

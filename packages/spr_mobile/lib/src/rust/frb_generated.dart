@@ -69,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => 225393842;
+  int get rustContentHash => 712889362;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -89,17 +89,6 @@ abstract class RustLibApi extends BaseApi {
   String? sprMobileCachedOutputMint({required CachedOutput that});
 
   CacheTarget sprMobileCachedOutputTarget({required CachedOutput that});
-
-  Future<void> sprMobileLocalProverClose({required LocalProver that});
-
-  Future<LocalProver> sprMobileLocalProverLoad({required String keyPath});
-
-  BigInt sprMobileLocalProverLoadMs({required LocalProver that});
-
-  Future<LocalProofResult> sprMobileLocalProverProve({
-    required LocalProver that,
-    required String requestJson,
-  });
 
   Future<List<ActivityEntry>> sprMobileMobileWalletActivity({
     required MobileWallet that,
@@ -151,7 +140,6 @@ abstract class RustLibApi extends BaseApi {
     required CacheTarget target,
     String? mint,
     int? maxInputs,
-    Proving? proving,
     BigInt? priorityFeeLamports,
     List<String>? inputIds,
   });
@@ -177,7 +165,6 @@ abstract class RustLibApi extends BaseApi {
     String? mint,
     int? maxInputs,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   });
 
@@ -198,17 +185,12 @@ abstract class RustLibApi extends BaseApi {
     required List<Output> outputs,
     String? mint,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   });
 
   Future<BigInt> sprMobileMobileWalletPrivateBalance({
     required MobileWallet that,
     String? mint,
-  });
-
-  Future<ProvingKeys> sprMobileMobileWalletProvingKeys({
-    required MobileWallet that,
   });
 
   Future<PreparedTransaction> sprMobileMobileWalletRefresh({
@@ -298,31 +280,6 @@ abstract class RustLibApi extends BaseApi {
     required PreparedTransaction that,
   });
 
-  Future<void> sprMobileProvingKeysClear({required ProvingKeys that});
-
-  Future<List<String>> sprMobileProvingKeysNeeded({
-    required ProvingKeys that,
-    required int maxInputs,
-    required List<int> outputs,
-    required int maxMergeInputs,
-  });
-
-  Future<bool> sprMobileProvingKeysPrefetch({
-    required ProvingKeys that,
-    required List<String> names,
-    required FutureOr<bool> Function(ProvingKeyProgress) progress,
-  });
-
-  Future<ProvedRequest> sprMobileProvingKeysProve({
-    required ProvingKeys that,
-    required String keyName,
-    required String requestJson,
-  });
-
-  Future<List<ProvingKeyStatus>> sprMobileProvingKeysStatus({
-    required ProvingKeys that,
-  });
-
   Future<Transport> sprMobileTransportNew({
     required FutureOr<TransportOutcome> Function(TransportRequest) send,
   });
@@ -346,14 +303,6 @@ abstract class RustLibApi extends BaseApi {
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_CachedOutputPtr;
 
   RustArcIncrementStrongCountFnType
-  get rust_arc_increment_strong_count_LocalProver;
-
-  RustArcDecrementStrongCountFnType
-  get rust_arc_decrement_strong_count_LocalProver;
-
-  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_LocalProverPtr;
-
-  RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_MobileWallet;
 
   RustArcDecrementStrongCountFnType
@@ -369,14 +318,6 @@ abstract class RustLibApi extends BaseApi {
 
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_PreparedTransactionPtr;
-
-  RustArcIncrementStrongCountFnType
-  get rust_arc_increment_strong_count_ProvingKeys;
-
-  RustArcDecrementStrongCountFnType
-  get rust_arc_decrement_strong_count_ProvingKeys;
-
-  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_ProvingKeysPtr;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_Transport;
@@ -530,129 +471,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "CachedOutput_target", argNames: ["that"]);
 
   @override
-  Future<void> sprMobileLocalProverClose({required LocalProver that}) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 6,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobileLocalProverCloseConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileLocalProverCloseConstMeta =>
-      const TaskConstMeta(debugName: "LocalProver_close", argNames: ["that"]);
-
-  @override
-  Future<LocalProver> sprMobileLocalProverLoad({required String keyPath}) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(keyPath, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 7,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileLocalProverLoadConstMeta,
-        argValues: [keyPath],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileLocalProverLoadConstMeta =>
-      const TaskConstMeta(debugName: "LocalProver_load", argNames: ["keyPath"]);
-
-  @override
-  BigInt sprMobileLocalProverLoadMs({required LocalProver that}) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-            that,
-            serializer,
-          );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_u_64,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobileLocalProverLoadMsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileLocalProverLoadMsConstMeta =>
-      const TaskConstMeta(debugName: "LocalProver_load_ms", argNames: ["that"]);
-
-  @override
-  Future<LocalProofResult> sprMobileLocalProverProve({
-    required LocalProver that,
-    required String requestJson,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-            that,
-            serializer,
-          );
-          sse_encode_String(requestJson, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 9,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_local_proof_result,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileLocalProverProveConstMeta,
-        argValues: [that, requestJson],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileLocalProverProveConstMeta => const TaskConstMeta(
-    debugName: "LocalProver_prove",
-    argNames: ["that", "requestJson"],
-  );
-
-  @override
   Future<List<ActivityEntry>> sprMobileMobileWalletActivity({
     required MobileWallet that,
   }) {
@@ -667,7 +485,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 6,
             port: port_,
           );
         },
@@ -703,7 +521,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 7,
             port: port_,
           );
         },
@@ -746,7 +564,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 8,
             port: port_,
           );
         },
@@ -782,7 +600,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 9,
             port: port_,
           );
         },
@@ -823,7 +641,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 10,
             port: port_,
           );
         },
@@ -859,7 +677,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 11,
             port: port_,
           );
         },
@@ -901,7 +719,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 12,
             port: port_,
           );
         },
@@ -943,7 +761,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 13,
             port: port_,
           );
         },
@@ -980,7 +798,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 14,
             port: port_,
           );
         },
@@ -1007,7 +825,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required CacheTarget target,
     String? mint,
     int? maxInputs,
-    Proving? proving,
     BigInt? priorityFeeLamports,
     List<String>? inputIds,
   }) {
@@ -1022,13 +839,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_box_autoadd_cache_target(target, serializer);
           sse_encode_opt_String(mint, serializer);
           sse_encode_opt_box_autoadd_u_32(maxInputs, serializer);
-          sse_encode_opt_box_autoadd_proving(proving, serializer);
           sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           sse_encode_opt_list_String(inputIds, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 15,
             port: port_,
           );
         },
@@ -1043,7 +859,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           target,
           mint,
           maxInputs,
-          proving,
           priorityFeeLamports,
           inputIds,
         ],
@@ -1060,7 +875,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "target",
           "mint",
           "maxInputs",
-          "proving",
           "priorityFeeLamports",
           "inputIds",
         ],
@@ -1094,7 +908,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 16,
             port: port_,
           );
         },
@@ -1151,7 +965,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 17,
             port: port_,
           );
         },
@@ -1179,7 +993,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     String? mint,
     int? maxInputs,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   }) {
     return handler.executeNormal(
@@ -1193,12 +1006,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_opt_String(mint, serializer);
           sse_encode_opt_box_autoadd_u_32(maxInputs, serializer);
           sse_encode_opt_String(feePayer, serializer);
-          sse_encode_opt_box_autoadd_proving(proving, serializer);
           sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 18,
             port: port_,
           );
         },
@@ -1208,14 +1020,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_wallet_error,
         ),
         constMeta: kSprMobileMobileWalletPrepareMergeConstMeta,
-        argValues: [
-          that,
-          mint,
-          maxInputs,
-          feePayer,
-          proving,
-          priorityFeeLamports,
-        ],
+        argValues: [that, mint, maxInputs, feePayer, priorityFeeLamports],
         apiImpl: this,
       ),
     );
@@ -1229,7 +1034,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "mint",
           "maxInputs",
           "feePayer",
-          "proving",
           "priorityFeeLamports",
         ],
       );
@@ -1253,7 +1057,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 19,
             port: port_,
           );
         },
@@ -1294,7 +1098,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 20,
             port: port_,
           );
         },
@@ -1322,7 +1126,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required List<Output> outputs,
     String? mint,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   }) {
     return handler.executeNormal(
@@ -1336,12 +1139,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_list_output(outputs, serializer);
           sse_encode_opt_String(mint, serializer);
           sse_encode_opt_String(feePayer, serializer);
-          sse_encode_opt_box_autoadd_proving(proving, serializer);
           sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 21,
             port: port_,
           );
         },
@@ -1351,14 +1153,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_wallet_error,
         ),
         constMeta: kSprMobileMobileWalletPrepareSpendConstMeta,
-        argValues: [
-          that,
-          outputs,
-          mint,
-          feePayer,
-          proving,
-          priorityFeeLamports,
-        ],
+        argValues: [that, outputs, mint, feePayer, priorityFeeLamports],
         apiImpl: this,
       ),
     );
@@ -1372,7 +1167,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "outputs",
           "mint",
           "feePayer",
-          "proving",
           "priorityFeeLamports",
         ],
       );
@@ -1394,7 +1188,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 22,
             port: port_,
           );
         },
@@ -1413,43 +1207,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(
         debugName: "MobileWallet_private_balance",
         argNames: ["that", "mint"],
-      );
-
-  @override
-  Future<ProvingKeys> sprMobileMobileWalletProvingKeys({
-    required MobileWallet that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 27,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobileMobileWalletProvingKeysConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileMobileWalletProvingKeysConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_proving_keys",
-        argNames: ["that"],
       );
 
   @override
@@ -1472,7 +1229,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 23,
             port: port_,
           );
         },
@@ -1509,7 +1266,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1550,7 +1307,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 25,
             port: port_,
           );
         },
@@ -1588,7 +1345,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1625,7 +1382,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1661,7 +1418,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1704,7 +1461,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1742,7 +1499,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1785,7 +1542,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1826,7 +1583,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1866,7 +1623,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1899,7 +1656,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34)!;
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -1931,7 +1688,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -1962,7 +1719,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_u_64,
@@ -1994,7 +1751,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -2025,7 +1782,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_operation,
@@ -2056,7 +1813,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_output_opening,
@@ -2087,7 +1844,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_u_64,
@@ -2118,7 +1875,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -2138,193 +1895,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<void> sprMobileProvingKeysClear({required ProvingKeys that}) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 47,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileProvingKeysClearConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileProvingKeysClearConstMeta =>
-      const TaskConstMeta(debugName: "ProvingKeys_clear", argNames: ["that"]);
-
-  @override
-  Future<List<String>> sprMobileProvingKeysNeeded({
-    required ProvingKeys that,
-    required int maxInputs,
-    required List<int> outputs,
-    required int maxMergeInputs,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-            that,
-            serializer,
-          );
-          sse_encode_u_32(maxInputs, serializer);
-          sse_encode_list_prim_u_32_loose(outputs, serializer);
-          sse_encode_u_32(maxMergeInputs, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 48,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_String,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileProvingKeysNeededConstMeta,
-        argValues: [that, maxInputs, outputs, maxMergeInputs],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileProvingKeysNeededConstMeta => const TaskConstMeta(
-    debugName: "ProvingKeys_needed",
-    argNames: ["that", "maxInputs", "outputs", "maxMergeInputs"],
-  );
-
-  @override
-  Future<bool> sprMobileProvingKeysPrefetch({
-    required ProvingKeys that,
-    required List<String> names,
-    required FutureOr<bool> Function(ProvingKeyProgress) progress,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-            that,
-            serializer,
-          );
-          sse_encode_list_String(names, serializer);
-          sse_encode_DartFn_Inputs_proving_key_progress_Output_bool_AnyhowException(
-            progress,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 49,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_bool,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileProvingKeysPrefetchConstMeta,
-        argValues: [that, names, progress],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileProvingKeysPrefetchConstMeta =>
-      const TaskConstMeta(
-        debugName: "ProvingKeys_prefetch",
-        argNames: ["that", "names", "progress"],
-      );
-
-  @override
-  Future<ProvedRequest> sprMobileProvingKeysProve({
-    required ProvingKeys that,
-    required String keyName,
-    required String requestJson,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-            that,
-            serializer,
-          );
-          sse_encode_String(keyName, serializer);
-          sse_encode_String(requestJson, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 50,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_proved_request,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileProvingKeysProveConstMeta,
-        argValues: [that, keyName, requestJson],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileProvingKeysProveConstMeta => const TaskConstMeta(
-    debugName: "ProvingKeys_prove",
-    argNames: ["that", "keyName", "requestJson"],
-  );
-
-  @override
-  Future<List<ProvingKeyStatus>> sprMobileProvingKeysStatus({
-    required ProvingKeys that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 51,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_proving_key_status,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobileProvingKeysStatusConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileProvingKeysStatusConstMeta =>
-      const TaskConstMeta(debugName: "ProvingKeys_status", argNames: ["that"]);
-
-  @override
   Future<Transport> sprMobileTransportNew({
     required FutureOr<TransportOutcome> Function(TransportRequest) send,
   }) {
@@ -2339,7 +1909,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 52,
+            funcId: 42,
             port: port_,
           );
         },
@@ -2368,7 +1938,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 53,
+            funcId: 43,
             port: port_,
           );
         },
@@ -2399,7 +1969,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 54,
+            funcId: 44,
             port: port_,
           );
         },
@@ -2428,7 +1998,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 55,
+            funcId: 45,
             port: port_,
           );
         },
@@ -2456,7 +2026,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 56,
+            funcId: 46,
             port: port_,
           );
         },
@@ -2483,7 +2053,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 57,
+            funcId: 47,
             port: port_,
           );
         },
@@ -2500,41 +2070,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kSprMobileSdkVersionConstMeta =>
       const TaskConstMeta(debugName: "sdk_version", argNames: []);
-
-  Future<void> Function(int, dynamic)
-  encode_DartFn_Inputs_proving_key_progress_Output_bool_AnyhowException(
-    FutureOr<bool> Function(ProvingKeyProgress) raw,
-  ) {
-    return (callId, rawArg0) async {
-      final arg0 = dco_decode_proving_key_progress(rawArg0);
-
-      Box<bool>? rawOutput;
-      Box<AnyhowException>? rawError;
-      try {
-        rawOutput = Box(await raw(arg0));
-      } catch (e, s) {
-        rawError = Box(AnyhowException("$e\n\n$s"));
-      }
-
-      final serializer = SseSerializer(generalizedFrbRustBinding);
-      assert((rawOutput != null) ^ (rawError != null));
-      if (rawOutput != null) {
-        serializer.buffer.putUint8(0);
-        sse_encode_bool(rawOutput.value, serializer);
-      } else {
-        serializer.buffer.putUint8(1);
-        sse_encode_AnyhowException(rawError!.value, serializer);
-      }
-      final output = serializer.intoRaw();
-
-      generalizedFrbRustBinding.dartFnDeliverOutput(
-        callId: callId,
-        ptr: output.ptr,
-        rustVecLen: output.rustVecLen,
-        dataLen: output.dataLen,
-      );
-    };
-  }
 
   Future<void> Function(int, dynamic)
   encode_DartFn_Inputs_transport_request_Output_transport_outcome_AnyhowException(
@@ -2580,14 +2115,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput;
 
   RustArcIncrementStrongCountFnType
-  get rust_arc_increment_strong_count_LocalProver => wire
-      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver;
-
-  RustArcDecrementStrongCountFnType
-  get rust_arc_decrement_strong_count_LocalProver => wire
-      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver;
-
-  RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_MobileWallet => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet;
 
@@ -2602,14 +2129,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RustArcDecrementStrongCountFnType
   get rust_arc_decrement_strong_count_PreparedTransaction => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction;
-
-  RustArcIncrementStrongCountFnType
-  get rust_arc_increment_strong_count_ProvingKeys => wire
-      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys;
-
-  RustArcDecrementStrongCountFnType
-  get rust_arc_decrement_strong_count_ProvingKeys => wire
-      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_Transport => wire
@@ -2635,15 +2154,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LocalProver
-  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return LocalProverImpl.frbInternalDcoDecode(raw as List<dynamic>);
-  }
-
-  @protected
   MobileWallet
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
     dynamic raw,
@@ -2659,15 +2169,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return PreparedTransactionImpl.frbInternalDcoDecode(raw as List<dynamic>);
-  }
-
-  @protected
-  ProvingKeys
-  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return ProvingKeysImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -2698,15 +2199,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LocalProver
-  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return LocalProverImpl.frbInternalDcoDecode(raw as List<dynamic>);
-  }
-
-  @protected
   MobileWallet
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
     dynamic raw,
@@ -2722,24 +2214,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return PreparedTransactionImpl.frbInternalDcoDecode(raw as List<dynamic>);
-  }
-
-  @protected
-  ProvingKeys
-  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return ProvingKeysImpl.frbInternalDcoDecode(raw as List<dynamic>);
-  }
-
-  @protected
-  FutureOr<bool> Function(ProvingKeyProgress)
-  dco_decode_DartFn_Inputs_proving_key_progress_Output_bool_AnyhowException(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    throw UnimplementedError('');
   }
 
   @protected
@@ -2776,15 +2250,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LocalProver
-  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return LocalProverImpl.frbInternalDcoDecode(raw as List<dynamic>);
-  }
-
-  @protected
   MobileWallet
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
     dynamic raw,
@@ -2800,15 +2265,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return PreparedTransactionImpl.frbInternalDcoDecode(raw as List<dynamic>);
-  }
-
-  @protected
-  ProvingKeys
-  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return ProvingKeysImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -2900,12 +2356,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ProverTeeNetwork dco_decode_box_autoadd_prover_tee_network(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_prover_tee_network(raw);
-  }
-
-  @protected
-  Proving dco_decode_box_autoadd_proving(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_proving(raw);
   }
 
   @protected
@@ -3035,18 +2485,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<int> dco_decode_list_prim_u_32_loose(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as List<int>;
-  }
-
-  @protected
-  Uint32List dco_decode_list_prim_u_32_strict(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as Uint32List;
-  }
-
-  @protected
   Uint64List dco_decode_list_prim_u_64_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeUint64List(raw);
@@ -3062,12 +2500,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
-  }
-
-  @protected
-  List<ProvingKeyStatus> dco_decode_list_proving_key_status(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_proving_key_status).toList();
   }
 
   @protected
@@ -3098,24 +2530,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<TransactionOutput> dco_decode_list_transaction_output(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_transaction_output).toList();
-  }
-
-  @protected
-  LocalProofResult dco_decode_local_proof_result(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
-    return LocalProofResult(
-      proofJson: dco_decode_String(arr[0]),
-      verified: dco_decode_bool(arr[1]),
-      inputs: dco_decode_u_32(arr[2]),
-      outputs: dco_decode_u_32(arr[3]),
-      proofMs: dco_decode_u_64(arr[4]),
-      witnessMs: dco_decode_u_64(arr[5]),
-      verifyMs: dco_decode_u_64(arr[6]),
-      totalMs: dco_decode_u_64(arr[7]),
-    );
   }
 
   @protected
@@ -3213,12 +2627,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  Proving? dco_decode_opt_box_autoadd_proving(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_proving(raw);
-  }
-
-  @protected
   TransportFailure? dco_decode_opt_box_autoadd_transport_failure(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_transport_failure(raw);
@@ -3308,64 +2716,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ProvedRequest dco_decode_proved_request(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
-    return ProvedRequest(
-      proofJson: dco_decode_String(arr[0]),
-      key: dco_decode_String(arr[1]),
-      downloadedBytes: dco_decode_u_64(arr[2]),
-      downloadMs: dco_decode_u_64(arr[3]),
-      loadMs: dco_decode_u_64(arr[4]),
-      witnessMs: dco_decode_u_64(arr[5]),
-      proveMs: dco_decode_u_64(arr[6]),
-      verifyMs: dco_decode_u_64(arr[7]),
-      totalMs: dco_decode_u_64(arr[8]),
-    );
-  }
-
-  @protected
   ProverTeeNetwork dco_decode_prover_tee_network(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ProverTeeNetwork.values[raw as int];
-  }
-
-  @protected
-  Proving dco_decode_proving(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return Proving.values[raw as int];
-  }
-
-  @protected
-  ProvingKeyProgress dco_decode_proving_key_progress(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
-    return ProvingKeyProgress(
-      name: dco_decode_String(arr[0]),
-      keyDownloaded: dco_decode_u_64(arr[1]),
-      keySize: dco_decode_u_64(arr[2]),
-      keysDone: dco_decode_u_32(arr[3]),
-      keysTotal: dco_decode_u_32(arr[4]),
-      downloaded: dco_decode_u_64(arr[5]),
-      total: dco_decode_u_64(arr[6]),
-    );
-  }
-
-  @protected
-  ProvingKeyStatus dco_decode_proving_key_status(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return ProvingKeyStatus(
-      name: dco_decode_String(arr[0]),
-      size: dco_decode_u_64(arr[1]),
-      downloaded: dco_decode_u_64(arr[2]),
-    );
   }
 
   @protected
@@ -3491,8 +2844,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TransportRequest dco_decode_transport_request(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return TransportRequest(
       method: dco_decode_String(arr[0]),
       url: dco_decode_String(arr[1]),
@@ -3500,7 +2853,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       body: dco_decode_list_prim_u_8_strict(arr[3]),
       maxResponseBytes: dco_decode_opt_box_autoadd_u_32(arr[4]),
       timeoutMs: dco_decode_opt_box_autoadd_u_32(arr[5]),
-      downloadPath: dco_decode_opt_String(arr[6]),
     );
   }
 
@@ -3569,25 +2921,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   WalletConfig dco_decode_wallet_config(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 16)
-      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return WalletConfig(
       rpcUrl: dco_decode_String(arr[0]),
       indexerUrl: dco_decode_String(arr[1]),
-      provingKeyDir: dco_decode_String(arr[2]),
-      provingKeyUrl: dco_decode_opt_String(arr[3]),
-      provingKeyCatalog: dco_decode_opt_String(arr[4]),
-      proving: dco_decode_opt_box_autoadd_proving(arr[5]),
-      proverUrl: dco_decode_opt_String(arr[6]),
-      requireProverTee: dco_decode_opt_box_autoadd_bool(arr[7]),
-      proverTeePolicy: dco_decode_opt_String(arr[8]),
-      proverTeeNetwork: dco_decode_opt_box_autoadd_prover_tee_network(arr[9]),
-      proverTeePolicyUrl: dco_decode_opt_String(arr[10]),
-      proverSyncOnly: dco_decode_opt_box_autoadd_bool(arr[11]),
-      maxSpendInputs: dco_decode_opt_box_autoadd_u_32(arr[12]),
-      reuseNotesMs: dco_decode_opt_box_autoadd_u_64(arr[13]),
-      mints: dco_decode_opt_list_mint_config(arr[14]),
-      priorityFeeLamports: dco_decode_opt_box_autoadd_u_64(arr[15]),
+      proverUrl: dco_decode_String(arr[2]),
+      proverTeeNetwork: dco_decode_opt_box_autoadd_prover_tee_network(arr[3]),
+      proverSyncOnly: dco_decode_opt_box_autoadd_bool(arr[4]),
+      maxSpendInputs: dco_decode_opt_box_autoadd_u_32(arr[5]),
+      reuseNotesMs: dco_decode_opt_box_autoadd_u_64(arr[6]),
+      mints: dco_decode_opt_list_mint_config(arr[7]),
+      priorityFeeLamports: dco_decode_opt_box_autoadd_u_64(arr[8]),
     );
   }
 
@@ -3680,74 +3025,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           message: dco_decode_String(raw[2]),
         );
       case 26:
-        return WalletError_RemoteProverMissing();
-      case 27:
         return WalletError_ProverPolicyMissing();
-      case 28:
+      case 27:
         return WalletError_ProofMalformed();
-      case 29:
+      case 28:
         return WalletError_ProofInvalid();
-      case 30:
-        return WalletError_ProofFailed();
-      case 31:
-        return WalletError_ProverBusy();
-      case 32:
-        return WalletError_ProverClosed();
-      case 33:
-        return WalletError_ProverUnavailable();
-      case 34:
-        return WalletError_ProverLoadFailed();
-      case 35:
+      case 29:
         return WalletError_UnsupportedCircuit();
-      case 36:
+      case 30:
         return WalletError_RpcUrlInsecure(url: dco_decode_String(raw[1]));
-      case 37:
+      case 31:
         return WalletError_IndexerUrlInsecure(url: dco_decode_String(raw[1]));
-      case 38:
-        return WalletError_ProvingKeyUrlInsecure(
-          url: dco_decode_String(raw[1]),
-        );
-      case 39:
+      case 32:
         return WalletError_ProverUrlInsecure(url: dco_decode_String(raw[1]));
-      case 40:
-        return WalletError_ProvingKeyUnknown(name: dco_decode_String(raw[1]));
-      case 41:
-        return WalletError_ProvingKeyCatalogInvalid();
-      case 42:
-        return WalletError_ProvingKeyMismatch(name: dco_decode_String(raw[1]));
-      case 43:
-        return WalletError_ProvingKeyDownloadFailed(
-          name: dco_decode_String(raw[1]),
-        );
-      case 44:
-        return WalletError_ProvingKeyCorrupt(name: dco_decode_String(raw[1]));
-      case 45:
-        return WalletError_ProvingKeyStoreFailed(
-          path: dco_decode_String(raw[1]),
-        );
-      case 46:
+      case 33:
         return WalletError_PoseidonInputCountInvalid(
           count: dco_decode_u_64(raw[1]),
         );
-      case 47:
+      case 34:
         return WalletError_PoseidonInputLengthInvalid(
           index: dco_decode_u_64(raw[1]),
           length: dco_decode_u_64(raw[2]),
         );
-      case 48:
+      case 35:
         return WalletError_SignerMissing();
-      case 49:
+      case 36:
         return WalletError_SignerMismatch(
           wallet: dco_decode_String(raw[1]),
           signer: dco_decode_String(raw[2]),
         );
-      case 50:
+      case 37:
         return WalletError_UnexpectedSigners(
           signers: dco_decode_list_String(raw[1]),
         );
-      case 51:
+      case 38:
         return WalletError_WalletClosed();
-      case 52:
+      case 39:
         return WalletError_Client(message: dco_decode_String(raw[1]));
       default:
         throw Exception("unreachable");
@@ -3801,18 +3114,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LocalProver
-  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return LocalProverImpl.frbInternalSseDecode(
-      sse_decode_usize(deserializer),
-      sse_decode_i_32(deserializer),
-    );
-  }
-
-  @protected
   MobileWallet
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
     SseDeserializer deserializer,
@@ -3831,18 +3132,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return PreparedTransactionImpl.frbInternalSseDecode(
-      sse_decode_usize(deserializer),
-      sse_decode_i_32(deserializer),
-    );
-  }
-
-  @protected
-  ProvingKeys
-  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return ProvingKeysImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -3885,18 +3174,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LocalProver
-  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return LocalProverImpl.frbInternalSseDecode(
-      sse_decode_usize(deserializer),
-      sse_decode_i_32(deserializer),
-    );
-  }
-
-  @protected
   MobileWallet
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
     SseDeserializer deserializer,
@@ -3915,18 +3192,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return PreparedTransactionImpl.frbInternalSseDecode(
-      sse_decode_usize(deserializer),
-      sse_decode_i_32(deserializer),
-    );
-  }
-
-  @protected
-  ProvingKeys
-  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return ProvingKeysImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -3961,18 +3226,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  LocalProver
-  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return LocalProverImpl.frbInternalSseDecode(
-      sse_decode_usize(deserializer),
-      sse_decode_i_32(deserializer),
-    );
-  }
-
-  @protected
   MobileWallet
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
     SseDeserializer deserializer,
@@ -3991,18 +3244,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return PreparedTransactionImpl.frbInternalSseDecode(
-      sse_decode_usize(deserializer),
-      sse_decode_i_32(deserializer),
-    );
-  }
-
-  @protected
-  ProvingKeys
-  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return ProvingKeysImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -4111,12 +3352,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_prover_tee_network(deserializer));
-  }
-
-  @protected
-  Proving sse_decode_box_autoadd_proving(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_proving(deserializer));
   }
 
   @protected
@@ -4304,20 +3539,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<int> sse_decode_list_prim_u_32_loose(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var len_ = sse_decode_i_32(deserializer);
-    return deserializer.buffer.getUint32List(len_);
-  }
-
-  @protected
-  Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var len_ = sse_decode_i_32(deserializer);
-    return deserializer.buffer.getUint32List(len_);
-  }
-
-  @protected
   Uint64List sse_decode_list_prim_u_64_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
@@ -4336,20 +3557,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
-  }
-
-  @protected
-  List<ProvingKeyStatus> sse_decode_list_proving_key_status(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <ProvingKeyStatus>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_proving_key_status(deserializer));
-    }
-    return ans_;
   }
 
   @protected
@@ -4418,29 +3625,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       ans_.add(sse_decode_transaction_output(deserializer));
     }
     return ans_;
-  }
-
-  @protected
-  LocalProofResult sse_decode_local_proof_result(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_proofJson = sse_decode_String(deserializer);
-    var var_verified = sse_decode_bool(deserializer);
-    var var_inputs = sse_decode_u_32(deserializer);
-    var var_outputs = sse_decode_u_32(deserializer);
-    var var_proofMs = sse_decode_u_64(deserializer);
-    var var_witnessMs = sse_decode_u_64(deserializer);
-    var var_verifyMs = sse_decode_u_64(deserializer);
-    var var_totalMs = sse_decode_u_64(deserializer);
-    return LocalProofResult(
-      proofJson: var_proofJson,
-      verified: var_verified,
-      inputs: var_inputs,
-      outputs: var_outputs,
-      proofMs: var_proofMs,
-      witnessMs: var_witnessMs,
-      verifyMs: var_verifyMs,
-      totalMs: var_totalMs,
-    );
   }
 
   @protected
@@ -4565,17 +3749,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_prover_tee_network(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  Proving? sse_decode_opt_box_autoadd_proving(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_proving(deserializer));
     } else {
       return null;
     }
@@ -4722,78 +3895,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  ProvedRequest sse_decode_proved_request(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_proofJson = sse_decode_String(deserializer);
-    var var_key = sse_decode_String(deserializer);
-    var var_downloadedBytes = sse_decode_u_64(deserializer);
-    var var_downloadMs = sse_decode_u_64(deserializer);
-    var var_loadMs = sse_decode_u_64(deserializer);
-    var var_witnessMs = sse_decode_u_64(deserializer);
-    var var_proveMs = sse_decode_u_64(deserializer);
-    var var_verifyMs = sse_decode_u_64(deserializer);
-    var var_totalMs = sse_decode_u_64(deserializer);
-    return ProvedRequest(
-      proofJson: var_proofJson,
-      key: var_key,
-      downloadedBytes: var_downloadedBytes,
-      downloadMs: var_downloadMs,
-      loadMs: var_loadMs,
-      witnessMs: var_witnessMs,
-      proveMs: var_proveMs,
-      verifyMs: var_verifyMs,
-      totalMs: var_totalMs,
-    );
-  }
-
-  @protected
   ProverTeeNetwork sse_decode_prover_tee_network(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return ProverTeeNetwork.values[inner];
-  }
-
-  @protected
-  Proving sse_decode_proving(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_i_32(deserializer);
-    return Proving.values[inner];
-  }
-
-  @protected
-  ProvingKeyProgress sse_decode_proving_key_progress(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_name = sse_decode_String(deserializer);
-    var var_keyDownloaded = sse_decode_u_64(deserializer);
-    var var_keySize = sse_decode_u_64(deserializer);
-    var var_keysDone = sse_decode_u_32(deserializer);
-    var var_keysTotal = sse_decode_u_32(deserializer);
-    var var_downloaded = sse_decode_u_64(deserializer);
-    var var_total = sse_decode_u_64(deserializer);
-    return ProvingKeyProgress(
-      name: var_name,
-      keyDownloaded: var_keyDownloaded,
-      keySize: var_keySize,
-      keysDone: var_keysDone,
-      keysTotal: var_keysTotal,
-      downloaded: var_downloaded,
-      total: var_total,
-    );
-  }
-
-  @protected
-  ProvingKeyStatus sse_decode_proving_key_status(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_name = sse_decode_String(deserializer);
-    var var_size = sse_decode_u_64(deserializer);
-    var var_downloaded = sse_decode_u_64(deserializer);
-    return ProvingKeyStatus(
-      name: var_name,
-      size: var_size,
-      downloaded: var_downloaded,
-    );
   }
 
   @protected
@@ -4935,7 +4040,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_body = sse_decode_list_prim_u_8_strict(deserializer);
     var var_maxResponseBytes = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_timeoutMs = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_downloadPath = sse_decode_opt_String(deserializer);
     return TransportRequest(
       method: var_method,
       url: var_url,
@@ -4943,7 +4047,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       body: var_body,
       maxResponseBytes: var_maxResponseBytes,
       timeoutMs: var_timeoutMs,
-      downloadPath: var_downloadPath,
     );
   }
 
@@ -5010,17 +4113,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_rpcUrl = sse_decode_String(deserializer);
     var var_indexerUrl = sse_decode_String(deserializer);
-    var var_provingKeyDir = sse_decode_String(deserializer);
-    var var_provingKeyUrl = sse_decode_opt_String(deserializer);
-    var var_provingKeyCatalog = sse_decode_opt_String(deserializer);
-    var var_proving = sse_decode_opt_box_autoadd_proving(deserializer);
-    var var_proverUrl = sse_decode_opt_String(deserializer);
-    var var_requireProverTee = sse_decode_opt_box_autoadd_bool(deserializer);
-    var var_proverTeePolicy = sse_decode_opt_String(deserializer);
+    var var_proverUrl = sse_decode_String(deserializer);
     var var_proverTeeNetwork = sse_decode_opt_box_autoadd_prover_tee_network(
       deserializer,
     );
-    var var_proverTeePolicyUrl = sse_decode_opt_String(deserializer);
     var var_proverSyncOnly = sse_decode_opt_box_autoadd_bool(deserializer);
     var var_maxSpendInputs = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_reuseNotesMs = sse_decode_opt_box_autoadd_u_64(deserializer);
@@ -5029,15 +4125,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return WalletConfig(
       rpcUrl: var_rpcUrl,
       indexerUrl: var_indexerUrl,
-      provingKeyDir: var_provingKeyDir,
-      provingKeyUrl: var_provingKeyUrl,
-      provingKeyCatalog: var_provingKeyCatalog,
-      proving: var_proving,
       proverUrl: var_proverUrl,
-      requireProverTee: var_requireProverTee,
-      proverTeePolicy: var_proverTeePolicy,
       proverTeeNetwork: var_proverTeeNetwork,
-      proverTeePolicyUrl: var_proverTeePolicyUrl,
       proverSyncOnly: var_proverSyncOnly,
       maxSpendInputs: var_maxSpendInputs,
       reuseNotesMs: var_reuseNotesMs,
@@ -5156,79 +4245,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           message: var_message,
         );
       case 26:
-        return WalletError_RemoteProverMissing();
-      case 27:
         return WalletError_ProverPolicyMissing();
-      case 28:
+      case 27:
         return WalletError_ProofMalformed();
-      case 29:
+      case 28:
         return WalletError_ProofInvalid();
-      case 30:
-        return WalletError_ProofFailed();
-      case 31:
-        return WalletError_ProverBusy();
-      case 32:
-        return WalletError_ProverClosed();
-      case 33:
-        return WalletError_ProverUnavailable();
-      case 34:
-        return WalletError_ProverLoadFailed();
-      case 35:
+      case 29:
         return WalletError_UnsupportedCircuit();
-      case 36:
+      case 30:
         var var_url = sse_decode_String(deserializer);
         return WalletError_RpcUrlInsecure(url: var_url);
-      case 37:
+      case 31:
         var var_url = sse_decode_String(deserializer);
         return WalletError_IndexerUrlInsecure(url: var_url);
-      case 38:
-        var var_url = sse_decode_String(deserializer);
-        return WalletError_ProvingKeyUrlInsecure(url: var_url);
-      case 39:
+      case 32:
         var var_url = sse_decode_String(deserializer);
         return WalletError_ProverUrlInsecure(url: var_url);
-      case 40:
-        var var_name = sse_decode_String(deserializer);
-        return WalletError_ProvingKeyUnknown(name: var_name);
-      case 41:
-        return WalletError_ProvingKeyCatalogInvalid();
-      case 42:
-        var var_name = sse_decode_String(deserializer);
-        return WalletError_ProvingKeyMismatch(name: var_name);
-      case 43:
-        var var_name = sse_decode_String(deserializer);
-        return WalletError_ProvingKeyDownloadFailed(name: var_name);
-      case 44:
-        var var_name = sse_decode_String(deserializer);
-        return WalletError_ProvingKeyCorrupt(name: var_name);
-      case 45:
-        var var_path = sse_decode_String(deserializer);
-        return WalletError_ProvingKeyStoreFailed(path: var_path);
-      case 46:
+      case 33:
         var var_count = sse_decode_u_64(deserializer);
         return WalletError_PoseidonInputCountInvalid(count: var_count);
-      case 47:
+      case 34:
         var var_index = sse_decode_u_64(deserializer);
         var var_length = sse_decode_u_64(deserializer);
         return WalletError_PoseidonInputLengthInvalid(
           index: var_index,
           length: var_length,
         );
-      case 48:
+      case 35:
         return WalletError_SignerMissing();
-      case 49:
+      case 36:
         var var_wallet = sse_decode_String(deserializer);
         var var_signer = sse_decode_String(deserializer);
         return WalletError_SignerMismatch(
           wallet: var_wallet,
           signer: var_signer,
         );
-      case 50:
+      case 37:
         var var_signers = sse_decode_list_String(deserializer);
         return WalletError_UnexpectedSigners(signers: var_signers);
-      case 51:
+      case 38:
         return WalletError_WalletClosed();
-      case 52:
+      case 39:
         var var_message = sse_decode_String(deserializer);
         return WalletError_Client(message: var_message);
       default:
@@ -5288,19 +4345,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
-  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-    LocalProver self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize(
-      (self as LocalProverImpl).frbInternalSseEncode(move: true),
-      serializer,
-    );
-  }
-
-  @protected
-  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
     MobileWallet self,
     SseSerializer serializer,
@@ -5321,19 +4365,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as PreparedTransactionImpl).frbInternalSseEncode(move: true),
-      serializer,
-    );
-  }
-
-  @protected
-  void
-  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-    ProvingKeys self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize(
-      (self as ProvingKeysImpl).frbInternalSseEncode(move: true),
       serializer,
     );
   }
@@ -5379,19 +4410,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
-  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-    LocalProver self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize(
-      (self as LocalProverImpl).frbInternalSseEncode(move: false),
-      serializer,
-    );
-  }
-
-  @protected
-  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
     MobileWallet self,
     SseSerializer serializer,
@@ -5412,34 +4430,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as PreparedTransactionImpl).frbInternalSseEncode(move: false),
-      serializer,
-    );
-  }
-
-  @protected
-  void
-  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-    ProvingKeys self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize(
-      (self as ProvingKeysImpl).frbInternalSseEncode(move: false),
-      serializer,
-    );
-  }
-
-  @protected
-  void
-  sse_encode_DartFn_Inputs_proving_key_progress_Output_bool_AnyhowException(
-    FutureOr<bool> Function(ProvingKeyProgress) self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_DartOpaque(
-      encode_DartFn_Inputs_proving_key_progress_Output_bool_AnyhowException(
-        self,
-      ),
       serializer,
     );
   }
@@ -5501,19 +4491,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
-  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-    LocalProver self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize(
-      (self as LocalProverImpl).frbInternalSseEncode(move: null),
-      serializer,
-    );
-  }
-
-  @protected
-  void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
     MobileWallet self,
     SseSerializer serializer,
@@ -5534,19 +4511,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as PreparedTransactionImpl).frbInternalSseEncode(move: null),
-      serializer,
-    );
-  }
-
-  @protected
-  void
-  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-    ProvingKeys self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize(
-      (self as ProvingKeysImpl).frbInternalSseEncode(move: null),
       serializer,
     );
   }
@@ -5652,12 +4616,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_prover_tee_network(self, serializer);
-  }
-
-  @protected
-  void sse_encode_box_autoadd_proving(Proving self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_proving(self, serializer);
   }
 
   @protected
@@ -5827,28 +4785,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_prim_u_32_loose(
-    List<int> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    serializer.buffer.putUint32List(
-      self is Uint32List ? self : Uint32List.fromList(self),
-    );
-  }
-
-  @protected
-  void sse_encode_list_prim_u_32_strict(
-    Uint32List self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    serializer.buffer.putUint32List(self);
-  }
-
-  @protected
   void sse_encode_list_prim_u_64_strict(
     Uint64List self,
     SseSerializer serializer,
@@ -5878,18 +4814,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
-  }
-
-  @protected
-  void sse_encode_list_proving_key_status(
-    List<ProvingKeyStatus> self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_proving_key_status(item, serializer);
-    }
   }
 
   @protected
@@ -5950,22 +4874,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     for (final item in self) {
       sse_encode_transaction_output(item, serializer);
     }
-  }
-
-  @protected
-  void sse_encode_local_proof_result(
-    LocalProofResult self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.proofJson, serializer);
-    sse_encode_bool(self.verified, serializer);
-    sse_encode_u_32(self.inputs, serializer);
-    sse_encode_u_32(self.outputs, serializer);
-    sse_encode_u_64(self.proofMs, serializer);
-    sse_encode_u_64(self.witnessMs, serializer);
-    sse_encode_u_64(self.verifyMs, serializer);
-    sse_encode_u_64(self.totalMs, serializer);
   }
 
   @protected
@@ -6089,19 +4997,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_prover_tee_network(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_proving(
-    Proving? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_proving(self, serializer);
     }
   }
 
@@ -6231,58 +5126,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_proved_request(ProvedRequest self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.proofJson, serializer);
-    sse_encode_String(self.key, serializer);
-    sse_encode_u_64(self.downloadedBytes, serializer);
-    sse_encode_u_64(self.downloadMs, serializer);
-    sse_encode_u_64(self.loadMs, serializer);
-    sse_encode_u_64(self.witnessMs, serializer);
-    sse_encode_u_64(self.proveMs, serializer);
-    sse_encode_u_64(self.verifyMs, serializer);
-    sse_encode_u_64(self.totalMs, serializer);
-  }
-
-  @protected
   void sse_encode_prover_tee_network(
     ProverTeeNetwork self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
-  }
-
-  @protected
-  void sse_encode_proving(Proving self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.index, serializer);
-  }
-
-  @protected
-  void sse_encode_proving_key_progress(
-    ProvingKeyProgress self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.name, serializer);
-    sse_encode_u_64(self.keyDownloaded, serializer);
-    sse_encode_u_64(self.keySize, serializer);
-    sse_encode_u_32(self.keysDone, serializer);
-    sse_encode_u_32(self.keysTotal, serializer);
-    sse_encode_u_64(self.downloaded, serializer);
-    sse_encode_u_64(self.total, serializer);
-  }
-
-  @protected
-  void sse_encode_proving_key_status(
-    ProvingKeyStatus self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.name, serializer);
-    sse_encode_u_64(self.size, serializer);
-    sse_encode_u_64(self.downloaded, serializer);
   }
 
   @protected
@@ -6399,7 +5248,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_prim_u_8_strict(self.body, serializer);
     sse_encode_opt_box_autoadd_u_32(self.maxResponseBytes, serializer);
     sse_encode_opt_box_autoadd_u_32(self.timeoutMs, serializer);
-    sse_encode_opt_String(self.downloadPath, serializer);
   }
 
   @protected
@@ -6463,18 +5311,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.rpcUrl, serializer);
     sse_encode_String(self.indexerUrl, serializer);
-    sse_encode_String(self.provingKeyDir, serializer);
-    sse_encode_opt_String(self.provingKeyUrl, serializer);
-    sse_encode_opt_String(self.provingKeyCatalog, serializer);
-    sse_encode_opt_box_autoadd_proving(self.proving, serializer);
-    sse_encode_opt_String(self.proverUrl, serializer);
-    sse_encode_opt_box_autoadd_bool(self.requireProverTee, serializer);
-    sse_encode_opt_String(self.proverTeePolicy, serializer);
+    sse_encode_String(self.proverUrl, serializer);
     sse_encode_opt_box_autoadd_prover_tee_network(
       self.proverTeeNetwork,
       serializer,
     );
-    sse_encode_opt_String(self.proverTeePolicyUrl, serializer);
     sse_encode_opt_box_autoadd_bool(self.proverSyncOnly, serializer);
     sse_encode_opt_box_autoadd_u_32(self.maxSpendInputs, serializer);
     sse_encode_opt_box_autoadd_u_64(self.reuseNotesMs, serializer);
@@ -6589,81 +5430,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(25, serializer);
         sse_encode_String(signature, serializer);
         sse_encode_String(message, serializer);
-      case WalletError_RemoteProverMissing():
-        sse_encode_i_32(26, serializer);
       case WalletError_ProverPolicyMissing():
-        sse_encode_i_32(27, serializer);
+        sse_encode_i_32(26, serializer);
       case WalletError_ProofMalformed():
-        sse_encode_i_32(28, serializer);
+        sse_encode_i_32(27, serializer);
       case WalletError_ProofInvalid():
-        sse_encode_i_32(29, serializer);
-      case WalletError_ProofFailed():
-        sse_encode_i_32(30, serializer);
-      case WalletError_ProverBusy():
-        sse_encode_i_32(31, serializer);
-      case WalletError_ProverClosed():
-        sse_encode_i_32(32, serializer);
-      case WalletError_ProverUnavailable():
-        sse_encode_i_32(33, serializer);
-      case WalletError_ProverLoadFailed():
-        sse_encode_i_32(34, serializer);
+        sse_encode_i_32(28, serializer);
       case WalletError_UnsupportedCircuit():
-        sse_encode_i_32(35, serializer);
+        sse_encode_i_32(29, serializer);
       case WalletError_RpcUrlInsecure(url: final url):
-        sse_encode_i_32(36, serializer);
+        sse_encode_i_32(30, serializer);
         sse_encode_String(url, serializer);
       case WalletError_IndexerUrlInsecure(url: final url):
-        sse_encode_i_32(37, serializer);
-        sse_encode_String(url, serializer);
-      case WalletError_ProvingKeyUrlInsecure(url: final url):
-        sse_encode_i_32(38, serializer);
+        sse_encode_i_32(31, serializer);
         sse_encode_String(url, serializer);
       case WalletError_ProverUrlInsecure(url: final url):
-        sse_encode_i_32(39, serializer);
+        sse_encode_i_32(32, serializer);
         sse_encode_String(url, serializer);
-      case WalletError_ProvingKeyUnknown(name: final name):
-        sse_encode_i_32(40, serializer);
-        sse_encode_String(name, serializer);
-      case WalletError_ProvingKeyCatalogInvalid():
-        sse_encode_i_32(41, serializer);
-      case WalletError_ProvingKeyMismatch(name: final name):
-        sse_encode_i_32(42, serializer);
-        sse_encode_String(name, serializer);
-      case WalletError_ProvingKeyDownloadFailed(name: final name):
-        sse_encode_i_32(43, serializer);
-        sse_encode_String(name, serializer);
-      case WalletError_ProvingKeyCorrupt(name: final name):
-        sse_encode_i_32(44, serializer);
-        sse_encode_String(name, serializer);
-      case WalletError_ProvingKeyStoreFailed(path: final path):
-        sse_encode_i_32(45, serializer);
-        sse_encode_String(path, serializer);
       case WalletError_PoseidonInputCountInvalid(count: final count):
-        sse_encode_i_32(46, serializer);
+        sse_encode_i_32(33, serializer);
         sse_encode_u_64(count, serializer);
       case WalletError_PoseidonInputLengthInvalid(
         index: final index,
         length: final length,
       ):
-        sse_encode_i_32(47, serializer);
+        sse_encode_i_32(34, serializer);
         sse_encode_u_64(index, serializer);
         sse_encode_u_64(length, serializer);
       case WalletError_SignerMissing():
-        sse_encode_i_32(48, serializer);
+        sse_encode_i_32(35, serializer);
       case WalletError_SignerMismatch(
         wallet: final wallet,
         signer: final signer,
       ):
-        sse_encode_i_32(49, serializer);
+        sse_encode_i_32(36, serializer);
         sse_encode_String(wallet, serializer);
         sse_encode_String(signer, serializer);
       case WalletError_UnexpectedSigners(signers: final signers):
-        sse_encode_i_32(50, serializer);
+        sse_encode_i_32(37, serializer);
         sse_encode_list_String(signers, serializer);
       case WalletError_WalletClosed():
-        sse_encode_i_32(51, serializer);
+        sse_encode_i_32(38, serializer);
       case WalletError_Client(message: final message):
-        sse_encode_i_32(52, serializer);
+        sse_encode_i_32(39, serializer);
         sse_encode_String(message, serializer);
     }
   }
@@ -6723,44 +5532,6 @@ class CachedOutputImpl extends RustOpaque implements CachedOutput {
 
   CacheTarget get target =>
       RustLib.instance.api.sprMobileCachedOutputTarget(that: this);
-}
-
-@sealed
-class LocalProverImpl extends RustOpaque implements LocalProver {
-  // Not to be used by end users
-  LocalProverImpl.frbInternalDcoDecode(List<dynamic> wire)
-    : super.frbInternalDcoDecode(wire, _kStaticData);
-
-  // Not to be used by end users
-  LocalProverImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
-    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
-
-  static final _kStaticData = RustArcStaticData(
-    rustArcIncrementStrongCount:
-        RustLib.instance.api.rust_arc_increment_strong_count_LocalProver,
-    rustArcDecrementStrongCount:
-        RustLib.instance.api.rust_arc_decrement_strong_count_LocalProver,
-    rustArcDecrementStrongCountPtr:
-        RustLib.instance.api.rust_arc_decrement_strong_count_LocalProverPtr,
-  );
-
-  /// Release the key, after the proof in progress, which then fails with
-  /// `prover_closed`. Later proofs fail the same way.
-  Future<void> close() =>
-      RustLib.instance.api.sprMobileLocalProverClose(that: this);
-
-  /// How long loading the key took.
-  BigInt get loadMs =>
-      RustLib.instance.api.sprMobileLocalProverLoadMs(that: this);
-
-  /// Prove `request_json`, a Zolana `/prove` request; the proof is
-  /// verified. One proof at a time: another fails with `prover_busy`.
-  /// Fails with `prover_closed` after `close`, also when the close came
-  /// while this proof ran.
-  Future<LocalProofResult> prove({required String requestJson}) => RustLib
-      .instance
-      .api
-      .sprMobileLocalProverProve(that: this, requestJson: requestJson);
 }
 
 @sealed
@@ -6854,7 +5625,6 @@ class MobileWalletImpl extends RustOpaque implements MobileWallet {
     required CacheTarget target,
     String? mint,
     int? maxInputs,
-    Proving? proving,
     BigInt? priorityFeeLamports,
     List<String>? inputIds,
   }) => RustLib.instance.api.sprMobileMobileWalletPrepareCachedMerge(
@@ -6862,7 +5632,6 @@ class MobileWalletImpl extends RustOpaque implements MobileWallet {
     target: target,
     mint: mint,
     maxInputs: maxInputs,
-    proving: proving,
     priorityFeeLamports: priorityFeeLamports,
     inputIds: inputIds,
   );
@@ -6914,31 +5683,28 @@ class MobileWalletImpl extends RustOpaque implements MobileWallet {
   /// merging on.
   ///
   /// The merge needs no signature of this account: `fee_payer` pays and
-  /// signs alone, this account when `None`. `proving` works as in
-  /// [`Self::prepare_spend`]; a merge is proved with this wallet's
-  /// nullifier secret, which a remote prover receives. The proof expires
+  /// signs alone, this account when `None`. A merge is proved with this
+  /// wallet's nullifier secret, which the prover receives. The proof expires
   /// after ten minutes, so a merge cannot be sent later by whoever holds it;
   /// [`Self::refresh`] does not extend it.
   Future<PreparedTransaction> prepareMerge({
     String? mint,
     int? maxInputs,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   }) => RustLib.instance.api.sprMobileMobileWalletPrepareMerge(
     that: this,
     mint: mint,
     maxInputs: maxInputs,
     feePayer: feePayer,
-    proving: proving,
     priorityFeeLamports: priorityFeeLamports,
   );
 
   /// Turn merges of this account's notes on or off; this account signs.
   /// `None` when the record already says so. While merging is on, a merge
   /// proved with this wallet's nullifier secret is valid without this
-  /// account's signature: whoever holds the secret and the notes, such as a
-  /// prover that proved its spends, can merge them. It cannot move funds.
+  /// account's signature: whoever holds the secret and the notes, such as
+  /// the prover of its spends, can merge them. It cannot move funds.
   Future<PreparedTransaction?> prepareMerging({
     required bool enabled,
     BigInt? priorityFeeLamports,
@@ -6995,25 +5761,22 @@ class MobileWalletImpl extends RustOpaque implements MobileWallet {
   /// binds it, so it cannot change after this call. Another fee payer signs
   /// first, before this account.
   ///
-  /// `proving` says where it is proved, [`WalletConfig::proving`] when
-  /// `None`. Remote proving without [`WalletConfig::prover_url`] fails with
-  /// [`WalletError::RemoteProverMissing`]. The client verifies a remote
-  /// proof against the pinned verifying key and the public input it computed
-  /// itself before the message is built: a response that is not a proof of
-  /// the pinned key fails with [`WalletError::ProofMalformed`], a proof that
-  /// does not verify with [`WalletError::ProofInvalid`].
+  /// The prover at [`WalletConfig::prover_url`] proves it. The client
+  /// verifies the proof against the pinned verifying key and the public
+  /// input it computed itself before the message is built: a response that
+  /// is not a proof of the pinned key fails with
+  /// [`WalletError::ProofMalformed`], a proof that does not verify with
+  /// [`WalletError::ProofInvalid`].
   Future<PreparedTransaction> prepareSpend({
     required List<Output> outputs,
     String? mint,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   }) => RustLib.instance.api.sprMobileMobileWalletPrepareSpend(
     that: this,
     outputs: outputs,
     mint: mint,
     feePayer: feePayer,
-    proving: proving,
     priorityFeeLamports: priorityFeeLamports,
   );
 
@@ -7021,11 +5784,6 @@ class MobileWalletImpl extends RustOpaque implements MobileWallet {
   /// the indexer now.
   Future<BigInt> privateBalance({String? mint}) => RustLib.instance.api
       .sprMobileMobileWalletPrivateBalance(that: this, mint: mint);
-
-  /// The proving keys this wallet proves with on the device. Their calls
-  /// run beside the wallet's own and outlive it.
-  Future<ProvingKeys> provingKeys() =>
-      RustLib.instance.api.sprMobileMobileWalletProvingKeys(that: this);
 
   /// `pending` with a new blockhash and the same proof, for an approval that
   /// outlived [`PreparedTransaction::last_valid_block_height`]. Signatures
@@ -7226,80 +5984,6 @@ class PreparedTransactionImpl extends RustOpaque
   /// the fee payer, whose signature is the transaction signature.
   List<String> get signers =>
       RustLib.instance.api.sprMobilePreparedTransactionSigners(that: this);
-}
-
-@sealed
-class ProvingKeysImpl extends RustOpaque implements ProvingKeys {
-  // Not to be used by end users
-  ProvingKeysImpl.frbInternalDcoDecode(List<dynamic> wire)
-    : super.frbInternalDcoDecode(wire, _kStaticData);
-
-  // Not to be used by end users
-  ProvingKeysImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
-    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
-
-  static final _kStaticData = RustArcStaticData(
-    rustArcIncrementStrongCount:
-        RustLib.instance.api.rust_arc_increment_strong_count_ProvingKeys,
-    rustArcDecrementStrongCount:
-        RustLib.instance.api.rust_arc_decrement_strong_count_ProvingKeys,
-    rustArcDecrementStrongCountPtr:
-        RustLib.instance.api.rust_arc_decrement_strong_count_ProvingKeysPtr,
-  );
-
-  /// Remove the keys and partial downloads from the device. A prefetch or
-  /// proof that is downloading a key finishes its part first.
-  Future<void> clear() =>
-      RustLib.instance.api.sprMobileProvingKeysClear(that: this);
-
-  /// The keys spends of up to `max_inputs` notes with `outputs` outputs,
-  /// and merges of up to `max_merge_inputs` notes, prove with, smallest
-  /// first. A transfer has two outputs, the payment and the change; a
-  /// withdrawal pads its change to two.
-  Future<List<String>> needed({
-    required int maxInputs,
-    required List<int> outputs,
-    required int maxMergeInputs,
-  }) => RustLib.instance.api.sprMobileProvingKeysNeeded(
-    that: this,
-    maxInputs: maxInputs,
-    outputs: outputs,
-    maxMergeInputs: maxMergeInputs,
-  );
-
-  /// Download `names` (see [`Self::needed`]) that are not on the device,
-  /// each checked against the lockfile. `progress` hears of every part, and
-  /// stops the prefetch by answering `false`; what it downloaded stays, and
-  /// the next download of that key resumes from it. Returns whether every
-  /// key is on the device.
-  Future<bool> prefetch({
-    required List<String> names,
-    required FutureOr<bool> Function(ProvingKeyProgress) progress,
-  }) => RustLib.instance.api.sprMobileProvingKeysPrefetch(
-    that: this,
-    names: names,
-    progress: progress,
-  );
-
-  /// Prove `request_json`, a Zolana `/prove` request, with the pinned key
-  /// `key_name` (such as `transfer_confidential_1_2.key`), as the wallet
-  /// proves a spend: the key downloads when it is not on the device, loads
-  /// when it is not the loaded one, and the proof is verified. The result
-  /// says where the time went, so an application can time proofs on a
-  /// device with a fixed request. One proof at a time with the wallet's
-  /// own; a `LocalProver` loaded meanwhile fails it with `prover_busy`.
-  Future<ProvedRequest> prove({
-    required String keyName,
-    required String requestJson,
-  }) => RustLib.instance.api.sprMobileProvingKeysProve(
-    that: this,
-    keyName: keyName,
-    requestJson: requestJson,
-  );
-
-  /// Every key the wallet can prove with on the device, smallest first.
-  Future<List<ProvingKeyStatus>> status() =>
-      RustLib.instance.api.sprMobileProvingKeysStatus(that: this);
 }
 
 @sealed

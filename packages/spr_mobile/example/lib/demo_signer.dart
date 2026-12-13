@@ -61,12 +61,11 @@ class DemoSigner implements SolanaSigner {
     SprWallet wallet, {
     required List<Output> outputs,
     String? mint,
-    Proving? proving,
   }) async {
     if (_spendRequest != null) throw StateError('A payment is already pending');
     _spendRequest = SpendRequest(outputs: outputs, mint: mint);
     try {
-      return await wallet.spend(outputs: outputs, mint: mint, proving: proving);
+      return await wallet.spend(outputs: outputs, mint: mint);
     } finally {
       _spendRequest = null;
     }

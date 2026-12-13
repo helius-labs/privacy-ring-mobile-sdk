@@ -4,7 +4,8 @@ This example connects the Flutter wallet, an authenticated TEE proof proxy and a
 sponsor relayer. Mobile initiates each round. It sends encrypted witnesses through
 the proxy, builds an unsigned `[CreateCache, MergeTransact]`, and gives its message
 to the relayer. The relayer signs and submits it. The final send or withdrawal
-reads the cache, is proved locally, and is signed by the user alone.
+reads the cache, is proved through the same proxy, and is signed by the user
+alone.
 
 The proxy does not schedule background merges or hold the user's nullifier key.
 The relayer's run API and the proof proxy are separate interfaces, even though
@@ -13,8 +14,8 @@ this example hosts them in one process.
 ## Versions
 
 Build the app and server from the same mobile SDK checkout, including its two
-Cargo lockfiles, generated bridge and `native/spr-mobile/zopro-keys.lock`.
-Both use Zolana commit **c5297afa13e8bfb6edadf6408304ef3fc2f8c676**.
+Cargo lockfiles and generated bridge.
+Both use privacy-rings commit **245380492c9958b83f491d3d068fc6864785de97**.
 These additions are unreleased; the older mobile pin e30b328a does not expose them.
 Use the eventual reviewed mobile commit containing this example as the client
 pin; the upstream protocol revision alone is not a mobile SDK release.
@@ -23,9 +24,8 @@ The v0.4 sponsored contract must be adapted to the v0.6 transaction/account
 layout and cache routes. Do not mix its messages, saved runs or proving artifacts
 with this example. Finish or reconcile outstanding runs before changing versions.
 Wallet snapshots are versioned and authenticated, not a cross-version migration
-format. Rebuild the native library with the Dart bindings. Proving-key hashes
-are pinned by the lockfile; remote proofs are also checked against the pinned
-key hash and verified locally.
+format. Rebuild the native library with the Dart bindings. Proofs are checked
+against the pinned key hash and verified on the phone.
 
 ## Run the backend
 
@@ -75,8 +75,8 @@ fees and cache creation. Never put real funds in the published demo accounts.
    same cache. The example creates two notes per round, so use
    `ZOLANA_MERGE_INPUTS=2` for a deterministic multiple-round demonstration.
 3. Select a private send or public withdrawal and prepare the final payment.
-   Private recipients must already be registered. Preparation downloads any
-   missing **local transfer** key, verifies the cache and proves on the device.
+   Private recipients must already be registered. Preparation verifies the
+   cache and requests the payment's proof through the proxy.
 4. Review and sign. The example independently checks the message's outputs,
    cache address/slots and priority fee before asking the user to approve.
 5. Restart during merging or before payment approval to exercise restoration.
@@ -93,11 +93,6 @@ another wallet session. This demo requests a fixed number of rounds and lets
 the user select the payment afterward. A paid production run must check the
 planned value against the intended payment before charging the user.
 
-For smoother first use, prefetch transfer keys with
-`wallet.prefetchProvingKeys(maxInputs: rounds)`. Remote merges need no merge key
-download on the phone. Use remote merge proving on memory-constrained devices;
-no phone memory benchmark for these new cached flows is implied by the example.
-
 ## HTTP contract
 
 Every endpoint requires `x-sf-auth`. The demo uses one shared bearer token.
@@ -109,8 +104,8 @@ Every endpoint requires `x-sf-auth`. The demo uses one shared bearer token.
 | `GET /runs/{id}` | Returns persisted run and chain signature statuses, in slot order |
 | `POST /runs/{id}/close` | Send `{}`; after expiry, closes the cache and returns rent to the sponsor |
 | `GET /v1/spr/attestation?nonce=…` | Passes through attestation and nonce |
-| `POST /v1/spr/prove/merge_8_1` | Encrypted synchronous or queued merge proof; also supports `merge_24_1` and `merge_52_1` |
-| `GET /v1/spr/prove/merge_8_1/status?jobId=…` | Encrypted job status/result; same three merge shapes |
+| `POST /v1/spr/prove/{key}` | Encrypted synchronous or queued proof of a merge or transfer shape, such as `merge_8_1` |
+| `GET /v1/spr/prove/{key}/status?jobId=…` | Encrypted job status/result |
 
 `target` contains `sponsor`, `nonce`, `treeId`, `expiresAt` (Unix seconds),
 `slot`, `maxPriorityFeeLamports` and `computeUnitLimit`. Use the assigned slot
@@ -146,22 +141,21 @@ It does not automatically call cleanup or delete journal history.
 
 ## TEE and authentication
 
-Mobile uses `proverUrl = <backend>/v1/spr`, `requireProverTee: true` and
-`proverSyncOnly: false`. Requiring TEE explicitly matters for a localhost proxy,
-where upstream otherwise permits plaintext. The custom transport scopes
-`x-sf-auth` to the proxy origin and path, preserves ciphertext and disables
-redirects for authenticated requests. RPC/indexer/key requests do not get it.
+Mobile uses `proverUrl = <backend>/v1/spr`, `proverTeeNetwork` and
+`proverSyncOnly: false`. With a network selected, a localhost proxy gets
+encrypted requests too. The custom transport scopes `x-sf-auth` to the proxy
+origin and path, preserves ciphertext and disables redirects for authenticated
+requests. RPC and indexer requests do not get it.
 
 The proxy forwards the method, relative route, query, encrypted body and TEE
 headers unchanged. POST carries ciphertext in its octet-stream **body**, with
 `Spr-Tee`, `Spr-Tee-Enc` and either `X-Sync: true` or `X-Async: true`;
 encrypted GET uses the `Spr-Tee-Ciphertext` header. Responses preserve the
 TEE headers and status. Rewriting the route or query would break request
-authentication. Only the three merge shapes and their status routes are exposed;
-transfer-proof routes remain absent.
+authentication. Only attestation, proof and proof status routes are exposed.
 
 The SDK first requests a synchronous proof. If the prover queues it (including
-its async fallback), the SDK decrypts the job ID and polls the matching merge
+its async fallback), the SDK decrypts the job ID and polls the matching
 status route through this proxy until completion, failure or timeout. The Dart
 prepare call completes only when the proof has been received and verified.
 Authentication applies to every status request. The pinned SDK starts with short
@@ -189,9 +183,6 @@ The example selects `ProverTeeNetwork.devnet`. The upstream Rust client download
 and verifies the signed network policy with its pinned signing keys, checks its
 network, version and expiry, and refreshes it with attestation. Policy downloads
 use the app transport without forwarding `x-sf-auth` to the policy CDN.
-For a custom deployment, supply reviewed static policy JSON through
-`WalletConfig.proverTeePolicy` (`ZOLANA_TEE_POLICY` in the example); the app must
-keep that override current. Never learn trust pins from the prover being verified.
 
 ## Recovery and limitations
 
@@ -241,12 +232,11 @@ flutter test
 ```
 
 The ignored native integration test
-`sponsored_cache_rounds_restore_and_pay_locally` exercises the actual server,
-TEE proofs, two slots, restart restoration and a local payment with both private
+`sponsored_cache_rounds_restore_and_pay` exercises the actual server,
+TEE proofs, two slots, restart restoration and a payment with both private
 and public outputs for SOL and optionally SPL tokens. See its environment setup
 in `native/spr-mobile/tests/wallet_flow.rs`; it submits devnet transactions
-and requires funded demo keys. It has been run successfully against the pinned
-devnet deployment. This is not a claim of compatibility with the client's staging
+and requires funded demo keys. This is not a claim of compatibility with the client's staging
 proxy or production quote contract.
 
 The opt-in Flutter test runs the same flow through the public Dart API and the

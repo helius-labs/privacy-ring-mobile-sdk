@@ -1,4 +1,5 @@
 //! Wallet identity, configuration and on-chain registration.
+use super::SharedProver;
 use super::{
     prepared::PreparedTransaction, submission::SEND_LOOKUP, types::Operation, util::parse_pubkey,
     MobileWallet,
@@ -6,8 +7,6 @@ use super::{
 use crate::{
     asset::{Assets, MintConfig},
     error::WalletError,
-    keys::{KeyStore, ProvingKeys},
-    prover::{NativeProver, Proving},
     transport::Transport,
 };
 use solana_pubkey::Pubkey;
@@ -31,47 +30,27 @@ use std::{
 };
 use zeroize::Zeroizing;
 
-/// Where the wallet reads chain state and stores proving keys.
+/// Where the wallet reads chain state and has its transactions proved.
 pub struct WalletConfig {
     pub rpc_url: String,
     pub indexer_url: String,
-    /// Directory for downloaded proving keys; keep it across launches.
-    pub proving_key_dir: String,
-    /// Overrides [`crate::DEFAULT_PROVING_KEYS_URL`].
-    pub proving_key_url: Option<String>,
-    /// Optional /proving-keys JSON catalog. Uses its complete zopro URLs only
-    /// when source and artifact digests match the bundled pins. Never fetched
-    /// automatically; mutually exclusive with proving_key_url.
-    pub proving_key_catalog: Option<String>,
-    /// Where spends are proved unless a call says otherwise: on the device
-    /// when `None`. [`Proving::Remote`] needs [`Self::prover_url`].
-    pub proving: Option<Proving>,
-    /// The prover [`Proving::Remote`] asks, through the transport: the
-    /// application's backend as a proxy of the prover's routes, or a Zolana
-    /// prover. It receives each spend's witness, the wallet's nullifier
-    /// secret included, encrypted to the enclave the supplied policy pins once the
-    /// prover attests to it; only a loopback prover gets it in plaintext.
-    pub prover_url: Option<String>,
-    /// Require attestation even for a loopback proxy. Remote URLs always attest.
-    pub require_prover_tee: Option<bool>,
-    /// Trusted static policy JSON. Mutually exclusive with prover_tee_network.
-    /// Remote proving requires one of these policy options, even through a proxy.
-    pub prover_tee_policy: Option<String>,
-    /// Fetch and verify the network's signed policy using the SDK's pinned
-    /// signers. The Rust client owns policy refresh, expiry and re-attestation.
-    /// Selection is explicit and independent of the prover URL.
+    /// The prover of every spend and merge, asked through the transport: the
+    /// network's prover, or the application's backend as a proxy of its
+    /// routes. It receives each witness, the wallet's nullifier secret
+    /// included, encrypted to the enclave the network's signed policy pins
+    /// once the prover attests to it; only a loopback prover gets it in
+    /// plaintext.
+    pub prover_url: String,
+    /// The network whose signed prover policy the wallet fetches and verifies
+    /// with the SDK's pinned signers. The Rust client owns policy refresh,
+    /// expiry and re-attestation. Required unless `prover_url` is loopback:
+    /// opening fails with [`WalletError::ProverPolicyMissing`] without it.
     pub prover_tee_network: Option<crate::ProverTeeNetwork>,
-    /// Download the signed policy of `prover_tee_network` from this HTTPS URL
-    /// instead of the one the SDK pins, such as a staging deployment's. The
-    /// network's pinned signers still verify it. Needs `prover_tee_network`.
-    pub prover_tee_policy_url: Option<String>,
-    /// Refuse queue fallback and status polling for remote proofs.
+    /// Refuse queue fallback and status polling for proofs.
     pub prover_sync_only: Option<bool>,
-    /// The most notes a spend takes on the device, 1 to 40; 40 when `None`.
-    /// A spend that needs more fails with [`WalletError::MergeRequired`]
-    /// naming this cap, before proving. Proof time and memory grow with the
-    /// notes a spend takes: a low cap, with merges that keep the notes few,
-    /// keeps spends fast.
+    /// The most notes a spend takes, 1 to 40; 40 when `None`. A spend that
+    /// needs more fails with [`WalletError::MergeRequired`] naming this cap,
+    /// before proving.
     pub max_spend_inputs: Option<u32>,
     /// For how many milliseconds a spend may take its notes from the last
     /// read ([`MobileWallet::balances`], [`MobileWallet::overview`],
@@ -211,22 +190,18 @@ impl MobileWallet {
                 })
             }
         };
-        let proving_keys = Arc::new(
-            KeyStore::new(
-                config.proving_key_dir,
-                config.proving_key_url,
-                transport.clone(),
-            )
-            .with_catalog(config.proving_key_catalog.as_deref())?,
-        );
-        let native_prover = NativeProver::new(Arc::clone(&proving_keys));
-        // With its own prover, the client fetches every Merkle proof from the
-        // indexer itself: the wallet's provers prove only complete witnesses.
+        let prover = Arc::new(transport.prover(
+            config.prover_url,
+            config.prover_tee_network,
+            config.prover_sync_only.unwrap_or(false),
+        )?);
+        // As a custom prover the client fetches every Merkle proof from the
+        // indexer itself and sends the prover only complete witnesses.
         let recovery_domain = format!("{}\n{}", config.rpc_url, config.indexer_url);
         let client = SprClient::with_prover(
             transport.solana_rpc(config.rpc_url)?,
             transport.indexer(&config.indexer_url),
-            native_prover.clone(),
+            SharedProver(Arc::clone(&prover)),
         );
         Ok(MobileWallet {
             owner,
@@ -240,38 +215,12 @@ impl MobileWallet {
             reuse_notes: Duration::from_millis(config.reuse_notes_ms.unwrap_or(0)),
             recent: Mutex::new(None),
             block_times: Mutex::default(),
-            proving: config.proving.unwrap_or(Proving::Local),
             send_lookup: SEND_LOOKUP,
             priority_fee: config.priority_fee_lamports,
             recovery_domain,
-            proving_keys,
-            native_prover,
-            remote_prover: config
-                .prover_url
-                .map(|url| {
-                    transport
-                        .configured_prover(
-                            url,
-                            config.require_prover_tee.unwrap_or(false),
-                            config.prover_tee_policy.as_deref(),
-                            config.prover_tee_network,
-                            config.prover_tee_policy_url.as_deref(),
-                            config.prover_sync_only.unwrap_or(false),
-                        )
-                        .map(Arc::new)
-                })
-                .transpose()?,
+            prover,
             client,
         })
-    }
-
-    /// The proving keys this wallet proves with on the device. Their calls
-    /// run beside the wallet's own and outlive it.
-    pub fn proving_keys(&self) -> ProvingKeys {
-        ProvingKeys {
-            store: Arc::clone(&self.proving_keys),
-            prover: self.native_prover.clone(),
-        }
     }
 
     pub fn shielded_address(&self) -> String {
@@ -353,8 +302,8 @@ impl MobileWallet {
     /// Turn merges of this account's notes on or off; this account signs.
     /// `None` when the record already says so. While merging is on, a merge
     /// proved with this wallet's nullifier secret is valid without this
-    /// account's signature: whoever holds the secret and the notes, such as a
-    /// prover that proved its spends, can merge them. It cannot move funds.
+    /// account's signature: whoever holds the secret and the notes, such as
+    /// the prover of its spends, can merge them. It cannot move funds.
     pub fn prepare_merging(
         &self,
         enabled: bool,

@@ -15,9 +15,8 @@ const _library = 'mopro_flutter_bindings';
 /// it. Neither CocoaPods nor Swift Package Manager builds it, so an app builds
 /// with either of them.
 ///
-/// Cargokit provides the Rust static library with the Go prover archive in
-/// it: the signed precompiled library of the crate hash, or a build of the
-/// crate when the release has none. This hook links it into the dynamic
+/// Cargokit provides the Rust static library: the signed precompiled library
+/// of the crate hash, or a build of the crate when the release has none. This hook links it into the dynamic
 /// library. Android builds the library through the Gradle plugin of cargokit
 /// and has nothing to do here.
 void main(List<String> args) async {
@@ -77,18 +76,6 @@ void main(List<String> args) async {
       '-install_name',
       '@rpath/lib$_library.dylib',
       '-Wl,-force_load,${staticDir.resolve('lib$_library.a').toFilePath()}',
-      // What the Go runtime of the prover needs.
-      '-framework',
-      'CoreFoundation',
-      '-framework',
-      'Security',
-      '-lresolv',
-      '-lc++',
-      // What zopro's Metal driver needs.
-      '-framework',
-      'Foundation',
-      '-framework',
-      'Metal',
       '-o',
       dylib.toFilePath(),
     ]);

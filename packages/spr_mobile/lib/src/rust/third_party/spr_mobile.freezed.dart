@@ -1550,7 +1550,7 @@ extension WalletErrorPatterns on WalletError {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( WalletError_InsufficientPrivateBalance value)?  insufficientPrivateBalance,TResult Function( WalletError_MergeRequired value)?  mergeRequired,TResult Function( WalletError_TooManyInputTrees value)?  tooManyInputTrees,TResult Function( WalletError_AmountZero value)?  amountZero,TResult Function( WalletError_NoOutputs value)?  noOutputs,TResult Function( WalletError_NothingToMerge value)?  nothingToMerge,TResult Function( WalletError_MergingDisabled value)?  mergingDisabled,TResult Function( WalletError_IndexerBehind value)?  indexerBehind,TResult Function( WalletError_NotesAlreadySpent value)?  notesAlreadySpent,TResult Function( WalletError_NotesReserved value)?  notesReserved,TResult Function( WalletError_RecipientNotRegistered value)?  recipientNotRegistered,TResult Function( WalletError_RegistrationConflict value)?  registrationConflict,TResult Function( WalletError_AssetNotSupported value)?  assetNotSupported,TResult Function( WalletError_MintNotConfigured value)?  mintNotConfigured,TResult Function( WalletError_InvalidMint value)?  invalidMint,TResult Function( WalletError_InvalidTokenProgram value)?  invalidTokenProgram,TResult Function( WalletError_InvalidPubkey value)?  invalidPubkey,TResult Function( WalletError_InvalidMaxSpendInputs value)?  invalidMaxSpendInputs,TResult Function( WalletError_InvalidDerivationSignature value)?  invalidDerivationSignature,TResult Function( WalletError_InvalidWalletKeys value)?  invalidWalletKeys,TResult Function( WalletError_TransportFailed value)?  transportFailed,TResult Function( WalletError_SignatureInvalid value)?  signatureInvalid,TResult Function( WalletError_SignatureCountMismatch value)?  signatureCountMismatch,TResult Function( WalletError_TransactionNotConfirmed value)?  transactionNotConfirmed,TResult Function( WalletError_TransactionExpired value)?  transactionExpired,TResult Function( WalletError_TransactionOutcomeUnknown value)?  transactionOutcomeUnknown,TResult Function( WalletError_RemoteProverMissing value)?  remoteProverMissing,TResult Function( WalletError_ProverPolicyMissing value)?  proverPolicyMissing,TResult Function( WalletError_ProofMalformed value)?  proofMalformed,TResult Function( WalletError_ProofInvalid value)?  proofInvalid,TResult Function( WalletError_ProofFailed value)?  proofFailed,TResult Function( WalletError_ProverBusy value)?  proverBusy,TResult Function( WalletError_ProverClosed value)?  proverClosed,TResult Function( WalletError_ProverUnavailable value)?  proverUnavailable,TResult Function( WalletError_ProverLoadFailed value)?  proverLoadFailed,TResult Function( WalletError_UnsupportedCircuit value)?  unsupportedCircuit,TResult Function( WalletError_RpcUrlInsecure value)?  rpcUrlInsecure,TResult Function( WalletError_IndexerUrlInsecure value)?  indexerUrlInsecure,TResult Function( WalletError_ProvingKeyUrlInsecure value)?  provingKeyUrlInsecure,TResult Function( WalletError_ProverUrlInsecure value)?  proverUrlInsecure,TResult Function( WalletError_ProvingKeyUnknown value)?  provingKeyUnknown,TResult Function( WalletError_ProvingKeyCatalogInvalid value)?  provingKeyCatalogInvalid,TResult Function( WalletError_ProvingKeyMismatch value)?  provingKeyMismatch,TResult Function( WalletError_ProvingKeyDownloadFailed value)?  provingKeyDownloadFailed,TResult Function( WalletError_ProvingKeyCorrupt value)?  provingKeyCorrupt,TResult Function( WalletError_ProvingKeyStoreFailed value)?  provingKeyStoreFailed,TResult Function( WalletError_PoseidonInputCountInvalid value)?  poseidonInputCountInvalid,TResult Function( WalletError_PoseidonInputLengthInvalid value)?  poseidonInputLengthInvalid,TResult Function( WalletError_SignerMissing value)?  signerMissing,TResult Function( WalletError_SignerMismatch value)?  signerMismatch,TResult Function( WalletError_UnexpectedSigners value)?  unexpectedSigners,TResult Function( WalletError_WalletClosed value)?  walletClosed,TResult Function( WalletError_Client value)?  client,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( WalletError_InsufficientPrivateBalance value)?  insufficientPrivateBalance,TResult Function( WalletError_MergeRequired value)?  mergeRequired,TResult Function( WalletError_TooManyInputTrees value)?  tooManyInputTrees,TResult Function( WalletError_AmountZero value)?  amountZero,TResult Function( WalletError_NoOutputs value)?  noOutputs,TResult Function( WalletError_NothingToMerge value)?  nothingToMerge,TResult Function( WalletError_MergingDisabled value)?  mergingDisabled,TResult Function( WalletError_IndexerBehind value)?  indexerBehind,TResult Function( WalletError_NotesAlreadySpent value)?  notesAlreadySpent,TResult Function( WalletError_NotesReserved value)?  notesReserved,TResult Function( WalletError_RecipientNotRegistered value)?  recipientNotRegistered,TResult Function( WalletError_RegistrationConflict value)?  registrationConflict,TResult Function( WalletError_AssetNotSupported value)?  assetNotSupported,TResult Function( WalletError_MintNotConfigured value)?  mintNotConfigured,TResult Function( WalletError_InvalidMint value)?  invalidMint,TResult Function( WalletError_InvalidTokenProgram value)?  invalidTokenProgram,TResult Function( WalletError_InvalidPubkey value)?  invalidPubkey,TResult Function( WalletError_InvalidMaxSpendInputs value)?  invalidMaxSpendInputs,TResult Function( WalletError_InvalidDerivationSignature value)?  invalidDerivationSignature,TResult Function( WalletError_InvalidWalletKeys value)?  invalidWalletKeys,TResult Function( WalletError_TransportFailed value)?  transportFailed,TResult Function( WalletError_SignatureInvalid value)?  signatureInvalid,TResult Function( WalletError_SignatureCountMismatch value)?  signatureCountMismatch,TResult Function( WalletError_TransactionNotConfirmed value)?  transactionNotConfirmed,TResult Function( WalletError_TransactionExpired value)?  transactionExpired,TResult Function( WalletError_TransactionOutcomeUnknown value)?  transactionOutcomeUnknown,TResult Function( WalletError_ProverPolicyMissing value)?  proverPolicyMissing,TResult Function( WalletError_ProofMalformed value)?  proofMalformed,TResult Function( WalletError_ProofInvalid value)?  proofInvalid,TResult Function( WalletError_UnsupportedCircuit value)?  unsupportedCircuit,TResult Function( WalletError_RpcUrlInsecure value)?  rpcUrlInsecure,TResult Function( WalletError_IndexerUrlInsecure value)?  indexerUrlInsecure,TResult Function( WalletError_ProverUrlInsecure value)?  proverUrlInsecure,TResult Function( WalletError_PoseidonInputCountInvalid value)?  poseidonInputCountInvalid,TResult Function( WalletError_PoseidonInputLengthInvalid value)?  poseidonInputLengthInvalid,TResult Function( WalletError_SignerMissing value)?  signerMissing,TResult Function( WalletError_SignerMismatch value)?  signerMismatch,TResult Function( WalletError_UnexpectedSigners value)?  unexpectedSigners,TResult Function( WalletError_WalletClosed value)?  walletClosed,TResult Function( WalletError_Client value)?  client,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance() when insufficientPrivateBalance != null:
@@ -1579,27 +1579,14 @@ return signatureInvalid(_that);case WalletError_SignatureCountMismatch() when si
 return signatureCountMismatch(_that);case WalletError_TransactionNotConfirmed() when transactionNotConfirmed != null:
 return transactionNotConfirmed(_that);case WalletError_TransactionExpired() when transactionExpired != null:
 return transactionExpired(_that);case WalletError_TransactionOutcomeUnknown() when transactionOutcomeUnknown != null:
-return transactionOutcomeUnknown(_that);case WalletError_RemoteProverMissing() when remoteProverMissing != null:
-return remoteProverMissing(_that);case WalletError_ProverPolicyMissing() when proverPolicyMissing != null:
+return transactionOutcomeUnknown(_that);case WalletError_ProverPolicyMissing() when proverPolicyMissing != null:
 return proverPolicyMissing(_that);case WalletError_ProofMalformed() when proofMalformed != null:
 return proofMalformed(_that);case WalletError_ProofInvalid() when proofInvalid != null:
-return proofInvalid(_that);case WalletError_ProofFailed() when proofFailed != null:
-return proofFailed(_that);case WalletError_ProverBusy() when proverBusy != null:
-return proverBusy(_that);case WalletError_ProverClosed() when proverClosed != null:
-return proverClosed(_that);case WalletError_ProverUnavailable() when proverUnavailable != null:
-return proverUnavailable(_that);case WalletError_ProverLoadFailed() when proverLoadFailed != null:
-return proverLoadFailed(_that);case WalletError_UnsupportedCircuit() when unsupportedCircuit != null:
+return proofInvalid(_that);case WalletError_UnsupportedCircuit() when unsupportedCircuit != null:
 return unsupportedCircuit(_that);case WalletError_RpcUrlInsecure() when rpcUrlInsecure != null:
 return rpcUrlInsecure(_that);case WalletError_IndexerUrlInsecure() when indexerUrlInsecure != null:
-return indexerUrlInsecure(_that);case WalletError_ProvingKeyUrlInsecure() when provingKeyUrlInsecure != null:
-return provingKeyUrlInsecure(_that);case WalletError_ProverUrlInsecure() when proverUrlInsecure != null:
-return proverUrlInsecure(_that);case WalletError_ProvingKeyUnknown() when provingKeyUnknown != null:
-return provingKeyUnknown(_that);case WalletError_ProvingKeyCatalogInvalid() when provingKeyCatalogInvalid != null:
-return provingKeyCatalogInvalid(_that);case WalletError_ProvingKeyMismatch() when provingKeyMismatch != null:
-return provingKeyMismatch(_that);case WalletError_ProvingKeyDownloadFailed() when provingKeyDownloadFailed != null:
-return provingKeyDownloadFailed(_that);case WalletError_ProvingKeyCorrupt() when provingKeyCorrupt != null:
-return provingKeyCorrupt(_that);case WalletError_ProvingKeyStoreFailed() when provingKeyStoreFailed != null:
-return provingKeyStoreFailed(_that);case WalletError_PoseidonInputCountInvalid() when poseidonInputCountInvalid != null:
+return indexerUrlInsecure(_that);case WalletError_ProverUrlInsecure() when proverUrlInsecure != null:
+return proverUrlInsecure(_that);case WalletError_PoseidonInputCountInvalid() when poseidonInputCountInvalid != null:
 return poseidonInputCountInvalid(_that);case WalletError_PoseidonInputLengthInvalid() when poseidonInputLengthInvalid != null:
 return poseidonInputLengthInvalid(_that);case WalletError_SignerMissing() when signerMissing != null:
 return signerMissing(_that);case WalletError_SignerMismatch() when signerMismatch != null:
@@ -1624,7 +1611,7 @@ return client(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( WalletError_InsufficientPrivateBalance value)  insufficientPrivateBalance,required TResult Function( WalletError_MergeRequired value)  mergeRequired,required TResult Function( WalletError_TooManyInputTrees value)  tooManyInputTrees,required TResult Function( WalletError_AmountZero value)  amountZero,required TResult Function( WalletError_NoOutputs value)  noOutputs,required TResult Function( WalletError_NothingToMerge value)  nothingToMerge,required TResult Function( WalletError_MergingDisabled value)  mergingDisabled,required TResult Function( WalletError_IndexerBehind value)  indexerBehind,required TResult Function( WalletError_NotesAlreadySpent value)  notesAlreadySpent,required TResult Function( WalletError_NotesReserved value)  notesReserved,required TResult Function( WalletError_RecipientNotRegistered value)  recipientNotRegistered,required TResult Function( WalletError_RegistrationConflict value)  registrationConflict,required TResult Function( WalletError_AssetNotSupported value)  assetNotSupported,required TResult Function( WalletError_MintNotConfigured value)  mintNotConfigured,required TResult Function( WalletError_InvalidMint value)  invalidMint,required TResult Function( WalletError_InvalidTokenProgram value)  invalidTokenProgram,required TResult Function( WalletError_InvalidPubkey value)  invalidPubkey,required TResult Function( WalletError_InvalidMaxSpendInputs value)  invalidMaxSpendInputs,required TResult Function( WalletError_InvalidDerivationSignature value)  invalidDerivationSignature,required TResult Function( WalletError_InvalidWalletKeys value)  invalidWalletKeys,required TResult Function( WalletError_TransportFailed value)  transportFailed,required TResult Function( WalletError_SignatureInvalid value)  signatureInvalid,required TResult Function( WalletError_SignatureCountMismatch value)  signatureCountMismatch,required TResult Function( WalletError_TransactionNotConfirmed value)  transactionNotConfirmed,required TResult Function( WalletError_TransactionExpired value)  transactionExpired,required TResult Function( WalletError_TransactionOutcomeUnknown value)  transactionOutcomeUnknown,required TResult Function( WalletError_RemoteProverMissing value)  remoteProverMissing,required TResult Function( WalletError_ProverPolicyMissing value)  proverPolicyMissing,required TResult Function( WalletError_ProofMalformed value)  proofMalformed,required TResult Function( WalletError_ProofInvalid value)  proofInvalid,required TResult Function( WalletError_ProofFailed value)  proofFailed,required TResult Function( WalletError_ProverBusy value)  proverBusy,required TResult Function( WalletError_ProverClosed value)  proverClosed,required TResult Function( WalletError_ProverUnavailable value)  proverUnavailable,required TResult Function( WalletError_ProverLoadFailed value)  proverLoadFailed,required TResult Function( WalletError_UnsupportedCircuit value)  unsupportedCircuit,required TResult Function( WalletError_RpcUrlInsecure value)  rpcUrlInsecure,required TResult Function( WalletError_IndexerUrlInsecure value)  indexerUrlInsecure,required TResult Function( WalletError_ProvingKeyUrlInsecure value)  provingKeyUrlInsecure,required TResult Function( WalletError_ProverUrlInsecure value)  proverUrlInsecure,required TResult Function( WalletError_ProvingKeyUnknown value)  provingKeyUnknown,required TResult Function( WalletError_ProvingKeyCatalogInvalid value)  provingKeyCatalogInvalid,required TResult Function( WalletError_ProvingKeyMismatch value)  provingKeyMismatch,required TResult Function( WalletError_ProvingKeyDownloadFailed value)  provingKeyDownloadFailed,required TResult Function( WalletError_ProvingKeyCorrupt value)  provingKeyCorrupt,required TResult Function( WalletError_ProvingKeyStoreFailed value)  provingKeyStoreFailed,required TResult Function( WalletError_PoseidonInputCountInvalid value)  poseidonInputCountInvalid,required TResult Function( WalletError_PoseidonInputLengthInvalid value)  poseidonInputLengthInvalid,required TResult Function( WalletError_SignerMissing value)  signerMissing,required TResult Function( WalletError_SignerMismatch value)  signerMismatch,required TResult Function( WalletError_UnexpectedSigners value)  unexpectedSigners,required TResult Function( WalletError_WalletClosed value)  walletClosed,required TResult Function( WalletError_Client value)  client,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( WalletError_InsufficientPrivateBalance value)  insufficientPrivateBalance,required TResult Function( WalletError_MergeRequired value)  mergeRequired,required TResult Function( WalletError_TooManyInputTrees value)  tooManyInputTrees,required TResult Function( WalletError_AmountZero value)  amountZero,required TResult Function( WalletError_NoOutputs value)  noOutputs,required TResult Function( WalletError_NothingToMerge value)  nothingToMerge,required TResult Function( WalletError_MergingDisabled value)  mergingDisabled,required TResult Function( WalletError_IndexerBehind value)  indexerBehind,required TResult Function( WalletError_NotesAlreadySpent value)  notesAlreadySpent,required TResult Function( WalletError_NotesReserved value)  notesReserved,required TResult Function( WalletError_RecipientNotRegistered value)  recipientNotRegistered,required TResult Function( WalletError_RegistrationConflict value)  registrationConflict,required TResult Function( WalletError_AssetNotSupported value)  assetNotSupported,required TResult Function( WalletError_MintNotConfigured value)  mintNotConfigured,required TResult Function( WalletError_InvalidMint value)  invalidMint,required TResult Function( WalletError_InvalidTokenProgram value)  invalidTokenProgram,required TResult Function( WalletError_InvalidPubkey value)  invalidPubkey,required TResult Function( WalletError_InvalidMaxSpendInputs value)  invalidMaxSpendInputs,required TResult Function( WalletError_InvalidDerivationSignature value)  invalidDerivationSignature,required TResult Function( WalletError_InvalidWalletKeys value)  invalidWalletKeys,required TResult Function( WalletError_TransportFailed value)  transportFailed,required TResult Function( WalletError_SignatureInvalid value)  signatureInvalid,required TResult Function( WalletError_SignatureCountMismatch value)  signatureCountMismatch,required TResult Function( WalletError_TransactionNotConfirmed value)  transactionNotConfirmed,required TResult Function( WalletError_TransactionExpired value)  transactionExpired,required TResult Function( WalletError_TransactionOutcomeUnknown value)  transactionOutcomeUnknown,required TResult Function( WalletError_ProverPolicyMissing value)  proverPolicyMissing,required TResult Function( WalletError_ProofMalformed value)  proofMalformed,required TResult Function( WalletError_ProofInvalid value)  proofInvalid,required TResult Function( WalletError_UnsupportedCircuit value)  unsupportedCircuit,required TResult Function( WalletError_RpcUrlInsecure value)  rpcUrlInsecure,required TResult Function( WalletError_IndexerUrlInsecure value)  indexerUrlInsecure,required TResult Function( WalletError_ProverUrlInsecure value)  proverUrlInsecure,required TResult Function( WalletError_PoseidonInputCountInvalid value)  poseidonInputCountInvalid,required TResult Function( WalletError_PoseidonInputLengthInvalid value)  poseidonInputLengthInvalid,required TResult Function( WalletError_SignerMissing value)  signerMissing,required TResult Function( WalletError_SignerMismatch value)  signerMismatch,required TResult Function( WalletError_UnexpectedSigners value)  unexpectedSigners,required TResult Function( WalletError_WalletClosed value)  walletClosed,required TResult Function( WalletError_Client value)  client,}){
 final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance():
@@ -1653,27 +1640,14 @@ return signatureInvalid(_that);case WalletError_SignatureCountMismatch():
 return signatureCountMismatch(_that);case WalletError_TransactionNotConfirmed():
 return transactionNotConfirmed(_that);case WalletError_TransactionExpired():
 return transactionExpired(_that);case WalletError_TransactionOutcomeUnknown():
-return transactionOutcomeUnknown(_that);case WalletError_RemoteProverMissing():
-return remoteProverMissing(_that);case WalletError_ProverPolicyMissing():
+return transactionOutcomeUnknown(_that);case WalletError_ProverPolicyMissing():
 return proverPolicyMissing(_that);case WalletError_ProofMalformed():
 return proofMalformed(_that);case WalletError_ProofInvalid():
-return proofInvalid(_that);case WalletError_ProofFailed():
-return proofFailed(_that);case WalletError_ProverBusy():
-return proverBusy(_that);case WalletError_ProverClosed():
-return proverClosed(_that);case WalletError_ProverUnavailable():
-return proverUnavailable(_that);case WalletError_ProverLoadFailed():
-return proverLoadFailed(_that);case WalletError_UnsupportedCircuit():
+return proofInvalid(_that);case WalletError_UnsupportedCircuit():
 return unsupportedCircuit(_that);case WalletError_RpcUrlInsecure():
 return rpcUrlInsecure(_that);case WalletError_IndexerUrlInsecure():
-return indexerUrlInsecure(_that);case WalletError_ProvingKeyUrlInsecure():
-return provingKeyUrlInsecure(_that);case WalletError_ProverUrlInsecure():
-return proverUrlInsecure(_that);case WalletError_ProvingKeyUnknown():
-return provingKeyUnknown(_that);case WalletError_ProvingKeyCatalogInvalid():
-return provingKeyCatalogInvalid(_that);case WalletError_ProvingKeyMismatch():
-return provingKeyMismatch(_that);case WalletError_ProvingKeyDownloadFailed():
-return provingKeyDownloadFailed(_that);case WalletError_ProvingKeyCorrupt():
-return provingKeyCorrupt(_that);case WalletError_ProvingKeyStoreFailed():
-return provingKeyStoreFailed(_that);case WalletError_PoseidonInputCountInvalid():
+return indexerUrlInsecure(_that);case WalletError_ProverUrlInsecure():
+return proverUrlInsecure(_that);case WalletError_PoseidonInputCountInvalid():
 return poseidonInputCountInvalid(_that);case WalletError_PoseidonInputLengthInvalid():
 return poseidonInputLengthInvalid(_that);case WalletError_SignerMissing():
 return signerMissing(_that);case WalletError_SignerMismatch():
@@ -1694,7 +1668,7 @@ return client(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( WalletError_InsufficientPrivateBalance value)?  insufficientPrivateBalance,TResult? Function( WalletError_MergeRequired value)?  mergeRequired,TResult? Function( WalletError_TooManyInputTrees value)?  tooManyInputTrees,TResult? Function( WalletError_AmountZero value)?  amountZero,TResult? Function( WalletError_NoOutputs value)?  noOutputs,TResult? Function( WalletError_NothingToMerge value)?  nothingToMerge,TResult? Function( WalletError_MergingDisabled value)?  mergingDisabled,TResult? Function( WalletError_IndexerBehind value)?  indexerBehind,TResult? Function( WalletError_NotesAlreadySpent value)?  notesAlreadySpent,TResult? Function( WalletError_NotesReserved value)?  notesReserved,TResult? Function( WalletError_RecipientNotRegistered value)?  recipientNotRegistered,TResult? Function( WalletError_RegistrationConflict value)?  registrationConflict,TResult? Function( WalletError_AssetNotSupported value)?  assetNotSupported,TResult? Function( WalletError_MintNotConfigured value)?  mintNotConfigured,TResult? Function( WalletError_InvalidMint value)?  invalidMint,TResult? Function( WalletError_InvalidTokenProgram value)?  invalidTokenProgram,TResult? Function( WalletError_InvalidPubkey value)?  invalidPubkey,TResult? Function( WalletError_InvalidMaxSpendInputs value)?  invalidMaxSpendInputs,TResult? Function( WalletError_InvalidDerivationSignature value)?  invalidDerivationSignature,TResult? Function( WalletError_InvalidWalletKeys value)?  invalidWalletKeys,TResult? Function( WalletError_TransportFailed value)?  transportFailed,TResult? Function( WalletError_SignatureInvalid value)?  signatureInvalid,TResult? Function( WalletError_SignatureCountMismatch value)?  signatureCountMismatch,TResult? Function( WalletError_TransactionNotConfirmed value)?  transactionNotConfirmed,TResult? Function( WalletError_TransactionExpired value)?  transactionExpired,TResult? Function( WalletError_TransactionOutcomeUnknown value)?  transactionOutcomeUnknown,TResult? Function( WalletError_RemoteProverMissing value)?  remoteProverMissing,TResult? Function( WalletError_ProverPolicyMissing value)?  proverPolicyMissing,TResult? Function( WalletError_ProofMalformed value)?  proofMalformed,TResult? Function( WalletError_ProofInvalid value)?  proofInvalid,TResult? Function( WalletError_ProofFailed value)?  proofFailed,TResult? Function( WalletError_ProverBusy value)?  proverBusy,TResult? Function( WalletError_ProverClosed value)?  proverClosed,TResult? Function( WalletError_ProverUnavailable value)?  proverUnavailable,TResult? Function( WalletError_ProverLoadFailed value)?  proverLoadFailed,TResult? Function( WalletError_UnsupportedCircuit value)?  unsupportedCircuit,TResult? Function( WalletError_RpcUrlInsecure value)?  rpcUrlInsecure,TResult? Function( WalletError_IndexerUrlInsecure value)?  indexerUrlInsecure,TResult? Function( WalletError_ProvingKeyUrlInsecure value)?  provingKeyUrlInsecure,TResult? Function( WalletError_ProverUrlInsecure value)?  proverUrlInsecure,TResult? Function( WalletError_ProvingKeyUnknown value)?  provingKeyUnknown,TResult? Function( WalletError_ProvingKeyCatalogInvalid value)?  provingKeyCatalogInvalid,TResult? Function( WalletError_ProvingKeyMismatch value)?  provingKeyMismatch,TResult? Function( WalletError_ProvingKeyDownloadFailed value)?  provingKeyDownloadFailed,TResult? Function( WalletError_ProvingKeyCorrupt value)?  provingKeyCorrupt,TResult? Function( WalletError_ProvingKeyStoreFailed value)?  provingKeyStoreFailed,TResult? Function( WalletError_PoseidonInputCountInvalid value)?  poseidonInputCountInvalid,TResult? Function( WalletError_PoseidonInputLengthInvalid value)?  poseidonInputLengthInvalid,TResult? Function( WalletError_SignerMissing value)?  signerMissing,TResult? Function( WalletError_SignerMismatch value)?  signerMismatch,TResult? Function( WalletError_UnexpectedSigners value)?  unexpectedSigners,TResult? Function( WalletError_WalletClosed value)?  walletClosed,TResult? Function( WalletError_Client value)?  client,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( WalletError_InsufficientPrivateBalance value)?  insufficientPrivateBalance,TResult? Function( WalletError_MergeRequired value)?  mergeRequired,TResult? Function( WalletError_TooManyInputTrees value)?  tooManyInputTrees,TResult? Function( WalletError_AmountZero value)?  amountZero,TResult? Function( WalletError_NoOutputs value)?  noOutputs,TResult? Function( WalletError_NothingToMerge value)?  nothingToMerge,TResult? Function( WalletError_MergingDisabled value)?  mergingDisabled,TResult? Function( WalletError_IndexerBehind value)?  indexerBehind,TResult? Function( WalletError_NotesAlreadySpent value)?  notesAlreadySpent,TResult? Function( WalletError_NotesReserved value)?  notesReserved,TResult? Function( WalletError_RecipientNotRegistered value)?  recipientNotRegistered,TResult? Function( WalletError_RegistrationConflict value)?  registrationConflict,TResult? Function( WalletError_AssetNotSupported value)?  assetNotSupported,TResult? Function( WalletError_MintNotConfigured value)?  mintNotConfigured,TResult? Function( WalletError_InvalidMint value)?  invalidMint,TResult? Function( WalletError_InvalidTokenProgram value)?  invalidTokenProgram,TResult? Function( WalletError_InvalidPubkey value)?  invalidPubkey,TResult? Function( WalletError_InvalidMaxSpendInputs value)?  invalidMaxSpendInputs,TResult? Function( WalletError_InvalidDerivationSignature value)?  invalidDerivationSignature,TResult? Function( WalletError_InvalidWalletKeys value)?  invalidWalletKeys,TResult? Function( WalletError_TransportFailed value)?  transportFailed,TResult? Function( WalletError_SignatureInvalid value)?  signatureInvalid,TResult? Function( WalletError_SignatureCountMismatch value)?  signatureCountMismatch,TResult? Function( WalletError_TransactionNotConfirmed value)?  transactionNotConfirmed,TResult? Function( WalletError_TransactionExpired value)?  transactionExpired,TResult? Function( WalletError_TransactionOutcomeUnknown value)?  transactionOutcomeUnknown,TResult? Function( WalletError_ProverPolicyMissing value)?  proverPolicyMissing,TResult? Function( WalletError_ProofMalformed value)?  proofMalformed,TResult? Function( WalletError_ProofInvalid value)?  proofInvalid,TResult? Function( WalletError_UnsupportedCircuit value)?  unsupportedCircuit,TResult? Function( WalletError_RpcUrlInsecure value)?  rpcUrlInsecure,TResult? Function( WalletError_IndexerUrlInsecure value)?  indexerUrlInsecure,TResult? Function( WalletError_ProverUrlInsecure value)?  proverUrlInsecure,TResult? Function( WalletError_PoseidonInputCountInvalid value)?  poseidonInputCountInvalid,TResult? Function( WalletError_PoseidonInputLengthInvalid value)?  poseidonInputLengthInvalid,TResult? Function( WalletError_SignerMissing value)?  signerMissing,TResult? Function( WalletError_SignerMismatch value)?  signerMismatch,TResult? Function( WalletError_UnexpectedSigners value)?  unexpectedSigners,TResult? Function( WalletError_WalletClosed value)?  walletClosed,TResult? Function( WalletError_Client value)?  client,}){
 final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance() when insufficientPrivateBalance != null:
@@ -1723,27 +1697,14 @@ return signatureInvalid(_that);case WalletError_SignatureCountMismatch() when si
 return signatureCountMismatch(_that);case WalletError_TransactionNotConfirmed() when transactionNotConfirmed != null:
 return transactionNotConfirmed(_that);case WalletError_TransactionExpired() when transactionExpired != null:
 return transactionExpired(_that);case WalletError_TransactionOutcomeUnknown() when transactionOutcomeUnknown != null:
-return transactionOutcomeUnknown(_that);case WalletError_RemoteProverMissing() when remoteProverMissing != null:
-return remoteProverMissing(_that);case WalletError_ProverPolicyMissing() when proverPolicyMissing != null:
+return transactionOutcomeUnknown(_that);case WalletError_ProverPolicyMissing() when proverPolicyMissing != null:
 return proverPolicyMissing(_that);case WalletError_ProofMalformed() when proofMalformed != null:
 return proofMalformed(_that);case WalletError_ProofInvalid() when proofInvalid != null:
-return proofInvalid(_that);case WalletError_ProofFailed() when proofFailed != null:
-return proofFailed(_that);case WalletError_ProverBusy() when proverBusy != null:
-return proverBusy(_that);case WalletError_ProverClosed() when proverClosed != null:
-return proverClosed(_that);case WalletError_ProverUnavailable() when proverUnavailable != null:
-return proverUnavailable(_that);case WalletError_ProverLoadFailed() when proverLoadFailed != null:
-return proverLoadFailed(_that);case WalletError_UnsupportedCircuit() when unsupportedCircuit != null:
+return proofInvalid(_that);case WalletError_UnsupportedCircuit() when unsupportedCircuit != null:
 return unsupportedCircuit(_that);case WalletError_RpcUrlInsecure() when rpcUrlInsecure != null:
 return rpcUrlInsecure(_that);case WalletError_IndexerUrlInsecure() when indexerUrlInsecure != null:
-return indexerUrlInsecure(_that);case WalletError_ProvingKeyUrlInsecure() when provingKeyUrlInsecure != null:
-return provingKeyUrlInsecure(_that);case WalletError_ProverUrlInsecure() when proverUrlInsecure != null:
-return proverUrlInsecure(_that);case WalletError_ProvingKeyUnknown() when provingKeyUnknown != null:
-return provingKeyUnknown(_that);case WalletError_ProvingKeyCatalogInvalid() when provingKeyCatalogInvalid != null:
-return provingKeyCatalogInvalid(_that);case WalletError_ProvingKeyMismatch() when provingKeyMismatch != null:
-return provingKeyMismatch(_that);case WalletError_ProvingKeyDownloadFailed() when provingKeyDownloadFailed != null:
-return provingKeyDownloadFailed(_that);case WalletError_ProvingKeyCorrupt() when provingKeyCorrupt != null:
-return provingKeyCorrupt(_that);case WalletError_ProvingKeyStoreFailed() when provingKeyStoreFailed != null:
-return provingKeyStoreFailed(_that);case WalletError_PoseidonInputCountInvalid() when poseidonInputCountInvalid != null:
+return indexerUrlInsecure(_that);case WalletError_ProverUrlInsecure() when proverUrlInsecure != null:
+return proverUrlInsecure(_that);case WalletError_PoseidonInputCountInvalid() when poseidonInputCountInvalid != null:
 return poseidonInputCountInvalid(_that);case WalletError_PoseidonInputLengthInvalid() when poseidonInputLengthInvalid != null:
 return poseidonInputLengthInvalid(_that);case WalletError_SignerMissing() when signerMissing != null:
 return signerMissing(_that);case WalletError_SignerMismatch() when signerMismatch != null:
@@ -1767,7 +1728,7 @@ return client(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( BigInt requested,  BigInt available)?  insufficientPrivateBalance,TResult Function( BigInt amount,  BigInt maxInputs)?  mergeRequired,TResult Function( BigInt trees,  BigInt maxTrees)?  tooManyInputTrees,TResult Function()?  amountZero,TResult Function()?  noOutputs,TResult Function( String? mint)?  nothingToMerge,TResult Function()?  mergingDisabled,TResult Function( BigInt indexerSlot,  BigInt rpcSlot)?  indexerBehind,TResult Function()?  notesAlreadySpent,TResult Function( BigInt amount)?  notesReserved,TResult Function( String recipient)?  recipientNotRegistered,TResult Function( String owner)?  registrationConflict,TResult Function( String mint)?  assetNotSupported,TResult Function( String mint)?  mintNotConfigured,TResult Function( String mint)?  invalidMint,TResult Function( String mint,  String tokenProgram)?  invalidTokenProgram,TResult Function( String value)?  invalidPubkey,TResult Function( BigInt maxInputs,  BigInt limit)?  invalidMaxSpendInputs,TResult Function()?  invalidDerivationSignature,TResult Function()?  invalidWalletKeys,TResult Function( String message)?  transportFailed,TResult Function()?  signatureInvalid,TResult Function( BigInt expected,  BigInt got)?  signatureCountMismatch,TResult Function( String signature)?  transactionNotConfirmed,TResult Function( String signature)?  transactionExpired,TResult Function( String signature,  String message)?  transactionOutcomeUnknown,TResult Function()?  remoteProverMissing,TResult Function()?  proverPolicyMissing,TResult Function()?  proofMalformed,TResult Function()?  proofInvalid,TResult Function()?  proofFailed,TResult Function()?  proverBusy,TResult Function()?  proverClosed,TResult Function()?  proverUnavailable,TResult Function()?  proverLoadFailed,TResult Function()?  unsupportedCircuit,TResult Function( String url)?  rpcUrlInsecure,TResult Function( String url)?  indexerUrlInsecure,TResult Function( String url)?  provingKeyUrlInsecure,TResult Function( String url)?  proverUrlInsecure,TResult Function( String name)?  provingKeyUnknown,TResult Function()?  provingKeyCatalogInvalid,TResult Function( String name)?  provingKeyMismatch,TResult Function( String name)?  provingKeyDownloadFailed,TResult Function( String name)?  provingKeyCorrupt,TResult Function( String path)?  provingKeyStoreFailed,TResult Function( BigInt count)?  poseidonInputCountInvalid,TResult Function( BigInt index,  BigInt length)?  poseidonInputLengthInvalid,TResult Function()?  signerMissing,TResult Function( String wallet,  String signer)?  signerMismatch,TResult Function( List<String> signers)?  unexpectedSigners,TResult Function()?  walletClosed,TResult Function( String message)?  client,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( BigInt requested,  BigInt available)?  insufficientPrivateBalance,TResult Function( BigInt amount,  BigInt maxInputs)?  mergeRequired,TResult Function( BigInt trees,  BigInt maxTrees)?  tooManyInputTrees,TResult Function()?  amountZero,TResult Function()?  noOutputs,TResult Function( String? mint)?  nothingToMerge,TResult Function()?  mergingDisabled,TResult Function( BigInt indexerSlot,  BigInt rpcSlot)?  indexerBehind,TResult Function()?  notesAlreadySpent,TResult Function( BigInt amount)?  notesReserved,TResult Function( String recipient)?  recipientNotRegistered,TResult Function( String owner)?  registrationConflict,TResult Function( String mint)?  assetNotSupported,TResult Function( String mint)?  mintNotConfigured,TResult Function( String mint)?  invalidMint,TResult Function( String mint,  String tokenProgram)?  invalidTokenProgram,TResult Function( String value)?  invalidPubkey,TResult Function( BigInt maxInputs,  BigInt limit)?  invalidMaxSpendInputs,TResult Function()?  invalidDerivationSignature,TResult Function()?  invalidWalletKeys,TResult Function( String message)?  transportFailed,TResult Function()?  signatureInvalid,TResult Function( BigInt expected,  BigInt got)?  signatureCountMismatch,TResult Function( String signature)?  transactionNotConfirmed,TResult Function( String signature)?  transactionExpired,TResult Function( String signature,  String message)?  transactionOutcomeUnknown,TResult Function()?  proverPolicyMissing,TResult Function()?  proofMalformed,TResult Function()?  proofInvalid,TResult Function()?  unsupportedCircuit,TResult Function( String url)?  rpcUrlInsecure,TResult Function( String url)?  indexerUrlInsecure,TResult Function( String url)?  proverUrlInsecure,TResult Function( BigInt count)?  poseidonInputCountInvalid,TResult Function( BigInt index,  BigInt length)?  poseidonInputLengthInvalid,TResult Function()?  signerMissing,TResult Function( String wallet,  String signer)?  signerMismatch,TResult Function( List<String> signers)?  unexpectedSigners,TResult Function()?  walletClosed,TResult Function( String message)?  client,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance() when insufficientPrivateBalance != null:
 return insufficientPrivateBalance(_that.requested,_that.available);case WalletError_MergeRequired() when mergeRequired != null:
@@ -1795,27 +1756,14 @@ return signatureInvalid();case WalletError_SignatureCountMismatch() when signatu
 return signatureCountMismatch(_that.expected,_that.got);case WalletError_TransactionNotConfirmed() when transactionNotConfirmed != null:
 return transactionNotConfirmed(_that.signature);case WalletError_TransactionExpired() when transactionExpired != null:
 return transactionExpired(_that.signature);case WalletError_TransactionOutcomeUnknown() when transactionOutcomeUnknown != null:
-return transactionOutcomeUnknown(_that.signature,_that.message);case WalletError_RemoteProverMissing() when remoteProverMissing != null:
-return remoteProverMissing();case WalletError_ProverPolicyMissing() when proverPolicyMissing != null:
+return transactionOutcomeUnknown(_that.signature,_that.message);case WalletError_ProverPolicyMissing() when proverPolicyMissing != null:
 return proverPolicyMissing();case WalletError_ProofMalformed() when proofMalformed != null:
 return proofMalformed();case WalletError_ProofInvalid() when proofInvalid != null:
-return proofInvalid();case WalletError_ProofFailed() when proofFailed != null:
-return proofFailed();case WalletError_ProverBusy() when proverBusy != null:
-return proverBusy();case WalletError_ProverClosed() when proverClosed != null:
-return proverClosed();case WalletError_ProverUnavailable() when proverUnavailable != null:
-return proverUnavailable();case WalletError_ProverLoadFailed() when proverLoadFailed != null:
-return proverLoadFailed();case WalletError_UnsupportedCircuit() when unsupportedCircuit != null:
+return proofInvalid();case WalletError_UnsupportedCircuit() when unsupportedCircuit != null:
 return unsupportedCircuit();case WalletError_RpcUrlInsecure() when rpcUrlInsecure != null:
 return rpcUrlInsecure(_that.url);case WalletError_IndexerUrlInsecure() when indexerUrlInsecure != null:
-return indexerUrlInsecure(_that.url);case WalletError_ProvingKeyUrlInsecure() when provingKeyUrlInsecure != null:
-return provingKeyUrlInsecure(_that.url);case WalletError_ProverUrlInsecure() when proverUrlInsecure != null:
-return proverUrlInsecure(_that.url);case WalletError_ProvingKeyUnknown() when provingKeyUnknown != null:
-return provingKeyUnknown(_that.name);case WalletError_ProvingKeyCatalogInvalid() when provingKeyCatalogInvalid != null:
-return provingKeyCatalogInvalid();case WalletError_ProvingKeyMismatch() when provingKeyMismatch != null:
-return provingKeyMismatch(_that.name);case WalletError_ProvingKeyDownloadFailed() when provingKeyDownloadFailed != null:
-return provingKeyDownloadFailed(_that.name);case WalletError_ProvingKeyCorrupt() when provingKeyCorrupt != null:
-return provingKeyCorrupt(_that.name);case WalletError_ProvingKeyStoreFailed() when provingKeyStoreFailed != null:
-return provingKeyStoreFailed(_that.path);case WalletError_PoseidonInputCountInvalid() when poseidonInputCountInvalid != null:
+return indexerUrlInsecure(_that.url);case WalletError_ProverUrlInsecure() when proverUrlInsecure != null:
+return proverUrlInsecure(_that.url);case WalletError_PoseidonInputCountInvalid() when poseidonInputCountInvalid != null:
 return poseidonInputCountInvalid(_that.count);case WalletError_PoseidonInputLengthInvalid() when poseidonInputLengthInvalid != null:
 return poseidonInputLengthInvalid(_that.index,_that.length);case WalletError_SignerMissing() when signerMissing != null:
 return signerMissing();case WalletError_SignerMismatch() when signerMismatch != null:
@@ -1840,7 +1788,7 @@ return client(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( BigInt requested,  BigInt available)  insufficientPrivateBalance,required TResult Function( BigInt amount,  BigInt maxInputs)  mergeRequired,required TResult Function( BigInt trees,  BigInt maxTrees)  tooManyInputTrees,required TResult Function()  amountZero,required TResult Function()  noOutputs,required TResult Function( String? mint)  nothingToMerge,required TResult Function()  mergingDisabled,required TResult Function( BigInt indexerSlot,  BigInt rpcSlot)  indexerBehind,required TResult Function()  notesAlreadySpent,required TResult Function( BigInt amount)  notesReserved,required TResult Function( String recipient)  recipientNotRegistered,required TResult Function( String owner)  registrationConflict,required TResult Function( String mint)  assetNotSupported,required TResult Function( String mint)  mintNotConfigured,required TResult Function( String mint)  invalidMint,required TResult Function( String mint,  String tokenProgram)  invalidTokenProgram,required TResult Function( String value)  invalidPubkey,required TResult Function( BigInt maxInputs,  BigInt limit)  invalidMaxSpendInputs,required TResult Function()  invalidDerivationSignature,required TResult Function()  invalidWalletKeys,required TResult Function( String message)  transportFailed,required TResult Function()  signatureInvalid,required TResult Function( BigInt expected,  BigInt got)  signatureCountMismatch,required TResult Function( String signature)  transactionNotConfirmed,required TResult Function( String signature)  transactionExpired,required TResult Function( String signature,  String message)  transactionOutcomeUnknown,required TResult Function()  remoteProverMissing,required TResult Function()  proverPolicyMissing,required TResult Function()  proofMalformed,required TResult Function()  proofInvalid,required TResult Function()  proofFailed,required TResult Function()  proverBusy,required TResult Function()  proverClosed,required TResult Function()  proverUnavailable,required TResult Function()  proverLoadFailed,required TResult Function()  unsupportedCircuit,required TResult Function( String url)  rpcUrlInsecure,required TResult Function( String url)  indexerUrlInsecure,required TResult Function( String url)  provingKeyUrlInsecure,required TResult Function( String url)  proverUrlInsecure,required TResult Function( String name)  provingKeyUnknown,required TResult Function()  provingKeyCatalogInvalid,required TResult Function( String name)  provingKeyMismatch,required TResult Function( String name)  provingKeyDownloadFailed,required TResult Function( String name)  provingKeyCorrupt,required TResult Function( String path)  provingKeyStoreFailed,required TResult Function( BigInt count)  poseidonInputCountInvalid,required TResult Function( BigInt index,  BigInt length)  poseidonInputLengthInvalid,required TResult Function()  signerMissing,required TResult Function( String wallet,  String signer)  signerMismatch,required TResult Function( List<String> signers)  unexpectedSigners,required TResult Function()  walletClosed,required TResult Function( String message)  client,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( BigInt requested,  BigInt available)  insufficientPrivateBalance,required TResult Function( BigInt amount,  BigInt maxInputs)  mergeRequired,required TResult Function( BigInt trees,  BigInt maxTrees)  tooManyInputTrees,required TResult Function()  amountZero,required TResult Function()  noOutputs,required TResult Function( String? mint)  nothingToMerge,required TResult Function()  mergingDisabled,required TResult Function( BigInt indexerSlot,  BigInt rpcSlot)  indexerBehind,required TResult Function()  notesAlreadySpent,required TResult Function( BigInt amount)  notesReserved,required TResult Function( String recipient)  recipientNotRegistered,required TResult Function( String owner)  registrationConflict,required TResult Function( String mint)  assetNotSupported,required TResult Function( String mint)  mintNotConfigured,required TResult Function( String mint)  invalidMint,required TResult Function( String mint,  String tokenProgram)  invalidTokenProgram,required TResult Function( String value)  invalidPubkey,required TResult Function( BigInt maxInputs,  BigInt limit)  invalidMaxSpendInputs,required TResult Function()  invalidDerivationSignature,required TResult Function()  invalidWalletKeys,required TResult Function( String message)  transportFailed,required TResult Function()  signatureInvalid,required TResult Function( BigInt expected,  BigInt got)  signatureCountMismatch,required TResult Function( String signature)  transactionNotConfirmed,required TResult Function( String signature)  transactionExpired,required TResult Function( String signature,  String message)  transactionOutcomeUnknown,required TResult Function()  proverPolicyMissing,required TResult Function()  proofMalformed,required TResult Function()  proofInvalid,required TResult Function()  unsupportedCircuit,required TResult Function( String url)  rpcUrlInsecure,required TResult Function( String url)  indexerUrlInsecure,required TResult Function( String url)  proverUrlInsecure,required TResult Function( BigInt count)  poseidonInputCountInvalid,required TResult Function( BigInt index,  BigInt length)  poseidonInputLengthInvalid,required TResult Function()  signerMissing,required TResult Function( String wallet,  String signer)  signerMismatch,required TResult Function( List<String> signers)  unexpectedSigners,required TResult Function()  walletClosed,required TResult Function( String message)  client,}) {final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance():
 return insufficientPrivateBalance(_that.requested,_that.available);case WalletError_MergeRequired():
@@ -1868,27 +1816,14 @@ return signatureInvalid();case WalletError_SignatureCountMismatch():
 return signatureCountMismatch(_that.expected,_that.got);case WalletError_TransactionNotConfirmed():
 return transactionNotConfirmed(_that.signature);case WalletError_TransactionExpired():
 return transactionExpired(_that.signature);case WalletError_TransactionOutcomeUnknown():
-return transactionOutcomeUnknown(_that.signature,_that.message);case WalletError_RemoteProverMissing():
-return remoteProverMissing();case WalletError_ProverPolicyMissing():
+return transactionOutcomeUnknown(_that.signature,_that.message);case WalletError_ProverPolicyMissing():
 return proverPolicyMissing();case WalletError_ProofMalformed():
 return proofMalformed();case WalletError_ProofInvalid():
-return proofInvalid();case WalletError_ProofFailed():
-return proofFailed();case WalletError_ProverBusy():
-return proverBusy();case WalletError_ProverClosed():
-return proverClosed();case WalletError_ProverUnavailable():
-return proverUnavailable();case WalletError_ProverLoadFailed():
-return proverLoadFailed();case WalletError_UnsupportedCircuit():
+return proofInvalid();case WalletError_UnsupportedCircuit():
 return unsupportedCircuit();case WalletError_RpcUrlInsecure():
 return rpcUrlInsecure(_that.url);case WalletError_IndexerUrlInsecure():
-return indexerUrlInsecure(_that.url);case WalletError_ProvingKeyUrlInsecure():
-return provingKeyUrlInsecure(_that.url);case WalletError_ProverUrlInsecure():
-return proverUrlInsecure(_that.url);case WalletError_ProvingKeyUnknown():
-return provingKeyUnknown(_that.name);case WalletError_ProvingKeyCatalogInvalid():
-return provingKeyCatalogInvalid();case WalletError_ProvingKeyMismatch():
-return provingKeyMismatch(_that.name);case WalletError_ProvingKeyDownloadFailed():
-return provingKeyDownloadFailed(_that.name);case WalletError_ProvingKeyCorrupt():
-return provingKeyCorrupt(_that.name);case WalletError_ProvingKeyStoreFailed():
-return provingKeyStoreFailed(_that.path);case WalletError_PoseidonInputCountInvalid():
+return indexerUrlInsecure(_that.url);case WalletError_ProverUrlInsecure():
+return proverUrlInsecure(_that.url);case WalletError_PoseidonInputCountInvalid():
 return poseidonInputCountInvalid(_that.count);case WalletError_PoseidonInputLengthInvalid():
 return poseidonInputLengthInvalid(_that.index,_that.length);case WalletError_SignerMissing():
 return signerMissing();case WalletError_SignerMismatch():
@@ -1909,7 +1844,7 @@ return client(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( BigInt requested,  BigInt available)?  insufficientPrivateBalance,TResult? Function( BigInt amount,  BigInt maxInputs)?  mergeRequired,TResult? Function( BigInt trees,  BigInt maxTrees)?  tooManyInputTrees,TResult? Function()?  amountZero,TResult? Function()?  noOutputs,TResult? Function( String? mint)?  nothingToMerge,TResult? Function()?  mergingDisabled,TResult? Function( BigInt indexerSlot,  BigInt rpcSlot)?  indexerBehind,TResult? Function()?  notesAlreadySpent,TResult? Function( BigInt amount)?  notesReserved,TResult? Function( String recipient)?  recipientNotRegistered,TResult? Function( String owner)?  registrationConflict,TResult? Function( String mint)?  assetNotSupported,TResult? Function( String mint)?  mintNotConfigured,TResult? Function( String mint)?  invalidMint,TResult? Function( String mint,  String tokenProgram)?  invalidTokenProgram,TResult? Function( String value)?  invalidPubkey,TResult? Function( BigInt maxInputs,  BigInt limit)?  invalidMaxSpendInputs,TResult? Function()?  invalidDerivationSignature,TResult? Function()?  invalidWalletKeys,TResult? Function( String message)?  transportFailed,TResult? Function()?  signatureInvalid,TResult? Function( BigInt expected,  BigInt got)?  signatureCountMismatch,TResult? Function( String signature)?  transactionNotConfirmed,TResult? Function( String signature)?  transactionExpired,TResult? Function( String signature,  String message)?  transactionOutcomeUnknown,TResult? Function()?  remoteProverMissing,TResult? Function()?  proverPolicyMissing,TResult? Function()?  proofMalformed,TResult? Function()?  proofInvalid,TResult? Function()?  proofFailed,TResult? Function()?  proverBusy,TResult? Function()?  proverClosed,TResult? Function()?  proverUnavailable,TResult? Function()?  proverLoadFailed,TResult? Function()?  unsupportedCircuit,TResult? Function( String url)?  rpcUrlInsecure,TResult? Function( String url)?  indexerUrlInsecure,TResult? Function( String url)?  provingKeyUrlInsecure,TResult? Function( String url)?  proverUrlInsecure,TResult? Function( String name)?  provingKeyUnknown,TResult? Function()?  provingKeyCatalogInvalid,TResult? Function( String name)?  provingKeyMismatch,TResult? Function( String name)?  provingKeyDownloadFailed,TResult? Function( String name)?  provingKeyCorrupt,TResult? Function( String path)?  provingKeyStoreFailed,TResult? Function( BigInt count)?  poseidonInputCountInvalid,TResult? Function( BigInt index,  BigInt length)?  poseidonInputLengthInvalid,TResult? Function()?  signerMissing,TResult? Function( String wallet,  String signer)?  signerMismatch,TResult? Function( List<String> signers)?  unexpectedSigners,TResult? Function()?  walletClosed,TResult? Function( String message)?  client,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( BigInt requested,  BigInt available)?  insufficientPrivateBalance,TResult? Function( BigInt amount,  BigInt maxInputs)?  mergeRequired,TResult? Function( BigInt trees,  BigInt maxTrees)?  tooManyInputTrees,TResult? Function()?  amountZero,TResult? Function()?  noOutputs,TResult? Function( String? mint)?  nothingToMerge,TResult? Function()?  mergingDisabled,TResult? Function( BigInt indexerSlot,  BigInt rpcSlot)?  indexerBehind,TResult? Function()?  notesAlreadySpent,TResult? Function( BigInt amount)?  notesReserved,TResult? Function( String recipient)?  recipientNotRegistered,TResult? Function( String owner)?  registrationConflict,TResult? Function( String mint)?  assetNotSupported,TResult? Function( String mint)?  mintNotConfigured,TResult? Function( String mint)?  invalidMint,TResult? Function( String mint,  String tokenProgram)?  invalidTokenProgram,TResult? Function( String value)?  invalidPubkey,TResult? Function( BigInt maxInputs,  BigInt limit)?  invalidMaxSpendInputs,TResult? Function()?  invalidDerivationSignature,TResult? Function()?  invalidWalletKeys,TResult? Function( String message)?  transportFailed,TResult? Function()?  signatureInvalid,TResult? Function( BigInt expected,  BigInt got)?  signatureCountMismatch,TResult? Function( String signature)?  transactionNotConfirmed,TResult? Function( String signature)?  transactionExpired,TResult? Function( String signature,  String message)?  transactionOutcomeUnknown,TResult? Function()?  proverPolicyMissing,TResult? Function()?  proofMalformed,TResult? Function()?  proofInvalid,TResult? Function()?  unsupportedCircuit,TResult? Function( String url)?  rpcUrlInsecure,TResult? Function( String url)?  indexerUrlInsecure,TResult? Function( String url)?  proverUrlInsecure,TResult? Function( BigInt count)?  poseidonInputCountInvalid,TResult? Function( BigInt index,  BigInt length)?  poseidonInputLengthInvalid,TResult? Function()?  signerMissing,TResult? Function( String wallet,  String signer)?  signerMismatch,TResult? Function( List<String> signers)?  unexpectedSigners,TResult? Function()?  walletClosed,TResult? Function( String message)?  client,}) {final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance() when insufficientPrivateBalance != null:
 return insufficientPrivateBalance(_that.requested,_that.available);case WalletError_MergeRequired() when mergeRequired != null:
@@ -1937,27 +1872,14 @@ return signatureInvalid();case WalletError_SignatureCountMismatch() when signatu
 return signatureCountMismatch(_that.expected,_that.got);case WalletError_TransactionNotConfirmed() when transactionNotConfirmed != null:
 return transactionNotConfirmed(_that.signature);case WalletError_TransactionExpired() when transactionExpired != null:
 return transactionExpired(_that.signature);case WalletError_TransactionOutcomeUnknown() when transactionOutcomeUnknown != null:
-return transactionOutcomeUnknown(_that.signature,_that.message);case WalletError_RemoteProverMissing() when remoteProverMissing != null:
-return remoteProverMissing();case WalletError_ProverPolicyMissing() when proverPolicyMissing != null:
+return transactionOutcomeUnknown(_that.signature,_that.message);case WalletError_ProverPolicyMissing() when proverPolicyMissing != null:
 return proverPolicyMissing();case WalletError_ProofMalformed() when proofMalformed != null:
 return proofMalformed();case WalletError_ProofInvalid() when proofInvalid != null:
-return proofInvalid();case WalletError_ProofFailed() when proofFailed != null:
-return proofFailed();case WalletError_ProverBusy() when proverBusy != null:
-return proverBusy();case WalletError_ProverClosed() when proverClosed != null:
-return proverClosed();case WalletError_ProverUnavailable() when proverUnavailable != null:
-return proverUnavailable();case WalletError_ProverLoadFailed() when proverLoadFailed != null:
-return proverLoadFailed();case WalletError_UnsupportedCircuit() when unsupportedCircuit != null:
+return proofInvalid();case WalletError_UnsupportedCircuit() when unsupportedCircuit != null:
 return unsupportedCircuit();case WalletError_RpcUrlInsecure() when rpcUrlInsecure != null:
 return rpcUrlInsecure(_that.url);case WalletError_IndexerUrlInsecure() when indexerUrlInsecure != null:
-return indexerUrlInsecure(_that.url);case WalletError_ProvingKeyUrlInsecure() when provingKeyUrlInsecure != null:
-return provingKeyUrlInsecure(_that.url);case WalletError_ProverUrlInsecure() when proverUrlInsecure != null:
-return proverUrlInsecure(_that.url);case WalletError_ProvingKeyUnknown() when provingKeyUnknown != null:
-return provingKeyUnknown(_that.name);case WalletError_ProvingKeyCatalogInvalid() when provingKeyCatalogInvalid != null:
-return provingKeyCatalogInvalid();case WalletError_ProvingKeyMismatch() when provingKeyMismatch != null:
-return provingKeyMismatch(_that.name);case WalletError_ProvingKeyDownloadFailed() when provingKeyDownloadFailed != null:
-return provingKeyDownloadFailed(_that.name);case WalletError_ProvingKeyCorrupt() when provingKeyCorrupt != null:
-return provingKeyCorrupt(_that.name);case WalletError_ProvingKeyStoreFailed() when provingKeyStoreFailed != null:
-return provingKeyStoreFailed(_that.path);case WalletError_PoseidonInputCountInvalid() when poseidonInputCountInvalid != null:
+return indexerUrlInsecure(_that.url);case WalletError_ProverUrlInsecure() when proverUrlInsecure != null:
+return proverUrlInsecure(_that.url);case WalletError_PoseidonInputCountInvalid() when poseidonInputCountInvalid != null:
 return poseidonInputCountInvalid(_that.count);case WalletError_PoseidonInputLengthInvalid() when poseidonInputLengthInvalid != null:
 return poseidonInputLengthInvalid(_that.index,_that.length);case WalletError_SignerMissing() when signerMissing != null:
 return signerMissing();case WalletError_SignerMismatch() when signerMismatch != null:
@@ -3507,38 +3429,6 @@ as String,
 /// @nodoc
 
 
-class WalletError_RemoteProverMissing extends WalletError {
-  const WalletError_RemoteProverMissing(): super._();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_RemoteProverMissing);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'WalletError.remoteProverMissing()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
 class WalletError_ProverPolicyMissing extends WalletError {
   const WalletError_ProverPolicyMissing(): super._();
   
@@ -3624,166 +3514,6 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'WalletError.proofInvalid()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class WalletError_ProofFailed extends WalletError {
-  const WalletError_ProofFailed(): super._();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProofFailed);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'WalletError.proofFailed()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class WalletError_ProverBusy extends WalletError {
-  const WalletError_ProverBusy(): super._();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProverBusy);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'WalletError.proverBusy()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class WalletError_ProverClosed extends WalletError {
-  const WalletError_ProverClosed(): super._();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProverClosed);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'WalletError.proverClosed()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class WalletError_ProverUnavailable extends WalletError {
-  const WalletError_ProverUnavailable(): super._();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProverUnavailable);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'WalletError.proverUnavailable()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class WalletError_ProverLoadFailed extends WalletError {
-  const WalletError_ProverLoadFailed(): super._();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProverLoadFailed);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'WalletError.proverLoadFailed()';
 }
 
 
@@ -3963,74 +3693,6 @@ as String,
 /// @nodoc
 
 
-class WalletError_ProvingKeyUrlInsecure extends WalletError {
-  const WalletError_ProvingKeyUrlInsecure({required this.url}): super._();
-  
-
- final  String url;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$WalletError_ProvingKeyUrlInsecureCopyWith<WalletError_ProvingKeyUrlInsecure> get copyWith => _$WalletError_ProvingKeyUrlInsecureCopyWithImpl<WalletError_ProvingKeyUrlInsecure>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProvingKeyUrlInsecure&&(identical(other.url, url) || other.url == url));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,url);
-}
-
-@override
-String toString() {
-    return 'WalletError.provingKeyUrlInsecure(url: $url)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $WalletError_ProvingKeyUrlInsecureCopyWith<$Res> implements $WalletErrorCopyWith<$Res> {
-  factory $WalletError_ProvingKeyUrlInsecureCopyWith(WalletError_ProvingKeyUrlInsecure value, $Res Function(WalletError_ProvingKeyUrlInsecure) _then) = _$WalletError_ProvingKeyUrlInsecureCopyWithImpl;
-@useResult
-$Res call({
- String url
-});
-
-
-
-
-}
-/// @nodoc
-class _$WalletError_ProvingKeyUrlInsecureCopyWithImpl<$Res>
-    implements $WalletError_ProvingKeyUrlInsecureCopyWith<$Res> {
-  _$WalletError_ProvingKeyUrlInsecureCopyWithImpl(this._self, this._then);
-
-  final WalletError_ProvingKeyUrlInsecure _self;
-  final $Res Function(WalletError_ProvingKeyUrlInsecure) _then;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? url = null,}) {
-  return _then(WalletError_ProvingKeyUrlInsecure(
-url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
 class WalletError_ProverUrlInsecure extends WalletError {
   const WalletError_ProverUrlInsecure({required this.url}): super._();
   
@@ -4089,378 +3751,6 @@ class _$WalletError_ProverUrlInsecureCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? url = null,}) {
   return _then(WalletError_ProverUrlInsecure(
 url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class WalletError_ProvingKeyUnknown extends WalletError {
-  const WalletError_ProvingKeyUnknown({required this.name}): super._();
-  
-
- final  String name;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$WalletError_ProvingKeyUnknownCopyWith<WalletError_ProvingKeyUnknown> get copyWith => _$WalletError_ProvingKeyUnknownCopyWithImpl<WalletError_ProvingKeyUnknown>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProvingKeyUnknown&&(identical(other.name, name) || other.name == name));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,name);
-}
-
-@override
-String toString() {
-    return 'WalletError.provingKeyUnknown(name: $name)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $WalletError_ProvingKeyUnknownCopyWith<$Res> implements $WalletErrorCopyWith<$Res> {
-  factory $WalletError_ProvingKeyUnknownCopyWith(WalletError_ProvingKeyUnknown value, $Res Function(WalletError_ProvingKeyUnknown) _then) = _$WalletError_ProvingKeyUnknownCopyWithImpl;
-@useResult
-$Res call({
- String name
-});
-
-
-
-
-}
-/// @nodoc
-class _$WalletError_ProvingKeyUnknownCopyWithImpl<$Res>
-    implements $WalletError_ProvingKeyUnknownCopyWith<$Res> {
-  _$WalletError_ProvingKeyUnknownCopyWithImpl(this._self, this._then);
-
-  final WalletError_ProvingKeyUnknown _self;
-  final $Res Function(WalletError_ProvingKeyUnknown) _then;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? name = null,}) {
-  return _then(WalletError_ProvingKeyUnknown(
-name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class WalletError_ProvingKeyCatalogInvalid extends WalletError {
-  const WalletError_ProvingKeyCatalogInvalid(): super._();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProvingKeyCatalogInvalid);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'WalletError.provingKeyCatalogInvalid()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class WalletError_ProvingKeyMismatch extends WalletError {
-  const WalletError_ProvingKeyMismatch({required this.name}): super._();
-  
-
- final  String name;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$WalletError_ProvingKeyMismatchCopyWith<WalletError_ProvingKeyMismatch> get copyWith => _$WalletError_ProvingKeyMismatchCopyWithImpl<WalletError_ProvingKeyMismatch>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProvingKeyMismatch&&(identical(other.name, name) || other.name == name));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,name);
-}
-
-@override
-String toString() {
-    return 'WalletError.provingKeyMismatch(name: $name)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $WalletError_ProvingKeyMismatchCopyWith<$Res> implements $WalletErrorCopyWith<$Res> {
-  factory $WalletError_ProvingKeyMismatchCopyWith(WalletError_ProvingKeyMismatch value, $Res Function(WalletError_ProvingKeyMismatch) _then) = _$WalletError_ProvingKeyMismatchCopyWithImpl;
-@useResult
-$Res call({
- String name
-});
-
-
-
-
-}
-/// @nodoc
-class _$WalletError_ProvingKeyMismatchCopyWithImpl<$Res>
-    implements $WalletError_ProvingKeyMismatchCopyWith<$Res> {
-  _$WalletError_ProvingKeyMismatchCopyWithImpl(this._self, this._then);
-
-  final WalletError_ProvingKeyMismatch _self;
-  final $Res Function(WalletError_ProvingKeyMismatch) _then;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? name = null,}) {
-  return _then(WalletError_ProvingKeyMismatch(
-name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class WalletError_ProvingKeyDownloadFailed extends WalletError {
-  const WalletError_ProvingKeyDownloadFailed({required this.name}): super._();
-  
-
- final  String name;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$WalletError_ProvingKeyDownloadFailedCopyWith<WalletError_ProvingKeyDownloadFailed> get copyWith => _$WalletError_ProvingKeyDownloadFailedCopyWithImpl<WalletError_ProvingKeyDownloadFailed>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProvingKeyDownloadFailed&&(identical(other.name, name) || other.name == name));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,name);
-}
-
-@override
-String toString() {
-    return 'WalletError.provingKeyDownloadFailed(name: $name)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $WalletError_ProvingKeyDownloadFailedCopyWith<$Res> implements $WalletErrorCopyWith<$Res> {
-  factory $WalletError_ProvingKeyDownloadFailedCopyWith(WalletError_ProvingKeyDownloadFailed value, $Res Function(WalletError_ProvingKeyDownloadFailed) _then) = _$WalletError_ProvingKeyDownloadFailedCopyWithImpl;
-@useResult
-$Res call({
- String name
-});
-
-
-
-
-}
-/// @nodoc
-class _$WalletError_ProvingKeyDownloadFailedCopyWithImpl<$Res>
-    implements $WalletError_ProvingKeyDownloadFailedCopyWith<$Res> {
-  _$WalletError_ProvingKeyDownloadFailedCopyWithImpl(this._self, this._then);
-
-  final WalletError_ProvingKeyDownloadFailed _self;
-  final $Res Function(WalletError_ProvingKeyDownloadFailed) _then;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? name = null,}) {
-  return _then(WalletError_ProvingKeyDownloadFailed(
-name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class WalletError_ProvingKeyCorrupt extends WalletError {
-  const WalletError_ProvingKeyCorrupt({required this.name}): super._();
-  
-
- final  String name;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$WalletError_ProvingKeyCorruptCopyWith<WalletError_ProvingKeyCorrupt> get copyWith => _$WalletError_ProvingKeyCorruptCopyWithImpl<WalletError_ProvingKeyCorrupt>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProvingKeyCorrupt&&(identical(other.name, name) || other.name == name));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,name);
-}
-
-@override
-String toString() {
-    return 'WalletError.provingKeyCorrupt(name: $name)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $WalletError_ProvingKeyCorruptCopyWith<$Res> implements $WalletErrorCopyWith<$Res> {
-  factory $WalletError_ProvingKeyCorruptCopyWith(WalletError_ProvingKeyCorrupt value, $Res Function(WalletError_ProvingKeyCorrupt) _then) = _$WalletError_ProvingKeyCorruptCopyWithImpl;
-@useResult
-$Res call({
- String name
-});
-
-
-
-
-}
-/// @nodoc
-class _$WalletError_ProvingKeyCorruptCopyWithImpl<$Res>
-    implements $WalletError_ProvingKeyCorruptCopyWith<$Res> {
-  _$WalletError_ProvingKeyCorruptCopyWithImpl(this._self, this._then);
-
-  final WalletError_ProvingKeyCorrupt _self;
-  final $Res Function(WalletError_ProvingKeyCorrupt) _then;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? name = null,}) {
-  return _then(WalletError_ProvingKeyCorrupt(
-name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class WalletError_ProvingKeyStoreFailed extends WalletError {
-  const WalletError_ProvingKeyStoreFailed({required this.path}): super._();
-  
-
- final  String path;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$WalletError_ProvingKeyStoreFailedCopyWith<WalletError_ProvingKeyStoreFailed> get copyWith => _$WalletError_ProvingKeyStoreFailedCopyWithImpl<WalletError_ProvingKeyStoreFailed>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_ProvingKeyStoreFailed&&(identical(other.path, path) || other.path == path));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,path);
-}
-
-@override
-String toString() {
-    return 'WalletError.provingKeyStoreFailed(path: $path)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $WalletError_ProvingKeyStoreFailedCopyWith<$Res> implements $WalletErrorCopyWith<$Res> {
-  factory $WalletError_ProvingKeyStoreFailedCopyWith(WalletError_ProvingKeyStoreFailed value, $Res Function(WalletError_ProvingKeyStoreFailed) _then) = _$WalletError_ProvingKeyStoreFailedCopyWithImpl;
-@useResult
-$Res call({
- String path
-});
-
-
-
-
-}
-/// @nodoc
-class _$WalletError_ProvingKeyStoreFailedCopyWithImpl<$Res>
-    implements $WalletError_ProvingKeyStoreFailedCopyWith<$Res> {
-  _$WalletError_ProvingKeyStoreFailedCopyWithImpl(this._self, this._then);
-
-  final WalletError_ProvingKeyStoreFailed _self;
-  final $Res Function(WalletError_ProvingKeyStoreFailed) _then;
-
-/// Create a copy of WalletError
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? path = null,}) {
-  return _then(WalletError_ProvingKeyStoreFailed(
-path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

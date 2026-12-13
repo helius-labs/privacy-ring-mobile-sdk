@@ -1,77 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:spr_mobile/spr_mobile.dart';
 import 'package:zolana_mobile_demo/app_transport.dart';
 import 'package:zolana_mobile_demo/demo_assets.dart';
 import 'package:zolana_mobile_demo/demo_keys.dart';
 import 'package:zolana_mobile_demo/demo_signer.dart';
 import 'package:zolana_mobile_demo/merge_sheet.dart';
-import 'package:zolana_mobile_demo/prover_policy.dart';
 import 'package:zolana_mobile_demo/test_cluster_rpc.dart';
 import 'package:zolana_mobile_demo/spend_checks.dart';
 import 'package:zolana_mobile_demo/wallet_screen.dart' show Network;
 
-/// Private sends from demo account A to B on Zolana devnet: one proved on the
-/// device or simulator running the test, with the demo's fee paid to its
-/// collector as a second private output of the same proof, with A reopened
-/// from its exported keys and the spend signed by the test after a blockhash
-/// refresh, as an application that signs itself does; one proved remotely by
-/// the Helius prover, asked through the transport. In both, A sends every request
-/// through the application's own transport (`package:http`, logged), as an
-/// application with its own networking does; B uses the package's default
-/// transport. Then B merges its notes twice, proved remotely and on the
-/// device, and the demo token is shielded, sent and unshielded. Opt in,
-/// since it spends devnet SOL and needs A funded and a Helius key for
-/// devnet:
+/// A private send from demo account A to B on devnet, proved by the
+/// deployment's attested prover, with the demo's fee paid to its collector as
+/// a second private output of the same proof. A is reopened from its exported
+/// keys, sends every request through the application's own transport
+/// (`package:http`, logged) and the test signs the spend after a blockhash
+/// refresh, as an application that signs itself does; B uses the package's
+/// default transport. Then the demo token is shielded, sent and unshielded,
+/// and B merges its notes. Opt in, since it spends devnet SOL and needs A
+/// funded and a Helius key for devnet:
 ///
 /// ```sh
 /// flutter test integration_test/devnet_wallet_test.dart -d DEVICE \
 ///   --dart-define=ZOLANA_E2E=true --dart-define=ZOLANA_API_KEY=...
 /// ```
 ///
-/// `--dart-define=ZOLANA_E2E_PROVER_URL=...` proves remotely with another
-/// prover than the deployment's.
+/// `--dart-define=ZOLANA_E2E_PROVER_URL=...` proves with another prover than
+/// the deployment's.
 const _enabled = bool.fromEnvironment('ZOLANA_E2E');
 const _apiKey = String.fromEnvironment('ZOLANA_API_KEY');
 const _proverUrl = String.fromEnvironment('ZOLANA_E2E_PROVER_URL');
-
-/// devnet-e's attested prover through the Helius gateway.
-const _deploymentProver = 'https://devnet.helius-rpc.com/v1/spr?api-key=$_apiKey';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(initSprMobile);
 
-  Future<WalletConfig> config({String? proverUrl}) async => WalletConfig(
+  final config = WalletConfig(
     rpcUrl: Network.devnet.rpcUrl,
     indexerUrl: Network.devnet.indexerUrl,
-    provingKeyDir:
-        '${(await getApplicationSupportDirectory()).path}/proving-keys',
+    proverUrl: _proverUrl.isEmpty ? Network.devnet.proverUrl : _proverUrl,
+    proverTeeNetwork: ProverTeeNetwork.devnet,
     maxSpendInputs: 8,
-    proverUrl: proverUrl,
-    proverTeePolicy: proverUrl == null ? null : demoProverPolicy,
-    proverTeeNetwork: proverUrl == null ? null : demoProverNetwork,
     mints: [for (final asset in demoAssets) ?asset.config],
   );
 
   final signers = <SprWallet, DemoSigner>{};
-  Future<SprWallet> open(
-    DemoAccount account, {
-    String? proverUrl,
-    SprTransport? transport,
-  }) async {
+  Future<SprWallet> open(DemoAccount account) async {
     final signer = await DemoSigner.fromSeedHex(
       account.seedHex,
       spendChecks: SpendChecks(TestClusterRpc(Network.devnet.rpcUrl)),
     );
-    final wallet = await SprWallet.open(
-      signer: signer,
-      config: await config(proverUrl: proverUrl),
-      transport: transport,
-    );
+    final wallet = await SprWallet.open(signer: signer, config: config);
     signers[wallet] = signer;
     return wallet;
   }
@@ -80,13 +61,7 @@ void main() {
     SprWallet wallet, {
     required List<Output> outputs,
     String? mint,
-    Proving? proving,
-  }) => signers[wallet]!.spend(
-    wallet,
-    outputs: outputs,
-    mint: mint,
-    proving: proving,
-  );
+  }) => signers[wallet]!.spend(wallet, outputs: outputs, mint: mint);
 
   Future<TransactionLookup> checkFreshLookup(
     SprWallet wallet,
@@ -94,7 +69,7 @@ void main() {
   ) async {
     final transport = AppTransport();
     final cold = await SprWallet.openWithKeys(
-      config: await config(),
+      config: config,
       solanaPublicKey: wallet.solanaPublicKey,
       keys: await wallet.exportKeys(),
       transport: transport.send,
@@ -143,9 +118,7 @@ void main() {
     }
   }
 
-  testWidgets('sends privately from A to B, proving on this device', (
-    tester,
-  ) async {
+  testWidgets('sends privately from A to B', (tester) async {
     expect(
       _apiKey,
       isNotEmpty,
@@ -159,7 +132,7 @@ void main() {
     final transport = AppTransport();
     addTearDown(transport.close);
     final sender = await SprWallet.openWithKeys(
-      config: await config(),
+      config: config,
       solanaPublicKey: demoAccounts[0].publicKey,
       keys: keys,
       transport: transport.send,
@@ -217,7 +190,7 @@ void main() {
     // ignore: avoid_print
     print(
       'sent $signature in ${DateTime.now().difference(started).inMilliseconds} ms '
-      '(proving key download, proof, signing, confirmation)',
+      '(proof, verification, signing, confirmation)',
     );
 
     final lookup = await checkFreshLookup(sender, signature);
@@ -246,62 +219,6 @@ void main() {
     // ignore: avoid_print
     print(
       'the sender sent ${transport.sent.length} requests through Dart, '
-      'key downloads: ${transport.sent.where((r) => r.startsWith('GET '))}',
-    );
-    expect(transport.sent, contains('POST /'));
-    expect(transport.sent, anyElement(endsWith('/getMerkleProofs')));
-  }, skip: !_enabled);
-
-  testWidgets('sends privately from A to B, proved remotely', (tester) async {
-    final lamports = BigInt.from(1000000);
-    final transport = AppTransport();
-    addTearDown(transport.close);
-    Future<SprWallet> sender({String? proverUrl}) =>
-        open(demoAccounts[0], proverUrl: proverUrl, transport: transport.send);
-    final local = await sender();
-    addTearDown(local.close);
-    await expectLater(
-      local.prepareSpend(
-        outputs: [
-          Output.private(
-            recipient: demoAccounts[1].publicKey,
-            amount: lamports,
-          ),
-        ],
-        proving: Proving.remote,
-      ),
-      throwsA(const WalletError.remoteProverMissing()),
-    );
-    await local.close();
-    // By default the deployment's attested prover.
-    final remote = await sender(
-      proverUrl: _proverUrl.isEmpty ? _deploymentProver : _proverUrl,
-    );
-    addTearDown(remote.close);
-    final recipient = await open(demoAccounts[1]);
-    addTearDown(recipient.close);
-    final senderBefore = await remote.privateBalance();
-    final recipientBefore = await recipient.privateBalance();
-
-    final started = DateTime.now();
-    final signature = await checkedSpend(
-      remote,
-      outputs: [
-        Output.private(recipient: demoAccounts[1].publicKey, amount: lamports),
-      ],
-      proving: Proving.remote,
-    );
-    // ignore: avoid_print
-    print(
-      'sent $signature in ${DateTime.now().difference(started).inMilliseconds} ms '
-      '(remote proof, verification, signing, confirmation)',
-    );
-    await checkFreshLookup(remote, signature);
-    expect(await remote.privateBalance(), senderBefore - lamports);
-    expect(await recipient.privateBalance(), recipientBefore + lamports);
-    // ignore: avoid_print
-    print(
-      'the sender sent ${transport.sent.length} requests through Dart, '
       'proofs: ${transport.sent.where(_isProof)}',
     );
     expect(transport.sent, contains('POST /'));
@@ -311,8 +228,7 @@ void main() {
       hasLength(1),
     );
     // The wallet fetches the signed devnet policy and the prover attests
-    // before it gets the encrypted request; nothing else is fetched, no
-    // proving key among it.
+    // before it gets the encrypted request; nothing else is fetched.
     const fetched = {'GET /attestation', 'GET /tee-policy/devnet.json'};
     expect(transport.sent, containsAll(fetched));
     expect(
@@ -386,79 +302,63 @@ void main() {
     );
   }, skip: !_enabled);
 
-  testWidgets('merges B notes, proved remotely and on this device', (
-    tester,
-  ) async {
+  testWidgets('merges B notes from the merge sheet', (tester) async {
     final transport = AppTransport();
     addTearDown(transport.close);
     final wallet = await SprWallet.open(
       signer: await DemoSigner.fromSeedHex(demoAccounts[1].seedHex),
-      config: await config(
-        proverUrl: _proverUrl.isEmpty ? _deploymentProver : _proverUrl,
-      ),
+      config: config,
       transport: transport.send,
     );
     addTearDown(wallet.close);
     await wallet.setMerging(false);
-    for (final proving in [Proving.remote, Proving.local]) {
-      // Each pass has enough notes even when an earlier test already merged.
-      for (var i = 0; i < 2; i++) {
-        await wallet.deposit(BigInt.from(1000000));
-      }
-      final before = await wallet.privateBalance();
-      final started = DateTime.now();
-      late String signature;
-      if (proving == Proving.remote) {
-        final balance = (await wallet.balances()).firstWhere(
-          (b) => b.mint == null,
-        );
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: MergeSheet(
-                asset: sol,
-                notes: balance.notes,
-                readEnabled: wallet.mergingEnabled,
-                setEnabled: (enabled) => wallet.setMerging(enabled),
-                merge: () async {
-                  signature = await wallet.merge(proving: Proving.remote);
-                  return signature;
-                },
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byType(Switch));
-        await tester.pumpAndSettle();
-        expect(await wallet.mergingEnabled(), isTrue);
-        await tester.tap(find.widgetWithText(FilledButton, 'Merge with TEE'));
-        await tester.pumpAndSettle();
-        expect(
-          find.text('Notes merged. Your private balance is unchanged.'),
-          findsOneWidget,
-        );
-        await tester.tap(find.byType(Switch));
-        await tester.pumpAndSettle();
-        expect(await wallet.mergingEnabled(), isFalse);
-        await tester.pumpWidget(const SizedBox.shrink());
-      } else {
-        await wallet.setMerging(true);
-        signature = await wallet.merge(maxInputs: 8, proving: proving);
-      }
-      await checkFreshLookup(wallet, signature);
-      // ignore: avoid_print
-      print(
-        'merged ${proving.name} in '
-        '${DateTime.now().difference(started).inMilliseconds} ms: $signature',
-      );
-      expect(await wallet.privateBalance(), before);
-      final newest = (await wallet.activity()).first;
-      expect(
-        (newest.signature, newest.kind),
-        (signature, ActivityKind.selfTransfer),
-      );
+    // Enough notes even when an earlier test already merged.
+    for (var i = 0; i < 2; i++) {
+      await wallet.deposit(BigInt.from(1000000));
     }
+    final before = await wallet.privateBalance();
+    final balance = (await wallet.balances()).firstWhere((b) => b.mint == null);
+    final started = DateTime.now();
+    late String signature;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MergeSheet(
+            asset: sol,
+            notes: balance.notes,
+            readEnabled: wallet.mergingEnabled,
+            setEnabled: (enabled) => wallet.setMerging(enabled),
+            merge: () async => signature = await wallet.merge(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(await wallet.mergingEnabled(), isTrue);
+    await tester.tap(find.widgetWithText(FilledButton, 'Merge with TEE'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Notes merged. Your private balance is unchanged.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(await wallet.mergingEnabled(), isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await checkFreshLookup(wallet, signature);
+    // ignore: avoid_print
+    print(
+      'merged in ${DateTime.now().difference(started).inMilliseconds} ms: '
+      '$signature',
+    );
+    expect(await wallet.privateBalance(), before);
+    final newest = (await wallet.activity()).first;
+    expect(
+      (newest.signature, newest.kind),
+      (signature, ActivityKind.selfTransfer),
+    );
     expect(
       transport.sent.where((r) => r.startsWith('POST ') && _isProof(r)),
       hasLength(1),

@@ -56,7 +56,7 @@ class _MergeSheetState extends State<MergeSheet> {
       _error = null;
       _signature = null;
       _progress = enabled == null
-          ? 'Proving in the TEE and merging…'
+          ? 'Proving and merging…'
           : 'Updating merge setting…';
     });
     try {

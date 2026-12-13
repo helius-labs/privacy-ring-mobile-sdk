@@ -37,15 +37,8 @@ fn config() -> WalletConfig {
     WalletConfig {
         rpc_url: "https://rpc.example".into(),
         indexer_url: "https://indexer.example".into(),
-        proving_key_dir: "/unused".into(),
-        proving_key_url: None,
-        proving_key_catalog: None,
-        proving: None,
-        prover_url: None,
-        require_prover_tee: None,
-        prover_tee_policy: None,
+        prover_url: "http://localhost:1".to_string(),
         prover_tee_network: None,
-        prover_tee_policy_url: None,
         prover_sync_only: None,
         max_spend_inputs: None,
         reuse_notes_ms: None,
@@ -212,6 +205,7 @@ impl Fixture {
         // Read back only wire-visible data, just as the indexer does.
         let data = TransactIxData {
             expiry_unix_ts: u64::MAX,
+            attestation: None,
             tx_viewing_pk: inputs.external_data.tx_viewing_pk,
             salt: inputs.external_data.salt,
             interface_transfers: inputs
@@ -1292,6 +1286,44 @@ fn a_padding_opening_for_another_tree_cannot_hide_an_unreadable_slot() {
         .unwrap();
     assert_eq!(result.status, Status::Incomplete);
     assert!(result.entries.is_empty());
+}
+
+#[test]
+fn an_unlisted_asset_is_left_out_and_the_other_rows_are_returned_as_incomplete() {
+    let sender = Keypair::new();
+    let receiver = Keypair::new();
+    let token = Mint::new(Pubkey::new_unique(), 7);
+    let spend = || {
+        let mut fixture = Fixture::spend(
+            &identity(&sender),
+            &identity(&receiver),
+            10,
+            20,
+            &[Mint::SOL, token],
+        );
+        // The registry listing has no entry for the token.
+        fixture
+            .notes
+            .retain(|note| note.utxo.asset.asset == SOL_MINT);
+        fixture
+    };
+    for (signer, amount, outputs) in [(&sender, 30, 2), (&receiver, 10, 0)] {
+        let fixture = spend();
+        let signature = fixture.signature.to_string();
+        let (wallet, _) = fixture.open_with_registry(signer, false);
+        let result = wallet.transaction(signature).unwrap();
+        assert_eq!(result.status, Status::Incomplete);
+        assert_eq!(
+            result
+                .entries
+                .iter()
+                .map(|row| (row.mint.clone(), row.amount))
+                .collect::<Vec<_>>(),
+            vec![(None, amount)]
+        );
+        assert_eq!(result.outputs.len(), outputs);
+        assert!(result.outputs.iter().all(|output| output.mint.is_none()));
+    }
 }
 
 #[test]

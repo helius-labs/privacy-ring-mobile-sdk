@@ -394,7 +394,6 @@ class _Wallet implements SprWallet {
     String? mint,
     int? maxInputs,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
     CacheTarget? cacheTarget,
     List<String>? inputIds,

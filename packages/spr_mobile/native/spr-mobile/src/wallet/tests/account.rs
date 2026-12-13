@@ -254,57 +254,40 @@ fn registration_keeps_existing_records_and_refuses_other_keys() {
     }
 }
 
-#[test]
-fn each_spend_is_proved_where_it_asks_or_the_config_says() {
-    let signer = Keypair::new();
-    let recipient = Keypair::new().pubkey().to_string();
-    let missing = |wallet: &mut MobileWallet, proving| {
-        [
-            wallet.prepare_spend(vec![private(&recipient, 1)], None, None, proving, None),
-            wallet.prepare_spend(vec![public(&recipient, 1)], None, None, proving, None),
-        ]
-        .map(|result| result.err() == Some(WalletError::RemoteProverMissing))
-    };
-
-    let mut local = open(&signer).unwrap();
-    assert_eq!(missing(&mut local, Some(Proving::Remote)), [true; 2]);
-    // The others get as far as the transport.
-    assert_eq!(missing(&mut local, None), [false; 2]);
-    let config = |prover_url: Option<&str>| WalletConfig {
-        proving: Some(Proving::Remote),
-        prover_url: prover_url.map(str::to_string),
-        prover_tee_policy: prover_url
-            .map(|_| include_str!("../../../tests/fixtures/tee-policy.json").to_string()),
-        ..config()
-    };
-    let mut remote = open_with(&signer, config(None)).unwrap();
-    assert_eq!(missing(&mut remote, None), [true; 2]);
-    assert_eq!(missing(&mut remote, Some(Proving::Local)), [false; 2]);
-    let mut remote = open_with(&signer, config(Some("https://prover.example"))).unwrap();
-    assert_eq!(missing(&mut remote, None), [false; 2]);
-}
-
-/// Every remote prover, the Helius gateway included, gets attested,
-/// encrypted requests; only a loopback prover gets plaintext.
+/// Every prover off this device, the Helius gateway included, gets
+/// attested, encrypted requests; only a loopback prover gets plaintext.
 #[test]
 fn only_a_loopback_prover_gets_plaintext_proof_requests() {
     let signer = Keypair::new();
-    let tee = |url: &str, policy: Option<&str>| {
-        let config = WalletConfig {
-            prover_url: Some(url.to_string()),
-            prover_tee_policy: policy.map(str::to_string),
-            ..config()
-        };
-        let wallet = open_with(&signer, config).unwrap();
-        wallet.remote_prover.as_ref().unwrap().has_tee()
+    let open = |url: &str, network| {
+        open_with(
+            &signer,
+            WalletConfig {
+                prover_url: url.to_string(),
+                prover_tee_network: network,
+                ..config()
+            },
+        )
     };
-    let policy = Some(include_str!("../../../tests/fixtures/tee-policy.json"));
-    assert!(tee("https://prover.example", policy));
-    assert!(tee(
-        "https://beta-devnet.helius-rpc.com/v1/spr?api-key=k",
-        policy
-    ));
-    assert!(!tee("http://127.0.0.1:3001", None));
+    let devnet = Some(crate::ProverTeeNetwork::Devnet);
+    for url in [
+        "https://prover.example",
+        "https://devnet.helius-rpc.com/v1/spr?api-key=k",
+    ] {
+        assert!(open(url, devnet).unwrap().prover.has_tee());
+        assert_eq!(
+            open(url, None).err(),
+            Some(WalletError::ProverPolicyMissing)
+        );
+    }
+    assert!(!open("http://127.0.0.1:3001", None)
+        .unwrap()
+        .prover
+        .has_tee());
+    assert!(open("http://127.0.0.1:3001", devnet)
+        .unwrap()
+        .prover
+        .has_tee());
 }
 
 #[test]
@@ -315,15 +298,15 @@ fn rejects_malformed_keys_before_the_network() {
     let invalid = Some(WalletError::InvalidPubkey { value: bad.clone() });
     let error = |result: Result<PreparedTransaction, WalletError>| result.err();
     assert_eq!(
-        error(wallet.prepare_spend(vec![private(&bad, 1)], None, None, None, None)),
+        error(wallet.prepare_spend(vec![private(&bad, 1)], None, None, None)),
         invalid
     );
     assert_eq!(
-        error(wallet.prepare_spend(vec![public(&bad, 1)], None, None, None, None)),
+        error(wallet.prepare_spend(vec![public(&bad, 1)], None, None, None)),
         invalid
     );
     assert_eq!(
-        error(wallet.prepare_spend(vec![private(&recipient, 1)], None, Some(bad), None, None)),
+        error(wallet.prepare_spend(vec![private(&recipient, 1)], None, Some(bad), None)),
         invalid
     );
 }

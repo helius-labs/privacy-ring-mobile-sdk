@@ -4,8 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cryptography/cryptography.dart';
-import 'package:spr_mobile/src/rust/third_party/spr_mobile.dart'
-    as native;
+import 'package:spr_mobile/src/rust/third_party/spr_mobile.dart' as native;
 import 'package:zolana_mobile_demo/demo_signer.dart';
 import 'package:zolana_mobile_demo/encoding.dart';
 import 'package:spr_mobile/spr_mobile.dart';
@@ -201,13 +200,6 @@ class Pending implements PreparedTransaction {
   void dispose() {}
 }
 
-class Keys implements native.ProvingKeys {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-  @override
-  void dispose() {}
-}
-
 class Backend implements WalletBackend, native.MobileWallet {
   Backend(this.pending);
   final Pending pending;
@@ -223,15 +215,12 @@ class Backend implements WalletBackend, native.MobileWallet {
     NativeTransport transport,
   ) async => this;
   @override
-  Future<native.ProvingKeys> provingKeys() async => Keys();
-  @override
   Future<String> shieldedAddress() async => 'unused';
   @override
   Future<PreparedTransaction> prepareSpend({
     required List<Output> outputs,
     String? mint,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   }) async => pending;
   @override
@@ -300,7 +289,7 @@ void main() {
         config: const WalletConfig(
           rpcUrl: 'https://rpc.example',
           indexerUrl: 'https://indexer.example',
-          provingKeyDir: '/unused',
+          proverUrl: 'https://prover.example',
         ),
       );
       addTearDown(wallet.close);
@@ -338,7 +327,7 @@ void main() {
         config: const WalletConfig(
           rpcUrl: 'https://rpc.example',
           indexerUrl: 'https://indexer.example',
-          provingKeyDir: '/unused',
+          proverUrl: 'https://prover.example',
         ),
       );
       addTearDown(wallet.close);

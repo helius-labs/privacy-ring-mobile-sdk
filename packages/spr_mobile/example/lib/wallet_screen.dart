@@ -1,9 +1,7 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:spr_mobile/spr_mobile.dart';
 
 import 'action_sheet.dart';
@@ -11,9 +9,7 @@ import 'demo_assets.dart';
 import 'demo_keys.dart';
 import 'demo_signer.dart';
 import 'format.dart';
-import 'main.dart' show DemoScreen;
 import 'merge_sheet.dart';
-import 'prover_policy.dart';
 import 'spend_checks.dart';
 import 'spend_limit.dart';
 import 'test_cluster_rpc.dart';
@@ -33,6 +29,10 @@ class Network {
   final String rpcUrl;
   final String indexerUrl;
   final String proverUrl;
+
+  /// Devnet's signed prover policy; a plaintext test cluster has none.
+  ProverTeeNetwork? get proverTeeNetwork =>
+      proverUrl.startsWith('https://') ? ProverTeeNetwork.devnet : null;
 
   /// Zolana's devnet-e deployment: Solana RPC, the indexer and the prover
   /// through Helius, keyed by `--dart-define=ZOLANA_API_KEY=...`.
@@ -103,7 +103,7 @@ class _WalletScreenState extends State<WalletScreen> {
       _refreshing = false;
     });
     try {
-      // Release the previous account before this one proves.
+      // Release the previous account before this one opens.
       await previous?.close();
       if (identical(_network, Network.devnet) && _apiKey.isEmpty) {
         throw 'Set ZOLANA_API_KEY for devnet.';
@@ -113,15 +113,11 @@ class _WalletScreenState extends State<WalletScreen> {
         onSign: _snack,
         spendChecks: SpendChecks(TestClusterRpc(_network.rpcUrl)),
       );
-      final keys =
-          '${(await getApplicationSupportDirectory()).path}/proving-keys';
       final config = WalletConfig(
         rpcUrl: _network.rpcUrl,
         indexerUrl: _network.indexerUrl,
         proverUrl: _network.proverUrl,
-        proverTeePolicy: demoProverPolicy,
-        proverTeeNetwork: demoProverNetwork,
-        provingKeyDir: keys,
+        proverTeeNetwork: _network.proverTeeNetwork,
         maxSpendInputs: 8,
         mints: [for (final asset in demoAssets) ?asset.config],
       );
@@ -132,8 +128,8 @@ class _WalletScreenState extends State<WalletScreen> {
         allowInsecureHttp: [
           config.rpcUrl,
           config.indexerUrl,
-          config.provingKeyUrl,
-        ].nonNulls.any((url) => Uri.parse(url).scheme == 'http'),
+          config.proverUrl,
+        ].any((url) => Uri.parse(url).scheme == 'http'),
       );
       if (!_current(generation)) {
         unawaited(wallet.close());
@@ -356,15 +352,6 @@ class _WalletScreenState extends State<WalletScreen> {
   );
 
   Future<void> _merge() async {
-    final prover = Uri.tryParse(_network.proverUrl);
-    if (prover == null ||
-        prover.scheme != 'https' ||
-        prover.host.isEmpty ||
-        prover.host == 'localhost' ||
-        (InternetAddress.tryParse(prover.host)?.isLoopback ?? false)) {
-      _snack('Set a remote HTTPS TEE prover in Network first.');
-      return;
-    }
     final wallet = _wallet!;
     final asset = _asset;
     final generation = _generation;
@@ -378,7 +365,7 @@ class _WalletScreenState extends State<WalletScreen> {
         notes: _balance?.notes ?? BigInt.zero,
         readEnabled: wallet.mergingEnabled,
         setEnabled: (enabled) => wallet.setMerging(enabled),
-        merge: () => wallet.merge(mint: asset.mint, proving: Proving.remote),
+        merge: () => wallet.merge(mint: asset.mint),
       ),
     );
     if (_current(generation)) await _refresh();
@@ -469,10 +456,7 @@ class _WalletScreenState extends State<WalletScreen> {
           PopupMenuButton<String>(
             onSelected: (choice) => switch (choice) {
               'airdrop' => _airdrop(),
-              'network' => _editNetwork(),
-              _ => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const DemoScreen()),
-              ),
+              _ => _editNetwork(),
             },
             itemBuilder: (_) => const [
               PopupMenuItem(
@@ -480,7 +464,6 @@ class _WalletScreenState extends State<WalletScreen> {
                 child: Text('Airdrop 1 devnet SOL'),
               ),
               PopupMenuItem(value: 'network', child: Text('Network')),
-              PopupMenuItem(value: 'benchmark', child: Text('Proof benchmark')),
             ],
           ),
         ],
@@ -557,8 +540,8 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Local proofs use at most 8 input notes. '
-                'Merge with the TEE first if a payment needs more.',
+                'A payment takes at most 8 input notes. '
+                'Merge first if it needs more.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),

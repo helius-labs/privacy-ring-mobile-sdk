@@ -16,7 +16,7 @@ void main() {
       config: const WalletConfig(
         rpcUrl: 'http://127.0.0.1:1',
         indexerUrl: 'http://127.0.0.1:1',
-        provingKeyDir: '/nonexistent',
+        proverUrl: 'http://127.0.0.1:1',
       ),
     );
 

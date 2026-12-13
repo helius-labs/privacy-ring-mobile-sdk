@@ -12,7 +12,6 @@ use super::{
 use crate::{
     asset::{mint_name, Asset},
     error::WalletError,
-    prover::Proving,
 };
 use serde::{Deserialize, Serialize};
 use solana_message::VersionedMessage;
@@ -150,7 +149,6 @@ impl MobileWallet {
         target: CacheTarget,
         mint: Option<String>,
         max_inputs: Option<u32>,
-        proving: Option<Proving>,
         priority_fee_lamports: Option<u64>,
         input_ids: Option<Vec<String>>,
     ) -> Result<PreparedTransaction, WalletError> {
@@ -165,7 +163,6 @@ impl MobileWallet {
         if fee > target.max_priority_fee_lamports {
             return Err(invalid("priority fee exceeds sponsored run limit"));
         }
-        let proving = self.proving(proving)?;
         let payer = parse_pubkey(&target.sponsor)?;
         let record = fetch_user_record_optional_checked(&self.client, self.owner)?
             .ok_or(WalletError::MergingDisabled)?;
@@ -244,14 +241,7 @@ impl MobileWallet {
             }),
         }
         .build()?;
-        let proof = match proving {
-            Proving::Local => self.native_prover.prove_merge(&result.inputs)?,
-            Proving::Remote => self
-                .remote_prover
-                .as_ref()
-                .ok_or(WalletError::RemoteProverMissing)?
-                .prove_merge(&result.inputs)?,
-        };
+        let proof = self.prover.prove_merge(&result.inputs)?;
         verify_merge(&result, &proof)?;
         let merge_ix = MergeTransact {
             input_tree,
@@ -312,7 +302,6 @@ impl MobileWallet {
             outputs,
             mint,
             fee_payer,
-            Some(Proving::Local),
             priority_fee_lamports,
             cached_inputs,
         )
@@ -472,7 +461,7 @@ impl MobileWallet {
     }
 }
 
-// Use the pinned upstream verifier for the locally computed merge statement.
+// The pinned upstream verifier, over the merge statement computed here.
 fn verify_merge(
     result: &spr_client::MergeProofResult,
     proof: &spr_client::Proof,

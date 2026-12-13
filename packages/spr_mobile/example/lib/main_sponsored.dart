@@ -6,7 +6,6 @@ import 'package:spr_mobile/spr_mobile.dart';
 
 import 'demo_keys.dart';
 import 'demo_signer.dart';
-import 'prover_policy.dart';
 import 'sponsored_merge.dart';
 import 'spend_checks.dart';
 import 'test_cluster_rpc.dart';
@@ -73,13 +72,9 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
       config: WalletConfig(
         rpcUrl: _rpc,
         indexerUrl: _indexer,
-        provingKeyDir: '${directory.path}/proving',
         proverUrl: backend.proverUrl,
-        requireProverTee: true,
+        proverTeeNetwork: ProverTeeNetwork.devnet,
         proverSyncOnly: _syncOnly,
-        proverTeePolicy: demoProverPolicy,
-        proverTeeNetwork: demoProverNetwork,
-        proving: Proving.local,
       ),
     );
     _wallet = wallet;
@@ -177,7 +172,7 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
         ? Output.public(recipient: _recipient.text.trim(), amount: amount)
         : Output.private(recipient: _recipient.text.trim(), amount: amount);
     await _flow!.preparePayment([output]);
-    _status = 'Payment proved locally and saved. Review and sign to submit.';
+    _status = 'Payment proved and saved. Review and sign to submit.';
   });
 
   Future<void> _send() => _run(() async {
@@ -261,7 +256,7 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
         ),
         FilledButton(
           onPressed: _busy || _flow?.phase != 'ready' ? null : _prepare,
-          child: const Text('Prove payment locally'),
+          child: const Text('Prove payment'),
         ),
         OutlinedButton(
           onPressed: _busy || _flow?.phase != 'approval'
