@@ -6,11 +6,23 @@
 import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 
 import 'spr_wallet.dart';
+part 'spr_mobile.freezed.dart';
 
 /// A transport that answers each request with `send`, which must not call the
 /// wallet: the wallet waits for it.
 Future<Transport> transport({
   required FutureOr<TransportOutcome> Function(TransportRequest) send,
 }) => RustLib.instance.api.sprMobileTransport(send: send);
+
+@freezed
+sealed class TransportOutcome with _$TransportOutcome {
+  const TransportOutcome._();
+
+  const factory TransportOutcome.response(TransportResponse field0) =
+      TransportOutcome_Response;
+  const factory TransportOutcome.failure(TransportFailure field0) =
+      TransportOutcome_Failure;
+}

@@ -162,8 +162,8 @@ void main() {
         }
         final amount = total ~/ BigInt.from(4);
         final outputs = [
-          Output.private(recipient: receiver.solanaPublicKey, amount: amount),
-          Output.public(recipient: signer.publicKey, amount: amount),
+          Payment.private(recipient: receiver.solanaPublicKey, amount: amount),
+          Payment.public(recipient: signer.publicKey, amount: amount),
         ];
         await run.preparePayment(outputs);
         final message = run.payment!.message;

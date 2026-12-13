@@ -59,13 +59,13 @@ class DemoSigner implements SolanaSigner {
   /// Capture the UI's request independently of PreparedTransaction.operation.
   Future<String> spend(
     SprWallet wallet, {
-    required List<Output> outputs,
+    required List<Payment> payments,
     String? mint,
   }) async {
     if (_spendRequest != null) throw StateError('A payment is already pending');
-    _spendRequest = SpendRequest(outputs: outputs, mint: mint);
+    _spendRequest = SpendRequest(payments: payments, mint: mint);
     try {
-      return await wallet.spend(outputs: outputs, mint: mint);
+      return await wallet.spend(payments: payments, mint: mint);
     } finally {
       _spendRequest = null;
     }
@@ -83,21 +83,21 @@ class DemoSigner implements SolanaSigner {
     if (checks != null &&
         (_spendRequest != null ||
             operation is Operation_Spend ||
-            (transaction?.outputs.isNotEmpty ?? false))) {
+            (transaction?.outputOpenings.isNotEmpty ?? false))) {
       final request = _spendRequest;
       if (request == null || transaction == null) {
         throw StateError('No prepared payment was requested');
       }
       final created = await checks.verify(
         message: bytes,
-        openings: transaction.outputs,
+        openings: transaction.outputOpenings,
         sender: publicKey,
         request: request,
       );
       // Show the facts checked against the UI request, not the SDK summary.
       operation = Operation.spend(
         mint: request.mint,
-        outputs: request.outputs,
+        payments: request.payments,
         createdTokenAccounts: created,
       );
     }

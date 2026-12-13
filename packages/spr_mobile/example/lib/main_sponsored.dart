@@ -169,8 +169,8 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
   Future<void> _prepare() => _run(() async {
     final amount = BigInt.parse(_amount.text);
     final output = _withdraw
-        ? Output.public(recipient: _recipient.text.trim(), amount: amount)
-        : Output.private(recipient: _recipient.text.trim(), amount: amount);
+        ? Payment.public(recipient: _recipient.text.trim(), amount: amount)
+        : Payment.private(recipient: _recipient.text.trim(), amount: amount);
     await _flow!.preparePayment([output]);
     _status = 'Payment proved and saved. Review and sign to submit.';
   });

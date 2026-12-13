@@ -270,9 +270,9 @@ class SponsoredFlow {
     for (var slot = 0; slot < rounds; slot++) {
       if (_merges.length == slot) {
         final plan = state!['inputIds'] as List;
-        final prepared = await wallet.prepareMerge(
-          cacheTarget: _target(slot),
-          inputIds: List<String>.from(plan[slot] as List),
+        final prepared = await wallet.prepareCachedMerge(
+          target: _target(slot),
+          inputs: MergeInputs.exact(ids: List<String>.from(plan[slot] as List)),
           priorityFeeLamports: BigInt.from(5000),
         );
         final snapshot = await wallet.exportPreparedTransaction(prepared);
@@ -298,28 +298,28 @@ class SponsoredFlow {
     await _save();
   }
 
-  Future<void> preparePayment(List<Output> outputs) async {
+  Future<void> preparePayment(List<Payment> payments) async {
     if (phase != 'ready' || payment != null) {
       throw StateError('Finish merges before preparing the payment');
     }
     final cached = _merges.map((merge) => merge.cachedOutput!).toList();
-    final prepared = await wallet.prepareSpend(
-      outputs: outputs,
+    final prepared = await wallet.prepareCachedSpend(
+      payments: payments,
       mint: state!['mint'] as String?,
       cachedInputs: cached,
       priorityFeeLamports: BigInt.from(5000),
     );
     final snapshot = await wallet.exportPreparedTransaction(prepared);
     payment = prepared;
-    state!['requestedOutputs'] = outputs
+    state!['requestedPayments'] = payments
         .map(
-          (output) => switch (output) {
-            Output_Private(:final recipient, :final amount) => {
+          (payment) => switch (payment) {
+            Payment_Private(:final recipient, :final amount) => {
               'kind': 'private',
               'recipient': recipient,
               'amount': amount.toString(),
             },
-            Output_Public(:final recipient, :final amount) => {
+            Payment_Public(:final recipient, :final amount) => {
               'kind': 'public',
               'recipient': recipient,
               'amount': amount.toString(),
@@ -351,14 +351,14 @@ class SponsoredFlow {
     }
     final cached = _merges.map((merge) => merge.cachedOutput!).toList();
     await wallet.verifyCachedOutputs(cached);
-    final outputs = (state!['requestedOutputs'] as List).map((item) {
+    final payments = (state!['requestedPayments'] as List).map((item) {
       final amount = BigInt.parse(item['amount'] as String);
       return item['kind'] == 'private'
-          ? Output.private(
+          ? Payment.private(
               recipient: item['recipient'] as String,
               amount: amount,
             )
-          : Output.public(
+          : Payment.public(
               recipient: item['recipient'] as String,
               amount: amount,
             );
@@ -368,10 +368,10 @@ class SponsoredFlow {
     }
     await checks.verify(
       message: transaction.message,
-      openings: transaction.outputs,
+      openings: transaction.outputOpenings,
       sender: wallet.solanaPublicKey,
       request: SpendRequest(
-        outputs: outputs,
+        payments: payments,
         mint: state!['mint'] as String?,
         cacheAddress: await _target(0).cacheAddress(),
         cacheSlots: cached.map((c) => c.target.slot).toList(),

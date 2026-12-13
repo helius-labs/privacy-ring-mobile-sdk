@@ -291,7 +291,7 @@ class SprWallet {
   /// errors throw. Row identities match [activity] and [overview].
   /// [native.TransactionLookup.blockTime] and [native.TransactionLookup.fee]
   /// come from the same RPC response (Unix seconds and lamports). Outgoing
-  /// [native.TransactionLookup.outputs] separate private payments, including
+  /// [native.TransactionLookup.payments] separate private payments, including
   /// application fees, from public withdrawals, excluding change and padding.
   /// Public SPL recipients are settlement token accounts.
   ///
@@ -306,12 +306,10 @@ class SprWallet {
     String signature, {
     native.PreparedTransaction? prepared,
   }) => _serial(
-    () => prepared == null
-        ? _wallet.transaction(signature: signature)
-        : _wallet.transactionWithPrepared(
-            signature: signature,
-            pending: prepared,
-          ),
+    () => _wallet.transaction(
+      signature: signature,
+      openings: prepared?.outputOpenings ?? const [],
+    ),
   );
 
   /// [balances] and [activity] from one read of the indexer, which each of
@@ -376,63 +374,58 @@ class SprWallet {
   /// when null) pays and signs alone. The prover receives this wallet's
   /// nullifier secret and every merged amount. The proof expires ten minutes
   /// after this call, and [refresh] does not extend it.
-  ///
-  /// [cacheTarget] builds CreateCache + MergeTransact for the target sponsor,
-  /// with one output in its assigned slot (51 inputs at most). [feePayer], if
-  /// supplied, must match that sponsor. The returned cachedOutput can be used
-  /// in [prepareSpend] after the on-chain cache has been verified. The run's
-  /// priority cap and expiry are enforced before preparing the transaction.
-  ///
-  /// With [cacheTarget], [inputIds] selects exactly those 2–51 UTXOs from
-  /// [spendableUtxos] in that order and infers their mint. Do not supply
-  /// [mint] or [maxInputs] with IDs. All UTXOs must be available, unreserved,
-  /// mergeable, of one mint and on the target tree. Selection never
-  /// substitutes, truncates or reorders them. Persist this order: the first
-  /// input determines the output blinding, so rebuilding preserves the
-  /// commitment, not the transaction bytes. Reconcile an earlier attempt
-  /// before releasing its reservation and rebuilding; use its saved
-  /// transaction for rebroadcasts and [refresh] for a new blockhash.
   Future<PreparedTransaction> prepareMerge({
     String? mint,
     int? maxInputs,
     String? feePayer,
     BigInt? priorityFeeLamports,
-    native.CacheTarget? cacheTarget,
-    List<String>? inputIds,
+  }) => _serial(
+    () => _prepare(
+      _wallet.prepareMerge(
+        mint: mint,
+        maxInputs: maxInputs,
+        feePayer: feePayer,
+        priorityFeeLamports: priorityFeeLamports,
+      ),
+    ),
+  );
+
+  /// A merge whose one output goes to [target]'s cache slot: CreateCache and
+  /// MergeTransact, paid and signed by the target's sponsor alone. Its
+  /// cachedOutput can be spent with [prepareCachedSpend] once
+  /// [verifyCachedOutputs] passed. The run's priority cap and expiry are
+  /// checked before anything is proved.
+  ///
+  /// [native.MergeInputs.smallest] takes the smallest UTXOs of a mint on the
+  /// target's tree, 51 at most. [native.MergeInputs.exact] takes exactly the
+  /// 2–51 listed [spendableUtxos] in that order, all available, unreserved,
+  /// mergeable, of one mint and on the target's tree: nothing is substituted,
+  /// dropped or reordered. Save that order: the first input determines the
+  /// output blinding, so rebuilding preserves the commitment, not the
+  /// transaction bytes. Reconcile an earlier attempt before releasing its
+  /// reservation and rebuilding; use its saved transaction for rebroadcasts
+  /// and [refresh] for a new blockhash.
+  Future<PreparedTransaction> prepareCachedMerge({
+    required native.CacheTarget target,
+    required native.MergeInputs inputs,
+    BigInt? priorityFeeLamports,
   }) {
-    final ids = inputIds == null ? null : List<String>.of(inputIds);
-    return _serial(() {
-      if (ids != null &&
-          (cacheTarget == null || mint != null || maxInputs != null)) {
-        throw const WalletError.client(
-          message: 'inputIds requires cacheTarget and cannot be combined with mint or maxInputs',
-        );
-      }
-      if (cacheTarget != null) {
-        if (feePayer != null && feePayer != cacheTarget.sponsor) {
-          throw const WalletError.client(
-            message: 'feePayer must match cache sponsor',
-          );
-        }
-        return _prepare(
-          _wallet.prepareCachedMerge(
-            target: cacheTarget,
-            mint: mint,
-            maxInputs: maxInputs,
-            priorityFeeLamports: priorityFeeLamports,
-            inputIds: ids,
-          ),
-        );
-      }
-      return _prepare(
-        _wallet.prepareMerge(
-          mint: mint,
-          maxInputs: maxInputs,
-          feePayer: feePayer,
+    // The ids as they are now: the caller's list may change while this waits.
+    final taken = switch (inputs) {
+      native.MergeInputs_Exact(:final ids) => native.MergeInputs.exact(
+        ids: List.of(ids),
+      ),
+      native.MergeInputs_Smallest() => inputs,
+    };
+    return _serial(
+      () => _prepare(
+        _wallet.prepareCachedMerge(
+          target: target,
+          inputs: taken,
           priorityFeeLamports: priorityFeeLamports,
         ),
-      );
-    });
+      ),
+    );
   }
 
   /// Move public funds from this account into the private balance. The
@@ -459,10 +452,10 @@ class SprWallet {
     ),
   );
 
-  /// Spend private funds of [mint] (SOL when null) to [outputs], each
-  /// recipient a Solana public key, in one transaction and one proof. An
-  /// [native.Output_Private] is a UTXO for a registered wallet; an
-  /// [native.Output_Public] moves funds to a Solana account, tokens to its
+  /// Spend private funds of [mint] (SOL when null) on [payments], each
+  /// recipient a Solana public key, in one transaction and one proof. A
+  /// [native.Payment_Private] is a UTXO for a registered wallet; a
+  /// [native.Payment_Public] moves funds to a Solana account, tokens to its
   /// associated token account. The application's own fee is one more private
   /// output, to its registered collector. Reads the spendable UTXOs, takes
   /// the largest first, and has the prover at `WalletConfig.proverUrl` prove
@@ -472,7 +465,7 @@ class SprWallet {
   /// and amount, and the Solana address each private output's UTXO is tagged
   /// with on chain. The private amounts and the change are hidden.
   ///
-  /// Fails before anything is asked with [WalletError.noOutputs] for an
+  /// Fails before anything is asked with [WalletError.noPayments] for an
   /// empty list and [WalletError.amountZero] for a zero amount; then with
   /// [WalletError.recipientNotRegistered] for a private recipient without a
   /// shielded address, which a public output pays instead. A public token
@@ -492,41 +485,47 @@ class SprWallet {
   /// so it cannot change afterwards. [PreparedTransaction.signers] is then
   /// `[feePayer, solanaPublicKey]`.
   ///
-  /// [cachedInputs] consumes only the supplied distinct slots of one verified
-  /// run cache and enforces the run fee cap. Persist prepared transactions
-  /// with [exportPreparedTransaction] for restoration between rounds.
-  ///
   /// The wallet verifies the proof against the pinned verifying key before
   /// it builds the message: a response that is not a proof of the pinned key
   /// fails with [WalletError.proofMalformed], a proof that does not verify
   /// with [WalletError.proofInvalid].
   Future<PreparedTransaction> prepareSpend({
-    required List<native.Output> outputs,
+    required List<native.Payment> payments,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
-    List<native.CachedOutput>? cachedInputs,
-  }) => _serial(() {
-    if (cachedInputs != null) {
-      return _prepare(
-        _wallet.prepareCachedSpend(
-          outputs: outputs,
-          cachedInputs: [for (final input in cachedInputs) input.copy()],
-          mint: mint,
-          feePayer: feePayer,
-          priorityFeeLamports: priorityFeeLamports,
-        ),
-      );
-    }
-    return _prepare(
+  }) => _serial(
+    () => _prepare(
       _wallet.prepareSpend(
-        outputs: outputs,
+        payments: payments,
         mint: mint,
         feePayer: feePayer,
         priorityFeeLamports: priorityFeeLamports,
       ),
-    );
-  });
+    ),
+  );
+
+  /// [prepareSpend] from [cachedInputs] alone: distinct slots of one verified
+  /// run cache, within the run's fee cap. Persist prepared transactions with
+  /// [exportPreparedTransaction] for restoration between rounds.
+  Future<PreparedTransaction> prepareCachedSpend({
+    required List<native.Payment> payments,
+    required List<native.CachedOutput> cachedInputs,
+    String? mint,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
+  }) => _serial(
+    () => _prepare(
+      _wallet.prepareCachedSpend(
+        payments: payments,
+        // Vec<CachedOutput> transfers ownership across the native bridge.
+        cachedInputs: [for (final input in cachedInputs) input.copy()],
+        mint: mint,
+        feePayer: feePayer,
+        priorityFeeLamports: priorityFeeLamports,
+      ),
+    ),
+  );
 
   /// Verify the expected commitments and run metadata on the confirmed cache.
   Future<void> verifyCachedOutputs(List<native.CachedOutput> outputs) =>
@@ -679,13 +678,13 @@ class SprWallet {
 
   /// [prepareSpend], signed and submitted by this account.
   Future<String> spend({
-    required List<native.Output> outputs,
+    required List<native.Payment> payments,
     String? mint,
     BigInt? priorityFeeLamports,
   }) => _serial(
     () => _send(
       _wallet.prepareSpend(
-        outputs: outputs,
+        payments: payments,
         mint: mint,
         priorityFeeLamports: priorityFeeLamports,
       ),
@@ -776,17 +775,17 @@ class SprWallet {
 /// the Dart stack trace with it, and the wallet's callback cannot fail.
 NativeTransport _nativeTransport(SprTransport send) => (request) async {
   try {
-    return native.TransportOutcome(response: await send(request));
+    return native.TransportOutcome.response(await send(request));
   } on TransportResponseLost catch (lost) {
-    return native.TransportOutcome(
-      failure: native.TransportFailure(
+    return native.TransportOutcome.failure(
+      native.TransportFailure(
         message: _message(lost.cause),
         status: lost.status,
       ),
     );
   } catch (error) {
-    return native.TransportOutcome(
-      failure: native.TransportFailure(message: _message(error)),
+    return native.TransportOutcome.failure(
+      native.TransportFailure(message: _message(error)),
     );
   }
 };

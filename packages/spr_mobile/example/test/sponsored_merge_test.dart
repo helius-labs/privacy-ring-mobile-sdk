@@ -390,18 +390,13 @@ class _Wallet implements SprWallet {
   @override
   String get solanaPublicKey => 'owner';
   @override
-  Future<PreparedTransaction> prepareMerge({
-    String? mint,
-    int? maxInputs,
-    String? feePayer,
+  Future<PreparedTransaction> prepareCachedMerge({
+    required CacheTarget target,
+    required MergeInputs inputs,
     BigInt? priorityFeeLamports,
-    CacheTarget? cacheTarget,
-    List<String>? inputIds,
   }) async {
     prepares++;
-    expect(mint, isNull);
-    expect(maxInputs, isNull);
-    selections.add(List.of(inputIds!));
+    selections.add(List.of((inputs as MergeInputs_Exact).ids));
     return _Transaction();
   }
 

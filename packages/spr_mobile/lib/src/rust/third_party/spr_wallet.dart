@@ -55,7 +55,7 @@ abstract class PreparedTransaction implements RustOpaqueInterface {
 
   /// Output slots of a spend, in proof order, including padding. Empty
   /// unless this is a spend. Do not log them.
-  List<OutputOpening> get outputs;
+  List<OutputOpening> get outputOpenings;
 
   /// Total priority fee in lamports, added to the base transaction fee.
   /// Read from the prepared message header; zero when unset.
@@ -119,8 +119,8 @@ abstract class Wallet implements RustOpaqueInterface {
   Future<bool> mergingEnabled();
 
   /// Open the wallet of `solana_pubkey` from its signature over
-  /// [`derivation_message`]. Every request of the wallet goes through
-  /// `transport`; it opens no connection itself.
+  /// [`derivation_message`](crate::derivation_message). Every request of
+  /// the wallet goes through `transport`; it opens no connection itself.
   static Future<Wallet> open({
     required WalletConfig config,
     required String solanaPubkey,
@@ -153,25 +153,19 @@ abstract class Wallet implements RustOpaqueInterface {
   /// indexer, and the assets of UTXOs that could not be included in either.
   Future<WalletOverview> overview();
 
-  /// Build an unsigned `CreateCache` and `MergeTransact`, the cache creation
-  /// idempotent and in every round.
-  ///
-  /// UTXOs come from the target's one tree. With `input_ids`, use exactly
-  /// those UTXOs in that order, infer the mint, and reject `mint` or
-  /// `max_inputs`. Missing or reserved inputs fail rather than selecting
-  /// replacements. Save the ordered IDs with the run.
+  /// Build and prove a merge of `inputs` into `target`'s cache slot: an
+  /// unsigned `CreateCache`, idempotent and in every round, and
+  /// `MergeTransact`. The sponsor pays and signs alone.
   Future<PreparedTransaction> prepareCachedMerge({
     required CacheTarget target,
-    String? mint,
-    int? maxInputs,
+    required MergeInputs inputs,
     BigInt? priorityFeeLamports,
-    List<String>? inputIds,
   });
 
   /// Spend only these cache outputs. Deliberately does not silently add tree
   /// inputs: the input set stays the one the app approved for this run.
   Future<PreparedTransaction> prepareCachedSpend({
-    required List<Output> outputs,
+    required List<Payment> payments,
     required List<CachedOutput> cachedInputs,
     String? mint,
     String? feePayer,
@@ -238,15 +232,15 @@ abstract class Wallet implements RustOpaqueInterface {
     required bool enableMerging,
   });
 
-  /// Build and prove a spend of `mint` (SOL for `None`) to `outputs`, in
-  /// one transaction. A private output is a UTXO for a registered wallet,
+  /// Build and prove a spend of `mint` (SOL for `None`) on `payments`, in
+  /// one transaction. A private payment is a UTXO for a registered wallet,
   /// its amount hidden and the UTXO tagged with the recipient's Solana
-  /// address on chain; a public output moves funds to a Solana account,
+  /// address on chain; a public payment moves funds to a Solana account,
   /// tokens to its associated token account, recipient and amount public.
-  /// An application's own fee is one more private output, to its
+  /// An application's own fee is one more private payment, to its
   /// registered collector.
   ///
-  /// Before the network: no outputs fail with [`WalletError::NoOutputs`],
+  /// Before the network: no payments fail with [`WalletError::NoPayments`],
   /// a zero amount with [`WalletError::AmountZero`]. Then, beside the UTXO
   /// selection, an unregistered private recipient fails with
   /// [`WalletError::RecipientNotRegistered`] instead of being paid
@@ -255,8 +249,8 @@ abstract class Wallet implements RustOpaqueInterface {
   /// the spend, the fee payer pays its rent, and
   /// [`Operation::Spend`]'s `created_token_accounts` names the recipient.
   ///
-  /// The private outputs and the change take the proof's output slots,
-  /// public outputs none: a spend with `k` private outputs proves with
+  /// The private payments and the change take the proof's output slots,
+  /// public payments none: a spend with `k` private payments proves with
   /// `k + 1` outputs, whose keys take at most 40 UTXOs for `k <= 1`, 24
   /// for `k <= 3`, 16 for `k <= 7` and 8 for `k <= 15`, within
   /// [`WalletConfig::max_spend_inputs`]; past that it fails with
@@ -274,7 +268,7 @@ abstract class Wallet implements RustOpaqueInterface {
   /// [`WalletError::ProofMalformed`], a proof that does not verify with
   /// [`WalletError::ProofInvalid`].
   Future<PreparedTransaction> prepareSpend({
-    required List<Output> outputs,
+    required List<Payment> payments,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
@@ -346,29 +340,26 @@ abstract class Wallet implements RustOpaqueInterface {
   ///
   /// A cold wallet can read its default-ring outgoing transfers and public
   /// withdrawals using its transaction viewing key, without old input UTXOs.
-  /// `outputs` keeps each private payment and public withdrawal separate,
+  /// `payments` keeps each private payment and public withdrawal separate,
   /// excluding own change and padding. Block time and network fee come from
   /// the same confirmed RPC read, including when indexing is still pending.
   /// `Incomplete` reports unsupported spends or missing metadata rather than
-  /// returning an incorrect empty result. Recipient-tagged dummy padding
-  /// (possible on an exact-balance private send) is also incomplete: a cold
-  /// reader cannot authenticate it as padding without an output opening.
-  /// Use [`Self::transaction_with_prepared`] when the prepared spend was
-  /// saved. Only `Ready` with no entries means there are no activity rows
-  /// for this wallet's configured assets.
-  Future<TransactionLookup> transaction({required String signature});
-
-  /// Like [`Self::transaction`], with output openings from a prepared spend
-  /// (including one restored after restart). Matching dummy commitments let
-  /// an exact-balance send be read without input-UTXO history. Other outputs
-  /// and public settlements are verified as usual; saved amounts are not
-  /// used to infer the result. Unmatched openings cannot hide unreadable
-  /// outputs.
+  /// returning an incorrect empty result. Only `Ready` with no entries means
+  /// there are no activity rows for this wallet's configured assets.
+  ///
+  /// `openings` are [`PreparedTransaction::output_openings`] of the spend
+  /// sent as `signature`, when the application still has it (also after a
+  /// restore); empty otherwise. Recipient-tagged dummy padding, possible on
+  /// an exact-balance private send, is `Incomplete` without them: a cold
+  /// reader cannot authenticate it as padding. Matching dummy commitments
+  /// let such a send be read. Other outputs and public settlements are
+  /// verified as usual; saved amounts are not used to infer the result, and
+  /// unmatched openings cannot hide unreadable outputs.
   ///
   /// This reads activity details; use [`Self::confirm`] to confirm a payment.
-  Future<TransactionLookup> transactionWithPrepared({
+  Future<TransactionLookup> transaction({
     required String signature,
-    required PreparedTransaction pending,
+    required List<OutputOpening> openings,
   });
 
   /// Check account owner, layout, run metadata and every expected commitment
@@ -400,7 +391,7 @@ abstract class Wallet implements RustOpaqueInterface {
 ///
 /// The optional block time is in Unix seconds. Outgoing recipients are the
 /// sorted, unique private addresses the signature's non-own output tags name,
-/// the same from every read. See [`TransactionLookup::outputs`] for public
+/// the same from every read. See [`TransactionLookup::payments`] for public
 /// destinations and individual amounts.
 ///
 /// The stable `index` is the pool's asset id (1 for SOL); together with
@@ -499,6 +490,22 @@ class CacheTarget {
           computeUnitLimit == other.computeUnitLimit;
 }
 
+@freezed
+sealed class MergeInputs with _$MergeInputs {
+  const MergeInputs._();
+
+  /// The smallest UTXOs of `mint` (SOL for `None`): at most `max` of them,
+  /// 24 when `None`, 51 at most.
+  const factory MergeInputs.smallest({String? mint, int? max}) =
+      MergeInputs_Smallest;
+
+  /// Exactly these UTXOs, in this order, each a [`SpendableUtxo::id`]: 2
+  /// to 51 of one mint. A missing or reserved one fails; nothing is
+  /// selected in its place. Save the ordered ids with the run.
+  const factory MergeInputs.exact({required List<String> ids}) =
+      MergeInputs_Exact;
+}
+
 /// An SPL mint the wallet holds, and the token program that owns it: SPL
 /// Token or Token-2022. Both base58.
 class MintConfig {
@@ -536,9 +543,9 @@ sealed class Operation with _$Operation {
     required bool createsSplInterface,
   }) = Operation_Deposit;
 
-  /// Spends private funds of one asset to `outputs`, in the order given.
-  /// Public: this account, the asset, each public output's recipient and
-  /// amount, and the Solana address each private output's UTXO is tagged
+  /// Spends private funds of one asset on `payments`, in the order given.
+  /// Public: this account, the asset, each public payment's recipient and
+  /// amount, and the Solana address each private payment's UTXO is tagged
   /// with. Hidden: the private amounts and the change.
   ///
   /// `created_token_accounts` are the public token recipients that had no
@@ -546,7 +553,7 @@ sealed class Operation with _$Operation {
   /// and the fee payer pays its rent.
   const factory Operation.spend({
     String? mint,
-    required List<Output> outputs,
+    required List<Payment> payments,
     required List<String> createdTokenAccounts,
   }) = Operation_Spend;
 
@@ -559,26 +566,6 @@ sealed class Operation with _$Operation {
   /// or any amount.
   const factory Operation.merge({String? mint, required BigInt amount}) =
       Operation_Merge;
-}
-
-@freezed
-sealed class Output with _$Output {
-  const Output._();
-
-  /// A private UTXO for a registered wallet. The amount is hidden; the
-  /// UTXO is tagged with the recipient's Solana address on chain.
-  const factory Output.private({
-    required String recipient,
-    required BigInt amount,
-  }) = Output_Private;
-
-  /// Public funds to a Solana account, tokens to its associated token
-  /// account, which the transaction creates when it does not exist.
-  /// Recipient and amount are public.
-  const factory Output.public({
-    required String recipient,
-    required BigInt amount,
-  }) = Output_Public;
 }
 
 /// One output slot of a prepared spend, in proof order, including padding.
@@ -653,6 +640,26 @@ class OutputOpening {
           ringDataHash == other.ringDataHash &&
           ringProgramId == other.ringProgramId &&
           compact == other.compact;
+}
+
+@freezed
+sealed class Payment with _$Payment {
+  const Payment._();
+
+  /// A private UTXO for a registered wallet. The amount is hidden; the
+  /// UTXO is tagged with the recipient's Solana address on chain.
+  const factory Payment.private({
+    required String recipient,
+    required BigInt amount,
+  }) = Payment_Private;
+
+  /// Public funds to a Solana account, tokens to its associated token
+  /// account, which the transaction creates when it does not exist.
+  /// Recipient and amount are public.
+  const factory Payment.public({
+    required String recipient,
+    required BigInt amount,
+  }) = Payment_Public;
 }
 
 /// The network whose signed prover policy, and SDK-pinned signers, apply.
@@ -795,7 +802,7 @@ class TokenBalance {
 /// What one signature did to the wallet.
 ///
 /// A network failure is an error, never an empty result. `Ready` carries
-/// entries and outputs, and so does `Incomplete` when it leaves out only
+/// entries and payments, and so does `Incomplete` when it leaves out only
 /// unregistered assets. Chain metadata may be available in other statuses
 /// too.
 @freezed
@@ -803,7 +810,7 @@ sealed class TransactionLookup with _$TransactionLookup {
   const factory TransactionLookup({
     required TransactionLookupStatus status,
     required List<ActivityEntry> entries,
-    required List<TransactionOutput> outputs,
+    required List<TransactionPayment> payments,
     BigInt? slot,
     PlatformInt64? blockTime,
     BigInt? fee,
@@ -825,18 +832,18 @@ enum TransactionLookupStatus {
 
   /// The transaction was found, but this SDK cannot reconstruct every
   /// wallet row from its format, ciphertexts or available RPC metadata.
-  /// No history scan is attempted. Entries and outputs are returned only
+  /// No history scan is attempted. Entries and payments are returned only
   /// when an output's asset is not in the registry: they cover the other
   /// outputs, as activity reports them.
   incomplete,
 }
 
-/// One outgoing payment, with change and padding excluded.
+/// One payment a transaction made, change and padding excluded.
 ///
-/// Private outputs and public withdrawals remain separate, even when they
+/// Private payments and public withdrawals remain separate, even when they
 /// pay the same address. An application's privacy fee is an ordinary private
-/// output to its collector; the SDK does not infer which payment is a fee.
-class TransactionOutput {
+/// payment to its collector; the SDK does not infer which payment is a fee.
+class TransactionPayment {
   /// Destination Solana address. For a public SPL withdrawal this is the
   /// settlement token account, not its owner.
   final String recipient;
@@ -848,7 +855,7 @@ class TransactionOutput {
   /// `true` for a public withdrawal, `false` for a private UTXO.
   final bool isPublic;
 
-  const TransactionOutput({
+  const TransactionPayment({
     required this.recipient,
     this.mint,
     required this.amount,
@@ -862,7 +869,7 @@ class TransactionOutput {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is TransactionOutput &&
+      other is TransactionPayment &&
           runtimeType == other.runtimeType &&
           recipient == other.recipient &&
           mint == other.mint &&
@@ -891,26 +898,6 @@ class TransportFailure {
           runtimeType == other.runtimeType &&
           message == other.message &&
           status == other.status;
-}
-
-/// What the application's transport answered: the server's response, or the
-/// failure that left none.
-class TransportOutcome {
-  final TransportResponse? response;
-  final TransportFailure? failure;
-
-  const TransportOutcome({this.response, this.failure});
-
-  @override
-  int get hashCode => response.hashCode ^ failure.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TransportOutcome &&
-          runtimeType == other.runtimeType &&
-          response == other.response &&
-          failure == other.failure;
 }
 
 /// One HTTP request of the wallet.
@@ -1141,8 +1128,8 @@ sealed class WalletError with _$WalletError implements FrbException {
   /// A spend of zero.
   const factory WalletError.amountZero() = WalletError_AmountZero;
 
-  /// A spend with no outputs.
-  const factory WalletError.noOutputs() = WalletError_NoOutputs;
+  /// A spend with no payments.
+  const factory WalletError.noPayments() = WalletError_NoPayments;
 
   /// Fewer than two UTXOs of `mint` (`None` for SOL) are free to merge on
   /// any one tree.
@@ -1171,7 +1158,7 @@ sealed class WalletError with _$WalletError implements FrbException {
   const factory WalletError.utxosReserved({required BigInt amount}) =
       WalletError_UtxosReserved;
 
-  /// `recipient` has not registered a shielded address. A public output
+  /// `recipient` has not registered a shielded address. A public payment
   /// pays it publicly.
   const factory WalletError.recipientNotRegistered({
     required String recipient,
@@ -1281,9 +1268,10 @@ sealed class WalletError with _$WalletError implements FrbException {
 
 /// The wallet's derived keys, for the application's secure storage.
 ///
-/// They open the wallet with [`Wallet::open_with_keys`] without a derivation
-/// signature. They cannot move funds, but they show the wallet's balances and
-/// history and link its spends.
+/// They open the wallet with
+/// [`Wallet::open_with_keys`](crate::Wallet::open_with_keys) without a
+/// derivation signature. They cannot move funds, but they show the wallet's
+/// balances and history and link its spends.
 ///
 /// - `viewing_private_key`: 32 bytes, the clamped X25519 secret.
 /// - `viewing_public_key`: 33 bytes, `0x04` and the X25519 u-coordinate.

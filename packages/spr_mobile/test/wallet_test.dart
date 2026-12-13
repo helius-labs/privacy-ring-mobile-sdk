@@ -7,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:spr_mobile/src/http_transport.dart';
+import 'package:spr_mobile/src/rust/third_party/spr_mobile.dart'
+    show TransportOutcome, TransportOutcome_Failure, TransportOutcome_Response;
 import 'package:spr_mobile/src/rust/third_party/spr_wallet.dart'
-    show Wallet, PreparedTransaction, TransportOutcome;
+    show Wallet, PreparedTransaction, TransportFailure;
 import 'package:spr_mobile/spr_mobile.dart';
 
 const owner = 'Owner1111111111111111111111111111111111111';
@@ -24,6 +26,12 @@ final savedKeys = WalletKeys(
   nullifierPrivateKey: Uint8List.fromList([3]),
   nullifierPublicKey: Uint8List.fromList([4]),
 );
+
+TransportResponse response(TransportOutcome outcome) =>
+    (outcome as TransportOutcome_Response).field0;
+
+TransportFailure failure(TransportOutcome outcome) =>
+    (outcome as TransportOutcome_Failure).field0;
 
 /// Declines every transaction; opening only needs the derivation message.
 class DecliningSigner extends RecordingSigner {
@@ -61,6 +69,7 @@ class FakePending implements PreparedTransaction {
     this.signers = const [owner],
     this.height = 100,
     this.operation = const Operation.registration(),
+    this.outputOpenings = const [],
     BigInt? priorityFeeLamports,
   }) : priorityFeeLamports = priorityFeeLamports ?? BigInt.zero;
 
@@ -75,7 +84,7 @@ class FakePending implements PreparedTransaction {
   final BigInt priorityFeeLamports;
 
   @override
-  List<OutputOpening> get outputs => const [];
+  final List<OutputOpening> outputOpenings;
 
   @override
   BigInt get lastValidBlockHeight => BigInt.from(height);
@@ -109,7 +118,7 @@ class FakeCachedOutput implements CachedOutput {
 
 class FakeWallet implements Wallet {
   CacheTarget? cachedTarget;
-  List<String>? cachedInputIds;
+  MergeInputs? mergeInputs;
   List<SpendableUtxo> utxos = [];
   @override
   Future<List<SpendableUtxo>> spendableUtxos() async => utxos;
@@ -118,16 +127,12 @@ class FakeWallet implements Wallet {
   @override
   Future<PreparedTransaction> prepareCachedMerge({
     required CacheTarget target,
-    String? mint,
-    int? maxInputs,
+    required MergeInputs inputs,
     BigInt? priorityFeeLamports,
-    List<String>? inputIds,
   }) async {
     cachedTarget = target;
-    cachedInputIds = inputIds;
+    mergeInputs = inputs;
     return prepareMerge(
-      mint: mint,
-      maxInputs: maxInputs,
       feePayer: target.sponsor,
       priorityFeeLamports: priorityFeeLamports,
     );
@@ -135,7 +140,7 @@ class FakeWallet implements Wallet {
 
   @override
   Future<PreparedTransaction> prepareCachedSpend({
-    required List<Output> outputs,
+    required List<Payment> payments,
     required List<CachedOutput> cachedInputs,
     String? mint,
     String? feePayer,
@@ -146,7 +151,7 @@ class FakeWallet implements Wallet {
       input.dispose(); // The bridge takes ownership, including on failures.
     }
     return prepareSpend(
-      outputs: outputs,
+      payments: payments,
       mint: mint,
       feePayer: feePayer,
       priorityFeeLamports: priorityFeeLamports,
@@ -249,28 +254,23 @@ class FakeWallet implements Wallet {
   Future<List<ActivityEntry>> activity() async => const [];
 
   final lookups = <String>[];
-  final lookupPrepared = <PreparedTransaction>[];
+  final lookupOpenings = <List<OutputOpening>>[];
   TransactionLookup lookup = TransactionLookup(
     status: TransactionLookupStatus.ready,
     entries: const [],
-    outputs: const [],
+    payments: const [],
     indexedSlot: BigInt.zero,
   );
   WalletError? lookupError;
   @override
-  Future<TransactionLookup> transaction({required String signature}) async {
+  Future<TransactionLookup> transaction({
+    required String signature,
+    required List<OutputOpening> openings,
+  }) async {
     lookups.add(signature);
+    lookupOpenings.add(openings);
     if (lookupError case final error?) throw error;
     return lookup;
-  }
-
-  @override
-  Future<TransactionLookup> transactionWithPrepared({
-    required String signature,
-    required PreparedTransaction pending,
-  }) async {
-    lookupPrepared.add(pending);
-    return transaction(signature: signature);
   }
 
   final registrationMerging = <bool?>[];
@@ -347,7 +347,7 @@ class FakeWallet implements Wallet {
 
   @override
   Future<PreparedTransaction> prepareSpend({
-    required List<Output> outputs,
+    required List<Payment> payments,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
@@ -363,7 +363,7 @@ class FakeWallet implements Wallet {
       signers: spendSigners,
       operation: Operation.spend(
         mint: mint,
-        outputs: outputs,
+        payments: payments,
         createdTokenAccounts: const [],
       ),
     );
@@ -497,8 +497,8 @@ void main() {
           recipients: ['recipient'],
         ),
       ],
-      outputs: [
-        TransactionOutput(
+      payments: [
+        TransactionPayment(
           recipient: 'recipient',
           amount: BigInt.from(20),
           isPublic: false,
@@ -509,7 +509,7 @@ void main() {
     );
     expect(lookup(), lookup());
     expect(lookup().hashCode, lookup().hashCode);
-    expect(lookup().copyWith(outputs: const []), isNot(lookup()));
+    expect(lookup().copyWith(payments: const []), isNot(lookup()));
   });
 
   test(
@@ -520,14 +520,14 @@ void main() {
         native.lookup = TransactionLookup(
           status: status,
           entries: const [],
-          outputs: status == TransactionLookupStatus.ready
+          payments: status == TransactionLookupStatus.ready
               ? [
-                  TransactionOutput(
+                  TransactionPayment(
                     recipient: 'recipient',
                     amount: BigInt.from(20),
                     isPublic: false,
                   ),
-                  TransactionOutput(
+                  TransactionPayment(
                     recipient: 'withdrawal',
                     amount: BigInt.from(30),
                     isPublic: true,
@@ -545,13 +545,22 @@ void main() {
         native.lookups,
         List.filled(TransactionLookupStatus.values.length, 'signature'),
       );
-      expect(native.lookupPrepared, isEmpty);
-      final prepared = FakePending(Uint8List.fromList([1, 2, 3]));
+      expect(native.lookupOpenings, everyElement(isEmpty));
+      final opening = OutputOpening(
+        amount: BigInt.one,
+        blinding: Uint8List(31),
+        treeId: 0,
+        compact: false,
+      );
+      final prepared = FakePending(
+        Uint8List.fromList([1, 2, 3]),
+        outputOpenings: [opening],
+      );
       expect(
         await wallet.transaction('signature', prepared: prepared),
         same(native.lookup),
       );
-      expect(native.lookupPrepared, [same(prepared)]);
+      expect(native.lookupOpenings.last, [opening]);
       native.lookupError = const WalletError.client(message: 'unavailable');
       await expectLater(
         wallet.transaction('signature'),
@@ -603,9 +612,8 @@ void main() {
       backend: opened,
     );
     final outcome = await opened.transport!(request);
-    expect(outcome.response!.status, 200);
-    expect(outcome.response!.body, [7]);
-    expect(outcome.failure, isNull);
+    expect(response(outcome).status, 200);
+    expect(response(outcome).body, [7]);
 
     final reopened = FakeBackend(FakeWallet());
     await SprWallet.openWithKeys(
@@ -638,20 +646,20 @@ void main() {
       return backend.transport!(request);
     }
 
-    final outcome = await failing(StateError('no network'));
-    expect(outcome.response, isNull);
+    final failed = failure(await failing(StateError('no network')));
     // No stack trace: the message is all the wallet gets.
-    expect(outcome.failure!.message, 'Bad state: no network');
-    expect(outcome.failure!.status, isNull);
-    expect((await failing(_Unprintable())).failure!.message, 'transport error');
+    expect(failed.message, 'Bad state: no network');
+    expect(failed.status, isNull);
+    expect(failure(await failing(_Unprintable())).message, 'transport error');
 
     // The status arrived: the wallet does not send the request again.
-    final lost = await failing(
-      const TransportResponseLost(200, 'Connection reset by peer'),
+    final lost = failure(
+      await failing(
+        const TransportResponseLost(200, 'Connection reset by peer'),
+      ),
     );
-    expect(lost.response, isNull);
-    expect(lost.failure!.message, 'Connection reset by peer');
-    expect(lost.failure!.status, 200);
+    expect(lost.message, 'Connection reset by peer');
+    expect(lost.status, 200);
   });
 
   test(
@@ -672,8 +680,7 @@ void main() {
           timeoutMs: 29000,
         ),
       );
-      expect(outcome.response, isNull);
-      expect(outcome.failure!.message, contains('closed'));
+      expect(failure(outcome).message, contains('closed'));
     },
   );
 
@@ -793,7 +800,7 @@ void main() {
         timeoutMs: 29000,
       ),
     );
-    expect(outcome.failure!.message, contains('closed'));
+    expect(failure(outcome).message, contains('closed'));
   });
 
   test('close aborts a request in flight instead of waiting for it', () async {
@@ -824,7 +831,7 @@ void main() {
     final clock = Stopwatch()..start();
     await wallet.close();
     expect(clock.elapsed, lessThan(const Duration(seconds: 5)));
-    expect((await request).failure, isNotNull);
+    expect(await request, isA<TransportOutcome_Failure>());
     await expectLater(
       running,
       throwsWalletError(const WalletError.walletClosed()),
@@ -844,7 +851,7 @@ void main() {
         timeoutMs: 29000,
       ),
     );
-    expect(outcome.failure!.message, contains('closed'));
+    expect(failure(outcome).message, contains('closed'));
   });
 
   group('HttpTransport', () {
@@ -1047,12 +1054,12 @@ void main() {
     expect(await wallet.exportKeys(), savedKeys);
     // Without a signer the application signs the prepared transactions.
     final prepared = await wallet.prepareSpend(
-      outputs: [Output.private(recipient: 'Recipient', amount: BigInt.one)],
+      payments: [Payment.private(recipient: 'Recipient', amount: BigInt.one)],
     );
     expect(prepared.signers, [owner]);
     await expectLater(
       wallet.spend(
-        outputs: [Output.private(recipient: 'Recipient', amount: BigInt.one)],
+        payments: [Payment.private(recipient: 'Recipient', amount: BigInt.one)],
       ),
       throwsStateError,
     );
@@ -1097,7 +1104,7 @@ void main() {
 
     await expectLater(
       wallet.spend(
-        outputs: [Output.private(recipient: 'Recipient', amount: BigInt.one)],
+        payments: [Payment.private(recipient: 'Recipient', amount: BigInt.one)],
       ),
       throwsA(isA<StateError>()),
     );
@@ -1105,7 +1112,7 @@ void main() {
     expect(native.submitted, isEmpty);
 
     final prepared = await wallet.prepareSpend(
-      outputs: [Output.private(recipient: 'Recipient', amount: BigInt.one)],
+      payments: [Payment.private(recipient: 'Recipient', amount: BigInt.one)],
     );
     await wallet.release(prepared);
     expect(native.released, hasLength(2));
@@ -1123,7 +1130,7 @@ void main() {
   test('refreshes the blockhash of a prepared transaction', () async {
     final (wallet, native, _, _) = await openWallet();
     final prepared = await wallet.prepareSpend(
-      outputs: [Output.private(recipient: 'Recipient', amount: BigInt.one)],
+      payments: [Payment.private(recipient: 'Recipient', amount: BigInt.one)],
     );
     expect(prepared.lastValidBlockHeight, BigInt.from(100));
 
@@ -1152,7 +1159,9 @@ void main() {
     final (wallet, native, signer, _) = await openWallet();
 
     final signature = await wallet.spend(
-      outputs: [Output.private(recipient: 'Recipient', amount: BigInt.from(5))],
+      payments: [
+        Payment.private(recipient: 'Recipient', amount: BigInt.from(5)),
+      ],
     );
 
     expect(signature, 'signature');
@@ -1160,8 +1169,8 @@ void main() {
     expect(
       signer.requests.last.$2?.operation,
       Operation.spend(
-        outputs: [
-          Output.private(recipient: 'Recipient', amount: BigInt.from(5)),
+        payments: [
+          Payment.private(recipient: 'Recipient', amount: BigInt.from(5)),
         ],
         createdTokenAccounts: const [],
       ),
@@ -1173,7 +1182,9 @@ void main() {
     final (wallet, native, signer, _) = await openWallet();
 
     final transaction = await wallet.prepareSpend(
-      outputs: [Output.private(recipient: 'Recipient', amount: BigInt.from(5))],
+      payments: [
+        Payment.private(recipient: 'Recipient', amount: BigInt.from(5)),
+      ],
       mint: 'Mint',
     );
     expect(native.events, ['spend Mint']);
@@ -1184,8 +1195,8 @@ void main() {
       (
         Operation.spend(
           mint: 'Mint',
-          outputs: [
-            Output.private(recipient: 'Recipient', amount: BigInt.from(5)),
+          payments: [
+            Payment.private(recipient: 'Recipient', amount: BigInt.from(5)),
           ],
           createdTokenAccounts: const [],
         ),
@@ -1217,14 +1228,15 @@ void main() {
         maxPriorityFeeLamports: BigInt.from(5000),
         computeUnitLimit: 400000,
       );
-      await wallet.prepareMerge(cacheTarget: target);
-      expect(native.cachedTarget, target);
-      await expectLater(
-        wallet.prepareMerge(cacheTarget: target, feePayer: 'Other'),
-        throwsA(isA<WalletError>()),
+      await wallet.prepareCachedMerge(
+        target: target,
+        inputs: const MergeInputs.smallest(),
       );
-      final outputs = [Output.public(recipient: owner, amount: BigInt.one)];
-      await wallet.prepareSpend(outputs: outputs, cachedInputs: const []);
+      expect(native.cachedTarget, target);
+      await wallet.prepareCachedSpend(
+        payments: [Payment.public(recipient: owner, amount: BigInt.one)],
+        cachedInputs: const [],
+      );
       expect(native.cachedSpendInputs, isEmpty);
       final restored = await wallet.restorePreparedTransaction('snapshot');
       expect(await wallet.exportPreparedTransaction(restored), 'snapshot');
@@ -1244,8 +1256,8 @@ void main() {
       expect(cached.isDisposed, isFalse);
       native.cacheReady = true;
       await wallet.verifyCachedOutputs([cached]);
-      await wallet.prepareSpend(
-        outputs: [Output.public(recipient: owner, amount: BigInt.one)],
+      await wallet.prepareCachedSpend(
+        payments: [Payment.public(recipient: owner, amount: BigInt.one)],
         cachedInputs: [cached],
       );
       expect(cached.isDisposed, isFalse);
@@ -1288,31 +1300,15 @@ void main() {
       native.holdBalances = Completer();
       final scan = wallet.balances();
       final ids = utxos.map((utxo) => utxo.id).toList();
-      final merge = wallet.prepareMerge(cacheTarget: target, inputIds: ids);
+      final merge = wallet.prepareCachedMerge(
+        target: target,
+        inputs: MergeInputs.exact(ids: ids),
+      );
       ids[0] = 'c' * 64;
       native.holdBalances!.complete();
       await scan;
       await merge;
-      expect(native.cachedInputIds, ['b' * 64, 'a' * 64]);
-      expect(native.merges.single.$1, isNull);
-      expect(native.merges.single.$2, isNull);
-
-      for (final request in [
-        () => wallet.prepareMerge(inputIds: ids),
-        () => wallet.prepareMerge(
-          cacheTarget: target,
-          inputIds: ids,
-          maxInputs: 2,
-        ),
-        () => wallet.prepareMerge(
-          cacheTarget: target,
-          inputIds: ids,
-          mint: 'mint',
-        ),
-      ]) {
-        await expectLater(request(), throwsA(isA<WalletError>()));
-      }
-      expect(native.merges, hasLength(1));
+      expect(native.mergeInputs, MergeInputs.exact(ids: ['b' * 64, 'a' * 64]));
     },
   );
 
@@ -1321,7 +1317,7 @@ void main() {
     native.spendSigners = const ['Backend', owner];
 
     final transaction = await wallet.prepareSpend(
-      outputs: [Output.private(recipient: 'Recipient', amount: BigInt.one)],
+      payments: [Payment.private(recipient: 'Recipient', amount: BigInt.one)],
       feePayer: 'Backend',
     );
     expect(native.spendFeePayer, 'Backend');
@@ -1359,11 +1355,11 @@ void main() {
     );
     await wallet.deposit(BigInt.one);
     await wallet.prepareSpend(
-      outputs: [Output.private(recipient: 'R', amount: BigInt.one)],
+      payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
       priorityFeeLamports: fee,
     );
     await wallet.spend(
-      outputs: [Output.private(recipient: 'R', amount: BigInt.one)],
+      payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
       priorityFeeLamports: fee,
     );
     await wallet.prepareMerging(true, priorityFeeLamports: fee);
@@ -1377,16 +1373,16 @@ void main() {
   test('a signed spend shows the signer every output in order', () async {
     final (wallet, _, signer, _) = await openWallet();
     final outputs = [
-      Output.public(recipient: 'R', amount: BigInt.one),
-      Output.private(recipient: 'Collector', amount: BigInt.two),
+      Payment.public(recipient: 'R', amount: BigInt.one),
+      Payment.private(recipient: 'Collector', amount: BigInt.two),
     ];
 
-    await wallet.spend(outputs: outputs, mint: 'Mint');
+    await wallet.spend(payments: outputs, mint: 'Mint');
     expect(
       signer.requests.last.$2?.operation,
       Operation.spend(
         mint: 'Mint',
-        outputs: outputs,
+        payments: outputs,
         createdTokenAccounts: const [],
       ),
     );
@@ -1398,7 +1394,7 @@ void main() {
 
     await expectLater(
       wallet.spend(
-        outputs: [Output.private(recipient: 'Recipient', amount: BigInt.one)],
+        payments: [Payment.private(recipient: 'Recipient', amount: BigInt.one)],
       ),
       throwsStateError,
     );
@@ -1415,7 +1411,7 @@ void main() {
 
     await expectLater(
       wallet.spend(
-        outputs: [Output.private(recipient: 'Recipient', amount: BigInt.one)],
+        payments: [Payment.private(recipient: 'Recipient', amount: BigInt.one)],
       ),
       throwsWalletError(unregistered),
     );
@@ -1466,7 +1462,7 @@ void main() {
   test('a prepare that is proving when close is called fails', () async {
     final prepares = <Future<Object?> Function(SprWallet, FakeWallet)>[
       (wallet, native) => wallet.prepareSpend(
-        outputs: [Output.private(recipient: 'R', amount: BigInt.one)],
+        payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
       ),
       (wallet, native) {
         native.status = RegistrationStatus.notRegistered;
@@ -1500,7 +1496,7 @@ void main() {
     native.holdSpend = Completer();
 
     final spend = wallet.spend(
-      outputs: [Output.private(recipient: 'R', amount: BigInt.one)],
+      payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
     );
     final queued = wallet.balances();
     await Future<void>.delayed(Duration.zero);
@@ -1537,7 +1533,7 @@ void main() {
 
     final balances = wallet.balances();
     final spend = wallet.spend(
-      outputs: [Output.private(recipient: 'R', amount: BigInt.one)],
+      payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
     );
     final deposit = wallet.deposit(BigInt.one);
     await Future<void>.delayed(Duration.zero);

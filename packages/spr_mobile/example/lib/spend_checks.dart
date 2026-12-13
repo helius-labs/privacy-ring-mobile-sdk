@@ -31,13 +31,13 @@ typedef PoseidonHash = Future<Uint8List> Function(List<Uint8List> inputs);
 /// The UI's payment request, captured before the SDK prepares a transaction.
 class SpendRequest {
   SpendRequest({
-    required List<Output> outputs,
+    required List<Payment> payments,
     this.mint,
     this.cacheAddress,
     this.cacheSlots = const [],
-  }) : outputs = List.unmodifiable(outputs);
+  }) : payments = List.unmodifiable(payments);
 
-  final List<Output> outputs;
+  final List<Payment> payments;
   final String? mint;
   final String? cacheAddress;
   final List<int> cacheSlots;
@@ -60,7 +60,7 @@ class SpendChecks {
     required String sender,
     required SpendRequest request,
   }) async {
-    _require(request.outputs.isNotEmpty, 'Missing payment request');
+    _require(request.payments.isNotEmpty, 'Missing payment request');
     final parsed = _Message.read(message);
     _require(
       parsed.signers.length == 1 && parsed.signers.single == sender,
@@ -108,16 +108,16 @@ class SpendChecks {
         nullifiers[owner] ??= await accounts.registeredNullifier(owner);
     final expected = <String, BigInt>{};
     final actual = <String, BigInt>{};
-    final public = <Output_Public>[];
-    for (final output in request.outputs) {
-      switch (output) {
-        case Output_Private(:final recipient, :final amount):
+    final public = <Payment_Public>[];
+    for (final payment in request.payments) {
+      switch (payment) {
+        case Payment_Private(:final recipient, :final amount):
           _require(amount > BigInt.zero, 'Invalid requested amount');
           await nullifier(recipient);
           expected[recipient] = (expected[recipient] ?? BigInt.zero) + amount;
-        case Output_Public():
-          _require(output.amount > BigInt.zero, 'Invalid requested amount');
-          public.add(output);
+        case Payment_Public():
+          _require(payment.amount > BigInt.zero, 'Invalid requested amount');
+          public.add(payment);
       }
     }
     await nullifier(sender);
@@ -125,7 +125,7 @@ class SpendChecks {
     var padding = false;
     var compact = false;
     for (final opening in openings) {
-      _require(opening.treeId == treeId, 'Output tree mismatch');
+      _require(opening.treeId == treeId, 'Payment tree mismatch');
       final owner = opening.ownerSigningKey;
       if (owner == null) {
         padding = true;
@@ -169,13 +169,13 @@ class SpendChecks {
         if (owner != null) {
           _require(
             listEquals(data.ownerTags[published], owner.sublist(1, 33)),
-            'Output discovery tag mismatch',
+            'Payment discovery tag mismatch',
           );
         }
         final commitment = await _commitment(opening);
         _require(
           listEquals(commitment, data.commitments[published++]),
-          'Output commitment mismatch',
+          'Payment commitment mismatch',
         );
       }
     }

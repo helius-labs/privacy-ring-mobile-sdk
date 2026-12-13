@@ -159,6 +159,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
+  MergeInputs dco_decode_box_autoadd_merge_inputs(dynamic raw);
+
+  @protected
   ProverTeeNetwork dco_decode_box_autoadd_prover_tee_network(dynamic raw);
 
   @protected
@@ -213,10 +216,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<MintConfig> dco_decode_list_mint_config(dynamic raw);
 
   @protected
-  List<Output> dco_decode_list_output(dynamic raw);
+  List<OutputOpening> dco_decode_list_output_opening(dynamic raw);
 
   @protected
-  List<OutputOpening> dco_decode_list_output_opening(dynamic raw);
+  List<Payment> dco_decode_list_payment(dynamic raw);
 
   @protected
   Uint64List dco_decode_list_prim_u_64_strict(dynamic raw);
@@ -240,7 +243,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<TokenBalance> dco_decode_list_token_balance(dynamic raw);
 
   @protected
-  List<TransactionOutput> dco_decode_list_transaction_output(dynamic raw);
+  List<TransactionPayment> dco_decode_list_transaction_payment(dynamic raw);
+
+  @protected
+  MergeInputs dco_decode_merge_inputs(dynamic raw);
 
   @protected
   MintConfig dco_decode_mint_config(dynamic raw);
@@ -273,12 +279,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProverTeeNetwork? dco_decode_opt_box_autoadd_prover_tee_network(dynamic raw);
 
   @protected
-  TransportFailure? dco_decode_opt_box_autoadd_transport_failure(dynamic raw);
-
-  @protected
-  TransportResponse? dco_decode_opt_box_autoadd_transport_response(dynamic raw);
-
-  @protected
   int? dco_decode_opt_box_autoadd_u_16(dynamic raw);
 
   @protected
@@ -288,19 +288,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
 
   @protected
-  List<String>? dco_decode_opt_list_String(dynamic raw);
-
-  @protected
   List<MintConfig>? dco_decode_opt_list_mint_config(dynamic raw);
 
   @protected
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
 
   @protected
-  Output dco_decode_output(dynamic raw);
+  OutputOpening dco_decode_output_opening(dynamic raw);
 
   @protected
-  OutputOpening dco_decode_output_opening(dynamic raw);
+  Payment dco_decode_payment(dynamic raw);
 
   @protected
   ProverTeeNetwork dco_decode_prover_tee_network(dynamic raw);
@@ -327,7 +324,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TransactionLookupStatus dco_decode_transaction_lookup_status(dynamic raw);
 
   @protected
-  TransactionOutput dco_decode_transaction_output(dynamic raw);
+  TransactionPayment dco_decode_transaction_payment(dynamic raw);
 
   @protected
   TransportFailure dco_decode_transport_failure(dynamic raw);
@@ -491,6 +488,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  MergeInputs sse_decode_box_autoadd_merge_inputs(SseDeserializer deserializer);
+
+  @protected
   ProverTeeNetwork sse_decode_box_autoadd_prover_tee_network(
     SseDeserializer deserializer,
   );
@@ -557,12 +557,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<MintConfig> sse_decode_list_mint_config(SseDeserializer deserializer);
 
   @protected
-  List<Output> sse_decode_list_output(SseDeserializer deserializer);
-
-  @protected
   List<OutputOpening> sse_decode_list_output_opening(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<Payment> sse_decode_list_payment(SseDeserializer deserializer);
 
   @protected
   Uint64List sse_decode_list_prim_u_64_strict(SseDeserializer deserializer);
@@ -592,9 +592,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  List<TransactionOutput> sse_decode_list_transaction_output(
+  List<TransactionPayment> sse_decode_list_transaction_payment(
     SseDeserializer deserializer,
   );
+
+  @protected
+  MergeInputs sse_decode_merge_inputs(SseDeserializer deserializer);
 
   @protected
   MintConfig sse_decode_mint_config(SseDeserializer deserializer);
@@ -629,16 +632,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  TransportFailure? sse_decode_opt_box_autoadd_transport_failure(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TransportResponse? sse_decode_opt_box_autoadd_transport_response(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer);
 
   @protected
@@ -646,9 +639,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
-
-  @protected
-  List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
 
   @protected
   List<MintConfig>? sse_decode_opt_list_mint_config(
@@ -659,10 +649,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
-  Output sse_decode_output(SseDeserializer deserializer);
+  OutputOpening sse_decode_output_opening(SseDeserializer deserializer);
 
   @protected
-  OutputOpening sse_decode_output_opening(SseDeserializer deserializer);
+  Payment sse_decode_payment(SseDeserializer deserializer);
 
   @protected
   ProverTeeNetwork sse_decode_prover_tee_network(SseDeserializer deserializer);
@@ -695,7 +685,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  TransactionOutput sse_decode_transaction_output(SseDeserializer deserializer);
+  TransactionPayment sse_decode_transaction_payment(
+    SseDeserializer deserializer,
+  );
 
   @protected
   TransportFailure sse_decode_transport_failure(SseDeserializer deserializer);
@@ -890,6 +882,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_merge_inputs(
+    MergeInputs self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_prover_tee_network(
     ProverTeeNetwork self,
     SseSerializer serializer,
@@ -969,13 +967,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_output(List<Output> self, SseSerializer serializer);
-
-  @protected
   void sse_encode_list_output_opening(
     List<OutputOpening> self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_list_payment(List<Payment> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_64_strict(
@@ -1017,10 +1015,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_transaction_output(
-    List<TransactionOutput> self,
+  void sse_encode_list_transaction_payment(
+    List<TransactionPayment> self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_merge_inputs(MergeInputs self, SseSerializer serializer);
 
   @protected
   void sse_encode_mint_config(MintConfig self, SseSerializer serializer);
@@ -1061,18 +1062,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_transport_failure(
-    TransportFailure? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_transport_response(
-    TransportResponse? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer);
 
   @protected
@@ -1080,9 +1069,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_list_mint_config(
@@ -1097,10 +1083,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_output(Output self, SseSerializer serializer);
+  void sse_encode_output_opening(OutputOpening self, SseSerializer serializer);
 
   @protected
-  void sse_encode_output_opening(OutputOpening self, SseSerializer serializer);
+  void sse_encode_payment(Payment self, SseSerializer serializer);
 
   @protected
   void sse_encode_prover_tee_network(
@@ -1142,8 +1128,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_transaction_output(
-    TransactionOutput self,
+  void sse_encode_transaction_payment(
+    TransactionPayment self,
     SseSerializer serializer,
   );
 

@@ -298,6 +298,310 @@ as BigInt,
 }
 
 /// @nodoc
+mixin _$MergeInputs {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MergeInputs);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'MergeInputs()';
+}
+
+
+}
+
+/// @nodoc
+class $MergeInputsCopyWith<$Res>  {
+$MergeInputsCopyWith(MergeInputs _, $Res Function(MergeInputs) __);
+}
+
+
+/// Adds pattern-matching-related methods to [MergeInputs].
+extension MergeInputsPatterns on MergeInputs {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( MergeInputs_Smallest value)?  smallest,TResult Function( MergeInputs_Exact value)?  exact,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case MergeInputs_Smallest() when smallest != null:
+return smallest(_that);case MergeInputs_Exact() when exact != null:
+return exact(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( MergeInputs_Smallest value)  smallest,required TResult Function( MergeInputs_Exact value)  exact,}){
+final _that = this;
+switch (_that) {
+case MergeInputs_Smallest():
+return smallest(_that);case MergeInputs_Exact():
+return exact(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( MergeInputs_Smallest value)?  smallest,TResult? Function( MergeInputs_Exact value)?  exact,}){
+final _that = this;
+switch (_that) {
+case MergeInputs_Smallest() when smallest != null:
+return smallest(_that);case MergeInputs_Exact() when exact != null:
+return exact(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? mint,  int? max)?  smallest,TResult Function( List<String> ids)?  exact,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case MergeInputs_Smallest() when smallest != null:
+return smallest(_that.mint,_that.max);case MergeInputs_Exact() when exact != null:
+return exact(_that.ids);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? mint,  int? max)  smallest,required TResult Function( List<String> ids)  exact,}) {final _that = this;
+switch (_that) {
+case MergeInputs_Smallest():
+return smallest(_that.mint,_that.max);case MergeInputs_Exact():
+return exact(_that.ids);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? mint,  int? max)?  smallest,TResult? Function( List<String> ids)?  exact,}) {final _that = this;
+switch (_that) {
+case MergeInputs_Smallest() when smallest != null:
+return smallest(_that.mint,_that.max);case MergeInputs_Exact() when exact != null:
+return exact(_that.ids);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class MergeInputs_Smallest extends MergeInputs {
+  const MergeInputs_Smallest({this.mint, this.max}): super._();
+  
+
+ final  String? mint;
+ final  int? max;
+
+/// Create a copy of MergeInputs
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$MergeInputs_SmallestCopyWith<MergeInputs_Smallest> get copyWith => _$MergeInputs_SmallestCopyWithImpl<MergeInputs_Smallest>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MergeInputs_Smallest&&(identical(other.mint, mint) || other.mint == mint)&&(identical(other.max, max) || other.max == max));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,mint,max);
+}
+
+@override
+String toString() {
+    return 'MergeInputs.smallest(mint: $mint, max: $max)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $MergeInputs_SmallestCopyWith<$Res> implements $MergeInputsCopyWith<$Res> {
+  factory $MergeInputs_SmallestCopyWith(MergeInputs_Smallest value, $Res Function(MergeInputs_Smallest) _then) = _$MergeInputs_SmallestCopyWithImpl;
+@useResult
+$Res call({
+ String? mint, int? max
+});
+
+
+
+
+}
+/// @nodoc
+class _$MergeInputs_SmallestCopyWithImpl<$Res>
+    implements $MergeInputs_SmallestCopyWith<$Res> {
+  _$MergeInputs_SmallestCopyWithImpl(this._self, this._then);
+
+  final MergeInputs_Smallest _self;
+  final $Res Function(MergeInputs_Smallest) _then;
+
+/// Create a copy of MergeInputs
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? mint = freezed,Object? max = freezed,}) {
+  return _then(MergeInputs_Smallest(
+mint: freezed == mint ? _self.mint : mint // ignore: cast_nullable_to_non_nullable
+as String?,max: freezed == max ? _self.max : max // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class MergeInputs_Exact extends MergeInputs {
+  const MergeInputs_Exact({required  List<String> ids}): _ids = ids,super._();
+  
+
+ final  List<String> _ids;
+ List<String> get ids {
+  if (_ids is EqualUnmodifiableListView) return _ids;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_ids);
+}
+
+
+/// Create a copy of MergeInputs
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$MergeInputs_ExactCopyWith<MergeInputs_Exact> get copyWith => _$MergeInputs_ExactCopyWithImpl<MergeInputs_Exact>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MergeInputs_Exact&&const DeepCollectionEquality().equals(other.ids, _ids));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_ids));
+}
+
+@override
+String toString() {
+    return 'MergeInputs.exact(ids: $ids)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $MergeInputs_ExactCopyWith<$Res> implements $MergeInputsCopyWith<$Res> {
+  factory $MergeInputs_ExactCopyWith(MergeInputs_Exact value, $Res Function(MergeInputs_Exact) _then) = _$MergeInputs_ExactCopyWithImpl;
+@useResult
+$Res call({
+ List<String> ids
+});
+
+
+
+
+}
+/// @nodoc
+class _$MergeInputs_ExactCopyWithImpl<$Res>
+    implements $MergeInputs_ExactCopyWith<$Res> {
+  _$MergeInputs_ExactCopyWithImpl(this._self, this._then);
+
+  final MergeInputs_Exact _self;
+  final $Res Function(MergeInputs_Exact) _then;
+
+/// Create a copy of MergeInputs
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? ids = null,}) {
+  return _then(MergeInputs_Exact(
+ids: null == ids ? _self._ids : ids // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$Operation {
 
 
@@ -414,12 +718,12 @@ return merge(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  registration,TResult Function( String? mint,  BigInt amount,  bool createsSplInterface)?  deposit,TResult Function( String? mint,  List<Output> outputs,  List<String> createdTokenAccounts)?  spend,TResult Function( bool enabled)?  merging,TResult Function( String? mint,  BigInt amount)?  merge,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  registration,TResult Function( String? mint,  BigInt amount,  bool createsSplInterface)?  deposit,TResult Function( String? mint,  List<Payment> payments,  List<String> createdTokenAccounts)?  spend,TResult Function( bool enabled)?  merging,TResult Function( String? mint,  BigInt amount)?  merge,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case Operation_Registration() when registration != null:
 return registration();case Operation_Deposit() when deposit != null:
 return deposit(_that.mint,_that.amount,_that.createsSplInterface);case Operation_Spend() when spend != null:
-return spend(_that.mint,_that.outputs,_that.createdTokenAccounts);case Operation_Merging() when merging != null:
+return spend(_that.mint,_that.payments,_that.createdTokenAccounts);case Operation_Merging() when merging != null:
 return merging(_that.enabled);case Operation_Merge() when merge != null:
 return merge(_that.mint,_that.amount);case _:
   return orElse();
@@ -439,12 +743,12 @@ return merge(_that.mint,_that.amount);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  registration,required TResult Function( String? mint,  BigInt amount,  bool createsSplInterface)  deposit,required TResult Function( String? mint,  List<Output> outputs,  List<String> createdTokenAccounts)  spend,required TResult Function( bool enabled)  merging,required TResult Function( String? mint,  BigInt amount)  merge,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  registration,required TResult Function( String? mint,  BigInt amount,  bool createsSplInterface)  deposit,required TResult Function( String? mint,  List<Payment> payments,  List<String> createdTokenAccounts)  spend,required TResult Function( bool enabled)  merging,required TResult Function( String? mint,  BigInt amount)  merge,}) {final _that = this;
 switch (_that) {
 case Operation_Registration():
 return registration();case Operation_Deposit():
 return deposit(_that.mint,_that.amount,_that.createsSplInterface);case Operation_Spend():
-return spend(_that.mint,_that.outputs,_that.createdTokenAccounts);case Operation_Merging():
+return spend(_that.mint,_that.payments,_that.createdTokenAccounts);case Operation_Merging():
 return merging(_that.enabled);case Operation_Merge():
 return merge(_that.mint,_that.amount);}
 }
@@ -460,12 +764,12 @@ return merge(_that.mint,_that.amount);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  registration,TResult? Function( String? mint,  BigInt amount,  bool createsSplInterface)?  deposit,TResult? Function( String? mint,  List<Output> outputs,  List<String> createdTokenAccounts)?  spend,TResult? Function( bool enabled)?  merging,TResult? Function( String? mint,  BigInt amount)?  merge,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  registration,TResult? Function( String? mint,  BigInt amount,  bool createsSplInterface)?  deposit,TResult? Function( String? mint,  List<Payment> payments,  List<String> createdTokenAccounts)?  spend,TResult? Function( bool enabled)?  merging,TResult? Function( String? mint,  BigInt amount)?  merge,}) {final _that = this;
 switch (_that) {
 case Operation_Registration() when registration != null:
 return registration();case Operation_Deposit() when deposit != null:
 return deposit(_that.mint,_that.amount,_that.createsSplInterface);case Operation_Spend() when spend != null:
-return spend(_that.mint,_that.outputs,_that.createdTokenAccounts);case Operation_Merging() when merging != null:
+return spend(_that.mint,_that.payments,_that.createdTokenAccounts);case Operation_Merging() when merging != null:
 return merging(_that.enabled);case Operation_Merge() when merge != null:
 return merge(_that.mint,_that.amount);case _:
   return null;
@@ -583,15 +887,15 @@ as bool,
 
 
 class Operation_Spend extends Operation {
-  const Operation_Spend({this.mint, required  List<Output> outputs, required  List<String> createdTokenAccounts}): _outputs = outputs,_createdTokenAccounts = createdTokenAccounts,super._();
+  const Operation_Spend({this.mint, required  List<Payment> payments, required  List<String> createdTokenAccounts}): _payments = payments,_createdTokenAccounts = createdTokenAccounts,super._();
   
 
  final  String? mint;
- final  List<Output> _outputs;
- List<Output> get outputs {
-  if (_outputs is EqualUnmodifiableListView) return _outputs;
+ final  List<Payment> _payments;
+ List<Payment> get payments {
+  if (_payments is EqualUnmodifiableListView) return _payments;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_outputs);
+  return EqualUnmodifiableListView(_payments);
 }
 
  final  List<String> _createdTokenAccounts;
@@ -612,18 +916,18 @@ $Operation_SpendCopyWith<Operation_Spend> get copyWith => _$Operation_SpendCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is Operation_Spend&&(identical(other.mint, mint) || other.mint == mint)&&const DeepCollectionEquality().equals(other.outputs, _outputs)&&const DeepCollectionEquality().equals(other.createdTokenAccounts, _createdTokenAccounts));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Operation_Spend&&(identical(other.mint, mint) || other.mint == mint)&&const DeepCollectionEquality().equals(other.payments, _payments)&&const DeepCollectionEquality().equals(other.createdTokenAccounts, _createdTokenAccounts));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,mint,const DeepCollectionEquality().hash(_outputs),const DeepCollectionEquality().hash(_createdTokenAccounts));
+    return Object.hash(runtimeType,mint,const DeepCollectionEquality().hash(_payments),const DeepCollectionEquality().hash(_createdTokenAccounts));
 }
 
 @override
 String toString() {
-    return 'Operation.spend(mint: $mint, outputs: $outputs, createdTokenAccounts: $createdTokenAccounts)';
+    return 'Operation.spend(mint: $mint, payments: $payments, createdTokenAccounts: $createdTokenAccounts)';
 }
 
 
@@ -634,7 +938,7 @@ abstract mixin class $Operation_SpendCopyWith<$Res> implements $OperationCopyWit
   factory $Operation_SpendCopyWith(Operation_Spend value, $Res Function(Operation_Spend) _then) = _$Operation_SpendCopyWithImpl;
 @useResult
 $Res call({
- String? mint, List<Output> outputs, List<String> createdTokenAccounts
+ String? mint, List<Payment> payments, List<String> createdTokenAccounts
 });
 
 
@@ -651,11 +955,11 @@ class _$Operation_SpendCopyWithImpl<$Res>
 
 /// Create a copy of Operation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? mint = freezed,Object? outputs = null,Object? createdTokenAccounts = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? mint = freezed,Object? payments = null,Object? createdTokenAccounts = null,}) {
   return _then(Operation_Spend(
 mint: freezed == mint ? _self.mint : mint // ignore: cast_nullable_to_non_nullable
-as String?,outputs: null == outputs ? _self._outputs : outputs // ignore: cast_nullable_to_non_nullable
-as List<Output>,createdTokenAccounts: null == createdTokenAccounts ? _self._createdTokenAccounts : createdTokenAccounts // ignore: cast_nullable_to_non_nullable
+as String?,payments: null == payments ? _self._payments : payments // ignore: cast_nullable_to_non_nullable
+as List<Payment>,createdTokenAccounts: null == createdTokenAccounts ? _self._createdTokenAccounts : createdTokenAccounts // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }
@@ -802,42 +1106,42 @@ as BigInt,
 }
 
 /// @nodoc
-mixin _$Output {
+mixin _$Payment {
 
  String get recipient; BigInt get amount;
-/// Create a copy of Output
+/// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$OutputCopyWith<Output> get copyWith => _$OutputCopyWithImpl<Output>(this as Output, _$identity);
+$PaymentCopyWith<Payment> get copyWith => _$PaymentCopyWithImpl<Payment>(this as Payment, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as Output;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Output&&(identical(other.recipient, _this.recipient) || other.recipient == _this.recipient)&&(identical(other.amount, _this.amount) || other.amount == _this.amount));
+  final _this = this as Payment;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Payment&&(identical(other.recipient, _this.recipient) || other.recipient == _this.recipient)&&(identical(other.amount, _this.amount) || other.amount == _this.amount));
 }
 
 
 @override
 int get hashCode {
-  final _this = this as Output;
+  final _this = this as Payment;
   return Object.hash(runtimeType,_this.recipient,_this.amount);
 }
 
 @override
 String toString() {
-  final _this = this as Output;
-  return 'Output(recipient: ${_this.recipient}, amount: ${_this.amount})';
+  final _this = this as Payment;
+  return 'Payment(recipient: ${_this.recipient}, amount: ${_this.amount})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $OutputCopyWith<$Res>  {
-  factory $OutputCopyWith(Output value, $Res Function(Output) _then) = _$OutputCopyWithImpl;
+abstract mixin class $PaymentCopyWith<$Res>  {
+  factory $PaymentCopyWith(Payment value, $Res Function(Payment) _then) = _$PaymentCopyWithImpl;
 @useResult
 $Res call({
  String recipient, BigInt amount
@@ -848,14 +1152,14 @@ $Res call({
 
 }
 /// @nodoc
-class _$OutputCopyWithImpl<$Res>
-    implements $OutputCopyWith<$Res> {
-  _$OutputCopyWithImpl(this._self, this._then);
+class _$PaymentCopyWithImpl<$Res>
+    implements $PaymentCopyWith<$Res> {
+  _$PaymentCopyWithImpl(this._self, this._then);
 
-  final Output _self;
-  final $Res Function(Output) _then;
+  final Payment _self;
+  final $Res Function(Payment) _then;
 
-/// Create a copy of Output
+/// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? recipient = null,Object? amount = null,}) {
   return _then(_self.copyWith(
@@ -868,8 +1172,8 @@ as BigInt,
 }
 
 
-/// Adds pattern-matching-related methods to [Output].
-extension OutputPatterns on Output {
+/// Adds pattern-matching-related methods to [Payment].
+extension PaymentPatterns on Payment {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -882,11 +1186,11 @@ extension OutputPatterns on Output {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( Output_Private value)?  private,TResult Function( Output_Public value)?  public,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( Payment_Private value)?  private,TResult Function( Payment_Public value)?  public,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case Output_Private() when private != null:
-return private(_that);case Output_Public() when public != null:
+case Payment_Private() when private != null:
+return private(_that);case Payment_Public() when public != null:
 return public(_that);case _:
   return orElse();
 
@@ -905,11 +1209,11 @@ return public(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( Output_Private value)  private,required TResult Function( Output_Public value)  public,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( Payment_Private value)  private,required TResult Function( Payment_Public value)  public,}){
 final _that = this;
 switch (_that) {
-case Output_Private():
-return private(_that);case Output_Public():
+case Payment_Private():
+return private(_that);case Payment_Public():
 return public(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -924,11 +1228,11 @@ return public(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( Output_Private value)?  private,TResult? Function( Output_Public value)?  public,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( Payment_Private value)?  private,TResult? Function( Payment_Public value)?  public,}){
 final _that = this;
 switch (_that) {
-case Output_Private() when private != null:
-return private(_that);case Output_Public() when public != null:
+case Payment_Private() when private != null:
+return private(_that);case Payment_Public() when public != null:
 return public(_that);case _:
   return null;
 
@@ -948,8 +1252,8 @@ return public(_that);case _:
 
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String recipient,  BigInt amount)?  private,TResult Function( String recipient,  BigInt amount)?  public,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case Output_Private() when private != null:
-return private(_that.recipient,_that.amount);case Output_Public() when public != null:
+case Payment_Private() when private != null:
+return private(_that.recipient,_that.amount);case Payment_Public() when public != null:
 return public(_that.recipient,_that.amount);case _:
   return orElse();
 
@@ -970,8 +1274,8 @@ return public(_that.recipient,_that.amount);case _:
 
 @optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String recipient,  BigInt amount)  private,required TResult Function( String recipient,  BigInt amount)  public,}) {final _that = this;
 switch (_that) {
-case Output_Private():
-return private(_that.recipient,_that.amount);case Output_Public():
+case Payment_Private():
+return private(_that.recipient,_that.amount);case Payment_Public():
 return public(_that.recipient,_that.amount);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -988,8 +1292,8 @@ return public(_that.recipient,_that.amount);}
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String recipient,  BigInt amount)?  private,TResult? Function( String recipient,  BigInt amount)?  public,}) {final _that = this;
 switch (_that) {
-case Output_Private() when private != null:
-return private(_that.recipient,_that.amount);case Output_Public() when public != null:
+case Payment_Private() when private != null:
+return private(_that.recipient,_that.amount);case Payment_Public() when public != null:
 return public(_that.recipient,_that.amount);case _:
   return null;
 
@@ -1001,24 +1305,24 @@ return public(_that.recipient,_that.amount);case _:
 /// @nodoc
 
 
-class Output_Private extends Output {
-  const Output_Private({required this.recipient, required this.amount}): super._();
+class Payment_Private extends Payment {
+  const Payment_Private({required this.recipient, required this.amount}): super._();
   
 
 @override final  String recipient;
 @override final  BigInt amount;
 
-/// Create a copy of Output
+/// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$Output_PrivateCopyWith<Output_Private> get copyWith => _$Output_PrivateCopyWithImpl<Output_Private>(this, _$identity);
+$Payment_PrivateCopyWith<Payment_Private> get copyWith => _$Payment_PrivateCopyWithImpl<Payment_Private>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is Output_Private&&(identical(other.recipient, recipient) || other.recipient == recipient)&&(identical(other.amount, amount) || other.amount == amount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Payment_Private&&(identical(other.recipient, recipient) || other.recipient == recipient)&&(identical(other.amount, amount) || other.amount == amount));
 }
 
 
@@ -1029,15 +1333,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'Output.private(recipient: $recipient, amount: $amount)';
+    return 'Payment.private(recipient: $recipient, amount: $amount)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $Output_PrivateCopyWith<$Res> implements $OutputCopyWith<$Res> {
-  factory $Output_PrivateCopyWith(Output_Private value, $Res Function(Output_Private) _then) = _$Output_PrivateCopyWithImpl;
+abstract mixin class $Payment_PrivateCopyWith<$Res> implements $PaymentCopyWith<$Res> {
+  factory $Payment_PrivateCopyWith(Payment_Private value, $Res Function(Payment_Private) _then) = _$Payment_PrivateCopyWithImpl;
 @override @useResult
 $Res call({
  String recipient, BigInt amount
@@ -1048,17 +1352,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$Output_PrivateCopyWithImpl<$Res>
-    implements $Output_PrivateCopyWith<$Res> {
-  _$Output_PrivateCopyWithImpl(this._self, this._then);
+class _$Payment_PrivateCopyWithImpl<$Res>
+    implements $Payment_PrivateCopyWith<$Res> {
+  _$Payment_PrivateCopyWithImpl(this._self, this._then);
 
-  final Output_Private _self;
-  final $Res Function(Output_Private) _then;
+  final Payment_Private _self;
+  final $Res Function(Payment_Private) _then;
 
-/// Create a copy of Output
+/// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? recipient = null,Object? amount = null,}) {
-  return _then(Output_Private(
+  return _then(Payment_Private(
 recipient: null == recipient ? _self.recipient : recipient // ignore: cast_nullable_to_non_nullable
 as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as BigInt,
@@ -1071,24 +1375,24 @@ as BigInt,
 /// @nodoc
 
 
-class Output_Public extends Output {
-  const Output_Public({required this.recipient, required this.amount}): super._();
+class Payment_Public extends Payment {
+  const Payment_Public({required this.recipient, required this.amount}): super._();
   
 
 @override final  String recipient;
 @override final  BigInt amount;
 
-/// Create a copy of Output
+/// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$Output_PublicCopyWith<Output_Public> get copyWith => _$Output_PublicCopyWithImpl<Output_Public>(this, _$identity);
+$Payment_PublicCopyWith<Payment_Public> get copyWith => _$Payment_PublicCopyWithImpl<Payment_Public>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is Output_Public&&(identical(other.recipient, recipient) || other.recipient == recipient)&&(identical(other.amount, amount) || other.amount == amount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Payment_Public&&(identical(other.recipient, recipient) || other.recipient == recipient)&&(identical(other.amount, amount) || other.amount == amount));
 }
 
 
@@ -1099,15 +1403,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'Output.public(recipient: $recipient, amount: $amount)';
+    return 'Payment.public(recipient: $recipient, amount: $amount)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $Output_PublicCopyWith<$Res> implements $OutputCopyWith<$Res> {
-  factory $Output_PublicCopyWith(Output_Public value, $Res Function(Output_Public) _then) = _$Output_PublicCopyWithImpl;
+abstract mixin class $Payment_PublicCopyWith<$Res> implements $PaymentCopyWith<$Res> {
+  factory $Payment_PublicCopyWith(Payment_Public value, $Res Function(Payment_Public) _then) = _$Payment_PublicCopyWithImpl;
 @override @useResult
 $Res call({
  String recipient, BigInt amount
@@ -1118,17 +1422,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$Output_PublicCopyWithImpl<$Res>
-    implements $Output_PublicCopyWith<$Res> {
-  _$Output_PublicCopyWithImpl(this._self, this._then);
+class _$Payment_PublicCopyWithImpl<$Res>
+    implements $Payment_PublicCopyWith<$Res> {
+  _$Payment_PublicCopyWithImpl(this._self, this._then);
 
-  final Output_Public _self;
-  final $Res Function(Output_Public) _then;
+  final Payment_Public _self;
+  final $Res Function(Payment_Public) _then;
 
-/// Create a copy of Output
+/// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? recipient = null,Object? amount = null,}) {
-  return _then(Output_Public(
+  return _then(Payment_Public(
 recipient: null == recipient ? _self.recipient : recipient // ignore: cast_nullable_to_non_nullable
 as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as BigInt,
@@ -1141,7 +1445,7 @@ as BigInt,
 /// @nodoc
 mixin _$TransactionLookup {
 
- TransactionLookupStatus get status; List<ActivityEntry> get entries; List<TransactionOutput> get outputs; BigInt? get slot; PlatformInt64? get blockTime; BigInt? get fee; BigInt get indexedSlot;
+ TransactionLookupStatus get status; List<ActivityEntry> get entries; List<TransactionPayment> get payments; BigInt? get slot; PlatformInt64? get blockTime; BigInt? get fee; BigInt get indexedSlot;
 /// Create a copy of TransactionLookup
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1153,20 +1457,20 @@ $TransactionLookupCopyWith<TransactionLookup> get copyWith => _$TransactionLooku
 @override
 bool operator ==(Object other) {
   final _this = this as TransactionLookup;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionLookup&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.entries, _this.entries)&&const DeepCollectionEquality().equals(other.outputs, _this.outputs)&&(identical(other.slot, _this.slot) || other.slot == _this.slot)&&(identical(other.blockTime, _this.blockTime) || other.blockTime == _this.blockTime)&&(identical(other.fee, _this.fee) || other.fee == _this.fee)&&(identical(other.indexedSlot, _this.indexedSlot) || other.indexedSlot == _this.indexedSlot));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionLookup&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.entries, _this.entries)&&const DeepCollectionEquality().equals(other.payments, _this.payments)&&(identical(other.slot, _this.slot) || other.slot == _this.slot)&&(identical(other.blockTime, _this.blockTime) || other.blockTime == _this.blockTime)&&(identical(other.fee, _this.fee) || other.fee == _this.fee)&&(identical(other.indexedSlot, _this.indexedSlot) || other.indexedSlot == _this.indexedSlot));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TransactionLookup;
-  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.entries),const DeepCollectionEquality().hash(_this.outputs),_this.slot,_this.blockTime,_this.fee,_this.indexedSlot);
+  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.entries),const DeepCollectionEquality().hash(_this.payments),_this.slot,_this.blockTime,_this.fee,_this.indexedSlot);
 }
 
 @override
 String toString() {
   final _this = this as TransactionLookup;
-  return 'TransactionLookup(status: ${_this.status}, entries: ${_this.entries}, outputs: ${_this.outputs}, slot: ${_this.slot}, blockTime: ${_this.blockTime}, fee: ${_this.fee}, indexedSlot: ${_this.indexedSlot})';
+  return 'TransactionLookup(status: ${_this.status}, entries: ${_this.entries}, payments: ${_this.payments}, slot: ${_this.slot}, blockTime: ${_this.blockTime}, fee: ${_this.fee}, indexedSlot: ${_this.indexedSlot})';
 }
 
 
@@ -1177,7 +1481,7 @@ abstract mixin class $TransactionLookupCopyWith<$Res>  {
   factory $TransactionLookupCopyWith(TransactionLookup value, $Res Function(TransactionLookup) _then) = _$TransactionLookupCopyWithImpl;
 @useResult
 $Res call({
- TransactionLookupStatus status, List<ActivityEntry> entries, List<TransactionOutput> outputs, BigInt? slot, PlatformInt64? blockTime, BigInt? fee, BigInt indexedSlot
+ TransactionLookupStatus status, List<ActivityEntry> entries, List<TransactionPayment> payments, BigInt? slot, PlatformInt64? blockTime, BigInt? fee, BigInt indexedSlot
 });
 
 
@@ -1194,12 +1498,12 @@ class _$TransactionLookupCopyWithImpl<$Res>
 
 /// Create a copy of TransactionLookup
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? entries = null,Object? outputs = null,Object? slot = freezed,Object? blockTime = freezed,Object? fee = freezed,Object? indexedSlot = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? entries = null,Object? payments = null,Object? slot = freezed,Object? blockTime = freezed,Object? fee = freezed,Object? indexedSlot = null,}) {
   return _then(TransactionLookup(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as TransactionLookupStatus,entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
-as List<ActivityEntry>,outputs: null == outputs ? _self.outputs : outputs // ignore: cast_nullable_to_non_nullable
-as List<TransactionOutput>,slot: freezed == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
+as List<ActivityEntry>,payments: null == payments ? _self.payments : payments // ignore: cast_nullable_to_non_nullable
+as List<TransactionPayment>,slot: freezed == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
 as BigInt?,blockTime: freezed == blockTime ? _self.blockTime : blockTime // ignore: cast_nullable_to_non_nullable
 as PlatformInt64?,fee: freezed == fee ? _self.fee : fee // ignore: cast_nullable_to_non_nullable
 as BigInt?,indexedSlot: null == indexedSlot ? _self.indexedSlot : indexedSlot // ignore: cast_nullable_to_non_nullable
@@ -1285,10 +1589,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TransactionLookupStatus status,  List<ActivityEntry> entries,  List<TransactionOutput> outputs,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TransactionLookupStatus status,  List<ActivityEntry> entries,  List<TransactionPayment> payments,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransactionLookup() when $default != null:
-return $default(_that.status,_that.entries,_that.outputs,_that.slot,_that.blockTime,_that.fee,_that.indexedSlot);case _:
+return $default(_that.status,_that.entries,_that.payments,_that.slot,_that.blockTime,_that.fee,_that.indexedSlot);case _:
   return orElse();
 
 }
@@ -1306,10 +1610,10 @@ return $default(_that.status,_that.entries,_that.outputs,_that.slot,_that.blockT
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TransactionLookupStatus status,  List<ActivityEntry> entries,  List<TransactionOutput> outputs,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TransactionLookupStatus status,  List<ActivityEntry> entries,  List<TransactionPayment> payments,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)  $default,) {final _that = this;
 switch (_that) {
 case _TransactionLookup():
-return $default(_that.status,_that.entries,_that.outputs,_that.slot,_that.blockTime,_that.fee,_that.indexedSlot);}
+return $default(_that.status,_that.entries,_that.payments,_that.slot,_that.blockTime,_that.fee,_that.indexedSlot);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1323,10 +1627,10 @@ return $default(_that.status,_that.entries,_that.outputs,_that.slot,_that.blockT
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TransactionLookupStatus status,  List<ActivityEntry> entries,  List<TransactionOutput> outputs,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TransactionLookupStatus status,  List<ActivityEntry> entries,  List<TransactionPayment> payments,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)?  $default,) {final _that = this;
 switch (_that) {
 case _TransactionLookup() when $default != null:
-return $default(_that.status,_that.entries,_that.outputs,_that.slot,_that.blockTime,_that.fee,_that.indexedSlot);case _:
+return $default(_that.status,_that.entries,_that.payments,_that.slot,_that.blockTime,_that.fee,_that.indexedSlot);case _:
   return null;
 
 }
@@ -1338,7 +1642,7 @@ return $default(_that.status,_that.entries,_that.outputs,_that.slot,_that.blockT
 
 
 class _TransactionLookup implements TransactionLookup {
-  const _TransactionLookup({required this.status, required  List<ActivityEntry> entries, required  List<TransactionOutput> outputs, this.slot, this.blockTime, this.fee, required this.indexedSlot}): _entries = entries,_outputs = outputs;
+  const _TransactionLookup({required this.status, required  List<ActivityEntry> entries, required  List<TransactionPayment> payments, this.slot, this.blockTime, this.fee, required this.indexedSlot}): _entries = entries,_payments = payments;
   
 
 @override final  TransactionLookupStatus status;
@@ -1349,11 +1653,11 @@ class _TransactionLookup implements TransactionLookup {
   return EqualUnmodifiableListView(_entries);
 }
 
- final  List<TransactionOutput> _outputs;
-@override List<TransactionOutput> get outputs {
-  if (_outputs is EqualUnmodifiableListView) return _outputs;
+ final  List<TransactionPayment> _payments;
+@override List<TransactionPayment> get payments {
+  if (_payments is EqualUnmodifiableListView) return _payments;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_outputs);
+  return EqualUnmodifiableListView(_payments);
 }
 
 @override final  BigInt? slot;
@@ -1371,18 +1675,18 @@ _$TransactionLookupCopyWith<_TransactionLookup> get copyWith => __$TransactionLo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionLookup&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.entries, _entries)&&const DeepCollectionEquality().equals(other.outputs, _outputs)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.blockTime, blockTime) || other.blockTime == blockTime)&&(identical(other.fee, fee) || other.fee == fee)&&(identical(other.indexedSlot, indexedSlot) || other.indexedSlot == indexedSlot));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionLookup&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.entries, _entries)&&const DeepCollectionEquality().equals(other.payments, _payments)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.blockTime, blockTime) || other.blockTime == blockTime)&&(identical(other.fee, fee) || other.fee == fee)&&(identical(other.indexedSlot, indexedSlot) || other.indexedSlot == indexedSlot));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_entries),const DeepCollectionEquality().hash(_outputs),slot,blockTime,fee,indexedSlot);
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_entries),const DeepCollectionEquality().hash(_payments),slot,blockTime,fee,indexedSlot);
 }
 
 @override
 String toString() {
-    return 'TransactionLookup(status: $status, entries: $entries, outputs: $outputs, slot: $slot, blockTime: $blockTime, fee: $fee, indexedSlot: $indexedSlot)';
+    return 'TransactionLookup(status: $status, entries: $entries, payments: $payments, slot: $slot, blockTime: $blockTime, fee: $fee, indexedSlot: $indexedSlot)';
 }
 
 
@@ -1393,7 +1697,7 @@ abstract mixin class _$TransactionLookupCopyWith<$Res> implements $TransactionLo
   factory _$TransactionLookupCopyWith(_TransactionLookup value, $Res Function(_TransactionLookup) _then) = __$TransactionLookupCopyWithImpl;
 @override @useResult
 $Res call({
- TransactionLookupStatus status, List<ActivityEntry> entries, List<TransactionOutput> outputs, BigInt? slot, PlatformInt64? blockTime, BigInt? fee, BigInt indexedSlot
+ TransactionLookupStatus status, List<ActivityEntry> entries, List<TransactionPayment> payments, BigInt? slot, PlatformInt64? blockTime, BigInt? fee, BigInt indexedSlot
 });
 
 
@@ -1410,12 +1714,12 @@ class __$TransactionLookupCopyWithImpl<$Res>
 
 /// Create a copy of TransactionLookup
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? entries = null,Object? outputs = null,Object? slot = freezed,Object? blockTime = freezed,Object? fee = freezed,Object? indexedSlot = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? entries = null,Object? payments = null,Object? slot = freezed,Object? blockTime = freezed,Object? fee = freezed,Object? indexedSlot = null,}) {
   return _then(_TransactionLookup(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as TransactionLookupStatus,entries: null == entries ? _self._entries : entries // ignore: cast_nullable_to_non_nullable
-as List<ActivityEntry>,outputs: null == outputs ? _self._outputs : outputs // ignore: cast_nullable_to_non_nullable
-as List<TransactionOutput>,slot: freezed == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
+as List<ActivityEntry>,payments: null == payments ? _self._payments : payments // ignore: cast_nullable_to_non_nullable
+as List<TransactionPayment>,slot: freezed == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
 as BigInt?,blockTime: freezed == blockTime ? _self.blockTime : blockTime // ignore: cast_nullable_to_non_nullable
 as PlatformInt64?,fee: freezed == fee ? _self.fee : fee // ignore: cast_nullable_to_non_nullable
 as BigInt?,indexedSlot: null == indexedSlot ? _self.indexedSlot : indexedSlot // ignore: cast_nullable_to_non_nullable
@@ -1470,15 +1774,15 @@ extension WalletErrorPatterns on WalletError {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( WalletError_InsufficientPrivateBalance value)?  insufficientPrivateBalance,TResult Function( WalletError_MergeRequired value)?  mergeRequired,TResult Function( WalletError_TooManyInputTrees value)?  tooManyInputTrees,TResult Function( WalletError_AmountZero value)?  amountZero,TResult Function( WalletError_NoOutputs value)?  noOutputs,TResult Function( WalletError_NothingToMerge value)?  nothingToMerge,TResult Function( WalletError_MergingDisabled value)?  mergingDisabled,TResult Function( WalletError_IndexerBehind value)?  indexerBehind,TResult Function( WalletError_UtxosAlreadySpent value)?  utxosAlreadySpent,TResult Function( WalletError_UtxosReserved value)?  utxosReserved,TResult Function( WalletError_RecipientNotRegistered value)?  recipientNotRegistered,TResult Function( WalletError_RegistrationConflict value)?  registrationConflict,TResult Function( WalletError_AssetNotSupported value)?  assetNotSupported,TResult Function( WalletError_MintNotConfigured value)?  mintNotConfigured,TResult Function( WalletError_InvalidMint value)?  invalidMint,TResult Function( WalletError_InvalidTokenProgram value)?  invalidTokenProgram,TResult Function( WalletError_InvalidPubkey value)?  invalidPubkey,TResult Function( WalletError_InvalidMaxSpendInputs value)?  invalidMaxSpendInputs,TResult Function( WalletError_InvalidDerivationSignature value)?  invalidDerivationSignature,TResult Function( WalletError_InvalidWalletKeys value)?  invalidWalletKeys,TResult Function( WalletError_SignatureInvalid value)?  signatureInvalid,TResult Function( WalletError_SignatureCountMismatch value)?  signatureCountMismatch,TResult Function( WalletError_TransactionOutcomeUnknown value)?  transactionOutcomeUnknown,TResult Function( WalletError_TransactionNotIndexed value)?  transactionNotIndexed,TResult Function( WalletError_ProverPolicyMissing value)?  proverPolicyMissing,TResult Function( WalletError_ProofMalformed value)?  proofMalformed,TResult Function( WalletError_ProofInvalid value)?  proofInvalid,TResult Function( WalletError_WalletClosed value)?  walletClosed,TResult Function( WalletError_Client value)?  client,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( WalletError_InsufficientPrivateBalance value)?  insufficientPrivateBalance,TResult Function( WalletError_MergeRequired value)?  mergeRequired,TResult Function( WalletError_TooManyInputTrees value)?  tooManyInputTrees,TResult Function( WalletError_AmountZero value)?  amountZero,TResult Function( WalletError_NoPayments value)?  noPayments,TResult Function( WalletError_NothingToMerge value)?  nothingToMerge,TResult Function( WalletError_MergingDisabled value)?  mergingDisabled,TResult Function( WalletError_IndexerBehind value)?  indexerBehind,TResult Function( WalletError_UtxosAlreadySpent value)?  utxosAlreadySpent,TResult Function( WalletError_UtxosReserved value)?  utxosReserved,TResult Function( WalletError_RecipientNotRegistered value)?  recipientNotRegistered,TResult Function( WalletError_RegistrationConflict value)?  registrationConflict,TResult Function( WalletError_AssetNotSupported value)?  assetNotSupported,TResult Function( WalletError_MintNotConfigured value)?  mintNotConfigured,TResult Function( WalletError_InvalidMint value)?  invalidMint,TResult Function( WalletError_InvalidTokenProgram value)?  invalidTokenProgram,TResult Function( WalletError_InvalidPubkey value)?  invalidPubkey,TResult Function( WalletError_InvalidMaxSpendInputs value)?  invalidMaxSpendInputs,TResult Function( WalletError_InvalidDerivationSignature value)?  invalidDerivationSignature,TResult Function( WalletError_InvalidWalletKeys value)?  invalidWalletKeys,TResult Function( WalletError_SignatureInvalid value)?  signatureInvalid,TResult Function( WalletError_SignatureCountMismatch value)?  signatureCountMismatch,TResult Function( WalletError_TransactionOutcomeUnknown value)?  transactionOutcomeUnknown,TResult Function( WalletError_TransactionNotIndexed value)?  transactionNotIndexed,TResult Function( WalletError_ProverPolicyMissing value)?  proverPolicyMissing,TResult Function( WalletError_ProofMalformed value)?  proofMalformed,TResult Function( WalletError_ProofInvalid value)?  proofInvalid,TResult Function( WalletError_WalletClosed value)?  walletClosed,TResult Function( WalletError_Client value)?  client,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance() when insufficientPrivateBalance != null:
 return insufficientPrivateBalance(_that);case WalletError_MergeRequired() when mergeRequired != null:
 return mergeRequired(_that);case WalletError_TooManyInputTrees() when tooManyInputTrees != null:
 return tooManyInputTrees(_that);case WalletError_AmountZero() when amountZero != null:
-return amountZero(_that);case WalletError_NoOutputs() when noOutputs != null:
-return noOutputs(_that);case WalletError_NothingToMerge() when nothingToMerge != null:
+return amountZero(_that);case WalletError_NoPayments() when noPayments != null:
+return noPayments(_that);case WalletError_NothingToMerge() when nothingToMerge != null:
 return nothingToMerge(_that);case WalletError_MergingDisabled() when mergingDisabled != null:
 return mergingDisabled(_that);case WalletError_IndexerBehind() when indexerBehind != null:
 return indexerBehind(_that);case WalletError_UtxosAlreadySpent() when utxosAlreadySpent != null:
@@ -1520,15 +1824,15 @@ return client(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( WalletError_InsufficientPrivateBalance value)  insufficientPrivateBalance,required TResult Function( WalletError_MergeRequired value)  mergeRequired,required TResult Function( WalletError_TooManyInputTrees value)  tooManyInputTrees,required TResult Function( WalletError_AmountZero value)  amountZero,required TResult Function( WalletError_NoOutputs value)  noOutputs,required TResult Function( WalletError_NothingToMerge value)  nothingToMerge,required TResult Function( WalletError_MergingDisabled value)  mergingDisabled,required TResult Function( WalletError_IndexerBehind value)  indexerBehind,required TResult Function( WalletError_UtxosAlreadySpent value)  utxosAlreadySpent,required TResult Function( WalletError_UtxosReserved value)  utxosReserved,required TResult Function( WalletError_RecipientNotRegistered value)  recipientNotRegistered,required TResult Function( WalletError_RegistrationConflict value)  registrationConflict,required TResult Function( WalletError_AssetNotSupported value)  assetNotSupported,required TResult Function( WalletError_MintNotConfigured value)  mintNotConfigured,required TResult Function( WalletError_InvalidMint value)  invalidMint,required TResult Function( WalletError_InvalidTokenProgram value)  invalidTokenProgram,required TResult Function( WalletError_InvalidPubkey value)  invalidPubkey,required TResult Function( WalletError_InvalidMaxSpendInputs value)  invalidMaxSpendInputs,required TResult Function( WalletError_InvalidDerivationSignature value)  invalidDerivationSignature,required TResult Function( WalletError_InvalidWalletKeys value)  invalidWalletKeys,required TResult Function( WalletError_SignatureInvalid value)  signatureInvalid,required TResult Function( WalletError_SignatureCountMismatch value)  signatureCountMismatch,required TResult Function( WalletError_TransactionOutcomeUnknown value)  transactionOutcomeUnknown,required TResult Function( WalletError_TransactionNotIndexed value)  transactionNotIndexed,required TResult Function( WalletError_ProverPolicyMissing value)  proverPolicyMissing,required TResult Function( WalletError_ProofMalformed value)  proofMalformed,required TResult Function( WalletError_ProofInvalid value)  proofInvalid,required TResult Function( WalletError_WalletClosed value)  walletClosed,required TResult Function( WalletError_Client value)  client,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( WalletError_InsufficientPrivateBalance value)  insufficientPrivateBalance,required TResult Function( WalletError_MergeRequired value)  mergeRequired,required TResult Function( WalletError_TooManyInputTrees value)  tooManyInputTrees,required TResult Function( WalletError_AmountZero value)  amountZero,required TResult Function( WalletError_NoPayments value)  noPayments,required TResult Function( WalletError_NothingToMerge value)  nothingToMerge,required TResult Function( WalletError_MergingDisabled value)  mergingDisabled,required TResult Function( WalletError_IndexerBehind value)  indexerBehind,required TResult Function( WalletError_UtxosAlreadySpent value)  utxosAlreadySpent,required TResult Function( WalletError_UtxosReserved value)  utxosReserved,required TResult Function( WalletError_RecipientNotRegistered value)  recipientNotRegistered,required TResult Function( WalletError_RegistrationConflict value)  registrationConflict,required TResult Function( WalletError_AssetNotSupported value)  assetNotSupported,required TResult Function( WalletError_MintNotConfigured value)  mintNotConfigured,required TResult Function( WalletError_InvalidMint value)  invalidMint,required TResult Function( WalletError_InvalidTokenProgram value)  invalidTokenProgram,required TResult Function( WalletError_InvalidPubkey value)  invalidPubkey,required TResult Function( WalletError_InvalidMaxSpendInputs value)  invalidMaxSpendInputs,required TResult Function( WalletError_InvalidDerivationSignature value)  invalidDerivationSignature,required TResult Function( WalletError_InvalidWalletKeys value)  invalidWalletKeys,required TResult Function( WalletError_SignatureInvalid value)  signatureInvalid,required TResult Function( WalletError_SignatureCountMismatch value)  signatureCountMismatch,required TResult Function( WalletError_TransactionOutcomeUnknown value)  transactionOutcomeUnknown,required TResult Function( WalletError_TransactionNotIndexed value)  transactionNotIndexed,required TResult Function( WalletError_ProverPolicyMissing value)  proverPolicyMissing,required TResult Function( WalletError_ProofMalformed value)  proofMalformed,required TResult Function( WalletError_ProofInvalid value)  proofInvalid,required TResult Function( WalletError_WalletClosed value)  walletClosed,required TResult Function( WalletError_Client value)  client,}){
 final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance():
 return insufficientPrivateBalance(_that);case WalletError_MergeRequired():
 return mergeRequired(_that);case WalletError_TooManyInputTrees():
 return tooManyInputTrees(_that);case WalletError_AmountZero():
-return amountZero(_that);case WalletError_NoOutputs():
-return noOutputs(_that);case WalletError_NothingToMerge():
+return amountZero(_that);case WalletError_NoPayments():
+return noPayments(_that);case WalletError_NothingToMerge():
 return nothingToMerge(_that);case WalletError_MergingDisabled():
 return mergingDisabled(_that);case WalletError_IndexerBehind():
 return indexerBehind(_that);case WalletError_UtxosAlreadySpent():
@@ -1566,15 +1870,15 @@ return client(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( WalletError_InsufficientPrivateBalance value)?  insufficientPrivateBalance,TResult? Function( WalletError_MergeRequired value)?  mergeRequired,TResult? Function( WalletError_TooManyInputTrees value)?  tooManyInputTrees,TResult? Function( WalletError_AmountZero value)?  amountZero,TResult? Function( WalletError_NoOutputs value)?  noOutputs,TResult? Function( WalletError_NothingToMerge value)?  nothingToMerge,TResult? Function( WalletError_MergingDisabled value)?  mergingDisabled,TResult? Function( WalletError_IndexerBehind value)?  indexerBehind,TResult? Function( WalletError_UtxosAlreadySpent value)?  utxosAlreadySpent,TResult? Function( WalletError_UtxosReserved value)?  utxosReserved,TResult? Function( WalletError_RecipientNotRegistered value)?  recipientNotRegistered,TResult? Function( WalletError_RegistrationConflict value)?  registrationConflict,TResult? Function( WalletError_AssetNotSupported value)?  assetNotSupported,TResult? Function( WalletError_MintNotConfigured value)?  mintNotConfigured,TResult? Function( WalletError_InvalidMint value)?  invalidMint,TResult? Function( WalletError_InvalidTokenProgram value)?  invalidTokenProgram,TResult? Function( WalletError_InvalidPubkey value)?  invalidPubkey,TResult? Function( WalletError_InvalidMaxSpendInputs value)?  invalidMaxSpendInputs,TResult? Function( WalletError_InvalidDerivationSignature value)?  invalidDerivationSignature,TResult? Function( WalletError_InvalidWalletKeys value)?  invalidWalletKeys,TResult? Function( WalletError_SignatureInvalid value)?  signatureInvalid,TResult? Function( WalletError_SignatureCountMismatch value)?  signatureCountMismatch,TResult? Function( WalletError_TransactionOutcomeUnknown value)?  transactionOutcomeUnknown,TResult? Function( WalletError_TransactionNotIndexed value)?  transactionNotIndexed,TResult? Function( WalletError_ProverPolicyMissing value)?  proverPolicyMissing,TResult? Function( WalletError_ProofMalformed value)?  proofMalformed,TResult? Function( WalletError_ProofInvalid value)?  proofInvalid,TResult? Function( WalletError_WalletClosed value)?  walletClosed,TResult? Function( WalletError_Client value)?  client,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( WalletError_InsufficientPrivateBalance value)?  insufficientPrivateBalance,TResult? Function( WalletError_MergeRequired value)?  mergeRequired,TResult? Function( WalletError_TooManyInputTrees value)?  tooManyInputTrees,TResult? Function( WalletError_AmountZero value)?  amountZero,TResult? Function( WalletError_NoPayments value)?  noPayments,TResult? Function( WalletError_NothingToMerge value)?  nothingToMerge,TResult? Function( WalletError_MergingDisabled value)?  mergingDisabled,TResult? Function( WalletError_IndexerBehind value)?  indexerBehind,TResult? Function( WalletError_UtxosAlreadySpent value)?  utxosAlreadySpent,TResult? Function( WalletError_UtxosReserved value)?  utxosReserved,TResult? Function( WalletError_RecipientNotRegistered value)?  recipientNotRegistered,TResult? Function( WalletError_RegistrationConflict value)?  registrationConflict,TResult? Function( WalletError_AssetNotSupported value)?  assetNotSupported,TResult? Function( WalletError_MintNotConfigured value)?  mintNotConfigured,TResult? Function( WalletError_InvalidMint value)?  invalidMint,TResult? Function( WalletError_InvalidTokenProgram value)?  invalidTokenProgram,TResult? Function( WalletError_InvalidPubkey value)?  invalidPubkey,TResult? Function( WalletError_InvalidMaxSpendInputs value)?  invalidMaxSpendInputs,TResult? Function( WalletError_InvalidDerivationSignature value)?  invalidDerivationSignature,TResult? Function( WalletError_InvalidWalletKeys value)?  invalidWalletKeys,TResult? Function( WalletError_SignatureInvalid value)?  signatureInvalid,TResult? Function( WalletError_SignatureCountMismatch value)?  signatureCountMismatch,TResult? Function( WalletError_TransactionOutcomeUnknown value)?  transactionOutcomeUnknown,TResult? Function( WalletError_TransactionNotIndexed value)?  transactionNotIndexed,TResult? Function( WalletError_ProverPolicyMissing value)?  proverPolicyMissing,TResult? Function( WalletError_ProofMalformed value)?  proofMalformed,TResult? Function( WalletError_ProofInvalid value)?  proofInvalid,TResult? Function( WalletError_WalletClosed value)?  walletClosed,TResult? Function( WalletError_Client value)?  client,}){
 final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance() when insufficientPrivateBalance != null:
 return insufficientPrivateBalance(_that);case WalletError_MergeRequired() when mergeRequired != null:
 return mergeRequired(_that);case WalletError_TooManyInputTrees() when tooManyInputTrees != null:
 return tooManyInputTrees(_that);case WalletError_AmountZero() when amountZero != null:
-return amountZero(_that);case WalletError_NoOutputs() when noOutputs != null:
-return noOutputs(_that);case WalletError_NothingToMerge() when nothingToMerge != null:
+return amountZero(_that);case WalletError_NoPayments() when noPayments != null:
+return noPayments(_that);case WalletError_NothingToMerge() when nothingToMerge != null:
 return nothingToMerge(_that);case WalletError_MergingDisabled() when mergingDisabled != null:
 return mergingDisabled(_that);case WalletError_IndexerBehind() when indexerBehind != null:
 return indexerBehind(_that);case WalletError_UtxosAlreadySpent() when utxosAlreadySpent != null:
@@ -1615,14 +1919,14 @@ return client(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( BigInt requested,  BigInt available)?  insufficientPrivateBalance,TResult Function( BigInt amount,  BigInt maxInputs)?  mergeRequired,TResult Function( BigInt trees,  BigInt maxTrees)?  tooManyInputTrees,TResult Function()?  amountZero,TResult Function()?  noOutputs,TResult Function( String? mint)?  nothingToMerge,TResult Function()?  mergingDisabled,TResult Function( BigInt indexerSlot,  BigInt rpcSlot)?  indexerBehind,TResult Function()?  utxosAlreadySpent,TResult Function( BigInt amount)?  utxosReserved,TResult Function( String recipient)?  recipientNotRegistered,TResult Function( String owner)?  registrationConflict,TResult Function( String mint)?  assetNotSupported,TResult Function( String mint)?  mintNotConfigured,TResult Function( String mint)?  invalidMint,TResult Function( String mint,  String tokenProgram)?  invalidTokenProgram,TResult Function( String value)?  invalidPubkey,TResult Function( BigInt maxInputs,  BigInt limit)?  invalidMaxSpendInputs,TResult Function()?  invalidDerivationSignature,TResult Function()?  invalidWalletKeys,TResult Function()?  signatureInvalid,TResult Function( BigInt expected,  BigInt got)?  signatureCountMismatch,TResult Function( String signature,  String message)?  transactionOutcomeUnknown,TResult Function( String signature,  String message)?  transactionNotIndexed,TResult Function()?  proverPolicyMissing,TResult Function()?  proofMalformed,TResult Function()?  proofInvalid,TResult Function()?  walletClosed,TResult Function( String message)?  client,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( BigInt requested,  BigInt available)?  insufficientPrivateBalance,TResult Function( BigInt amount,  BigInt maxInputs)?  mergeRequired,TResult Function( BigInt trees,  BigInt maxTrees)?  tooManyInputTrees,TResult Function()?  amountZero,TResult Function()?  noPayments,TResult Function( String? mint)?  nothingToMerge,TResult Function()?  mergingDisabled,TResult Function( BigInt indexerSlot,  BigInt rpcSlot)?  indexerBehind,TResult Function()?  utxosAlreadySpent,TResult Function( BigInt amount)?  utxosReserved,TResult Function( String recipient)?  recipientNotRegistered,TResult Function( String owner)?  registrationConflict,TResult Function( String mint)?  assetNotSupported,TResult Function( String mint)?  mintNotConfigured,TResult Function( String mint)?  invalidMint,TResult Function( String mint,  String tokenProgram)?  invalidTokenProgram,TResult Function( String value)?  invalidPubkey,TResult Function( BigInt maxInputs,  BigInt limit)?  invalidMaxSpendInputs,TResult Function()?  invalidDerivationSignature,TResult Function()?  invalidWalletKeys,TResult Function()?  signatureInvalid,TResult Function( BigInt expected,  BigInt got)?  signatureCountMismatch,TResult Function( String signature,  String message)?  transactionOutcomeUnknown,TResult Function( String signature,  String message)?  transactionNotIndexed,TResult Function()?  proverPolicyMissing,TResult Function()?  proofMalformed,TResult Function()?  proofInvalid,TResult Function()?  walletClosed,TResult Function( String message)?  client,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance() when insufficientPrivateBalance != null:
 return insufficientPrivateBalance(_that.requested,_that.available);case WalletError_MergeRequired() when mergeRequired != null:
 return mergeRequired(_that.amount,_that.maxInputs);case WalletError_TooManyInputTrees() when tooManyInputTrees != null:
 return tooManyInputTrees(_that.trees,_that.maxTrees);case WalletError_AmountZero() when amountZero != null:
-return amountZero();case WalletError_NoOutputs() when noOutputs != null:
-return noOutputs();case WalletError_NothingToMerge() when nothingToMerge != null:
+return amountZero();case WalletError_NoPayments() when noPayments != null:
+return noPayments();case WalletError_NothingToMerge() when nothingToMerge != null:
 return nothingToMerge(_that.mint);case WalletError_MergingDisabled() when mergingDisabled != null:
 return mergingDisabled();case WalletError_IndexerBehind() when indexerBehind != null:
 return indexerBehind(_that.indexerSlot,_that.rpcSlot);case WalletError_UtxosAlreadySpent() when utxosAlreadySpent != null:
@@ -1664,14 +1968,14 @@ return client(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( BigInt requested,  BigInt available)  insufficientPrivateBalance,required TResult Function( BigInt amount,  BigInt maxInputs)  mergeRequired,required TResult Function( BigInt trees,  BigInt maxTrees)  tooManyInputTrees,required TResult Function()  amountZero,required TResult Function()  noOutputs,required TResult Function( String? mint)  nothingToMerge,required TResult Function()  mergingDisabled,required TResult Function( BigInt indexerSlot,  BigInt rpcSlot)  indexerBehind,required TResult Function()  utxosAlreadySpent,required TResult Function( BigInt amount)  utxosReserved,required TResult Function( String recipient)  recipientNotRegistered,required TResult Function( String owner)  registrationConflict,required TResult Function( String mint)  assetNotSupported,required TResult Function( String mint)  mintNotConfigured,required TResult Function( String mint)  invalidMint,required TResult Function( String mint,  String tokenProgram)  invalidTokenProgram,required TResult Function( String value)  invalidPubkey,required TResult Function( BigInt maxInputs,  BigInt limit)  invalidMaxSpendInputs,required TResult Function()  invalidDerivationSignature,required TResult Function()  invalidWalletKeys,required TResult Function()  signatureInvalid,required TResult Function( BigInt expected,  BigInt got)  signatureCountMismatch,required TResult Function( String signature,  String message)  transactionOutcomeUnknown,required TResult Function( String signature,  String message)  transactionNotIndexed,required TResult Function()  proverPolicyMissing,required TResult Function()  proofMalformed,required TResult Function()  proofInvalid,required TResult Function()  walletClosed,required TResult Function( String message)  client,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( BigInt requested,  BigInt available)  insufficientPrivateBalance,required TResult Function( BigInt amount,  BigInt maxInputs)  mergeRequired,required TResult Function( BigInt trees,  BigInt maxTrees)  tooManyInputTrees,required TResult Function()  amountZero,required TResult Function()  noPayments,required TResult Function( String? mint)  nothingToMerge,required TResult Function()  mergingDisabled,required TResult Function( BigInt indexerSlot,  BigInt rpcSlot)  indexerBehind,required TResult Function()  utxosAlreadySpent,required TResult Function( BigInt amount)  utxosReserved,required TResult Function( String recipient)  recipientNotRegistered,required TResult Function( String owner)  registrationConflict,required TResult Function( String mint)  assetNotSupported,required TResult Function( String mint)  mintNotConfigured,required TResult Function( String mint)  invalidMint,required TResult Function( String mint,  String tokenProgram)  invalidTokenProgram,required TResult Function( String value)  invalidPubkey,required TResult Function( BigInt maxInputs,  BigInt limit)  invalidMaxSpendInputs,required TResult Function()  invalidDerivationSignature,required TResult Function()  invalidWalletKeys,required TResult Function()  signatureInvalid,required TResult Function( BigInt expected,  BigInt got)  signatureCountMismatch,required TResult Function( String signature,  String message)  transactionOutcomeUnknown,required TResult Function( String signature,  String message)  transactionNotIndexed,required TResult Function()  proverPolicyMissing,required TResult Function()  proofMalformed,required TResult Function()  proofInvalid,required TResult Function()  walletClosed,required TResult Function( String message)  client,}) {final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance():
 return insufficientPrivateBalance(_that.requested,_that.available);case WalletError_MergeRequired():
 return mergeRequired(_that.amount,_that.maxInputs);case WalletError_TooManyInputTrees():
 return tooManyInputTrees(_that.trees,_that.maxTrees);case WalletError_AmountZero():
-return amountZero();case WalletError_NoOutputs():
-return noOutputs();case WalletError_NothingToMerge():
+return amountZero();case WalletError_NoPayments():
+return noPayments();case WalletError_NothingToMerge():
 return nothingToMerge(_that.mint);case WalletError_MergingDisabled():
 return mergingDisabled();case WalletError_IndexerBehind():
 return indexerBehind(_that.indexerSlot,_that.rpcSlot);case WalletError_UtxosAlreadySpent():
@@ -1709,14 +2013,14 @@ return client(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( BigInt requested,  BigInt available)?  insufficientPrivateBalance,TResult? Function( BigInt amount,  BigInt maxInputs)?  mergeRequired,TResult? Function( BigInt trees,  BigInt maxTrees)?  tooManyInputTrees,TResult? Function()?  amountZero,TResult? Function()?  noOutputs,TResult? Function( String? mint)?  nothingToMerge,TResult? Function()?  mergingDisabled,TResult? Function( BigInt indexerSlot,  BigInt rpcSlot)?  indexerBehind,TResult? Function()?  utxosAlreadySpent,TResult? Function( BigInt amount)?  utxosReserved,TResult? Function( String recipient)?  recipientNotRegistered,TResult? Function( String owner)?  registrationConflict,TResult? Function( String mint)?  assetNotSupported,TResult? Function( String mint)?  mintNotConfigured,TResult? Function( String mint)?  invalidMint,TResult? Function( String mint,  String tokenProgram)?  invalidTokenProgram,TResult? Function( String value)?  invalidPubkey,TResult? Function( BigInt maxInputs,  BigInt limit)?  invalidMaxSpendInputs,TResult? Function()?  invalidDerivationSignature,TResult? Function()?  invalidWalletKeys,TResult? Function()?  signatureInvalid,TResult? Function( BigInt expected,  BigInt got)?  signatureCountMismatch,TResult? Function( String signature,  String message)?  transactionOutcomeUnknown,TResult? Function( String signature,  String message)?  transactionNotIndexed,TResult? Function()?  proverPolicyMissing,TResult? Function()?  proofMalformed,TResult? Function()?  proofInvalid,TResult? Function()?  walletClosed,TResult? Function( String message)?  client,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( BigInt requested,  BigInt available)?  insufficientPrivateBalance,TResult? Function( BigInt amount,  BigInt maxInputs)?  mergeRequired,TResult? Function( BigInt trees,  BigInt maxTrees)?  tooManyInputTrees,TResult? Function()?  amountZero,TResult? Function()?  noPayments,TResult? Function( String? mint)?  nothingToMerge,TResult? Function()?  mergingDisabled,TResult? Function( BigInt indexerSlot,  BigInt rpcSlot)?  indexerBehind,TResult? Function()?  utxosAlreadySpent,TResult? Function( BigInt amount)?  utxosReserved,TResult? Function( String recipient)?  recipientNotRegistered,TResult? Function( String owner)?  registrationConflict,TResult? Function( String mint)?  assetNotSupported,TResult? Function( String mint)?  mintNotConfigured,TResult? Function( String mint)?  invalidMint,TResult? Function( String mint,  String tokenProgram)?  invalidTokenProgram,TResult? Function( String value)?  invalidPubkey,TResult? Function( BigInt maxInputs,  BigInt limit)?  invalidMaxSpendInputs,TResult? Function()?  invalidDerivationSignature,TResult? Function()?  invalidWalletKeys,TResult? Function()?  signatureInvalid,TResult? Function( BigInt expected,  BigInt got)?  signatureCountMismatch,TResult? Function( String signature,  String message)?  transactionOutcomeUnknown,TResult? Function( String signature,  String message)?  transactionNotIndexed,TResult? Function()?  proverPolicyMissing,TResult? Function()?  proofMalformed,TResult? Function()?  proofInvalid,TResult? Function()?  walletClosed,TResult? Function( String message)?  client,}) {final _that = this;
 switch (_that) {
 case WalletError_InsufficientPrivateBalance() when insufficientPrivateBalance != null:
 return insufficientPrivateBalance(_that.requested,_that.available);case WalletError_MergeRequired() when mergeRequired != null:
 return mergeRequired(_that.amount,_that.maxInputs);case WalletError_TooManyInputTrees() when tooManyInputTrees != null:
 return tooManyInputTrees(_that.trees,_that.maxTrees);case WalletError_AmountZero() when amountZero != null:
-return amountZero();case WalletError_NoOutputs() when noOutputs != null:
-return noOutputs();case WalletError_NothingToMerge() when nothingToMerge != null:
+return amountZero();case WalletError_NoPayments() when noPayments != null:
+return noPayments();case WalletError_NothingToMerge() when nothingToMerge != null:
 return nothingToMerge(_that.mint);case WalletError_MergingDisabled() when mergingDisabled != null:
 return mergingDisabled();case WalletError_IndexerBehind() when indexerBehind != null:
 return indexerBehind(_that.indexerSlot,_that.rpcSlot);case WalletError_UtxosAlreadySpent() when utxosAlreadySpent != null:
@@ -1993,8 +2297,8 @@ String toString() {
 /// @nodoc
 
 
-class WalletError_NoOutputs extends WalletError {
-  const WalletError_NoOutputs(): super._();
+class WalletError_NoPayments extends WalletError {
+  const WalletError_NoPayments(): super._();
   
 
 
@@ -2004,7 +2308,7 @@ class WalletError_NoOutputs extends WalletError {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_NoOutputs);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WalletError_NoPayments);
 }
 
 
@@ -2013,7 +2317,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'WalletError.noOutputs()';
+    return 'WalletError.noPayments()';
 }
 
 

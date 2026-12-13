@@ -289,8 +289,8 @@ class _WalletScreenState extends State<WalletScreen> {
     final mint = _asset.mint;
     // The application's fee is one more private output, to its collector, in
     // the same proof: the payment and the fee land together or not at all.
-    Output? fee(BigInt units) => demoFee(units) > BigInt.zero
-        ? Output.private(
+    Payment? fee(BigInt units) => demoFee(units) > BigInt.zero
+        ? Payment.private(
             recipient: demoFeeCollector.publicKey,
             amount: demoFee(units),
           )
@@ -313,8 +313,8 @@ class _WalletScreenState extends State<WalletScreen> {
         run: (units, recipient) => switch (action) {
           WalletAction.send => signer.spend(
             wallet,
-            outputs: [
-              Output.private(recipient: recipient!, amount: units),
+            payments: [
+              Payment.private(recipient: recipient!, amount: units),
               ?fee(units),
             ],
             mint: mint,
@@ -324,8 +324,8 @@ class _WalletScreenState extends State<WalletScreen> {
           // this account's holds the demo token already.
           WalletAction.unshield => signer.spend(
             wallet,
-            outputs: [
-              Output.public(recipient: recipient!, amount: units),
+            payments: [
+              Payment.public(recipient: recipient!, amount: units),
               ?fee(units),
             ],
             mint: mint,

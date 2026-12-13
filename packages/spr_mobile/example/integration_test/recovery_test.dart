@@ -56,8 +56,8 @@ void main() {
 
   Future<PreparedTransaction> payItself(SprWallet wallet) =>
       wallet.prepareSpend(
-        outputs: [
-          Output.private(recipient: _account.publicKey, amount: _amount),
+        payments: [
+          Payment.private(recipient: _account.publicKey, amount: _amount),
         ],
       );
 

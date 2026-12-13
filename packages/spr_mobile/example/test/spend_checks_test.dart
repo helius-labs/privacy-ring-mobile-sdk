@@ -85,18 +85,18 @@ SpendRequest request(Map example, {int amount = 100, String? recipient}) =>
       mint: example['mint'] as String?,
       cacheAddress: example['cacheAddress'] as String?,
       cacheSlots: (example['cacheSlots'] as List?)?.cast<int>() ?? const [],
-      outputs: [
+      payments: [
         if (example['withdraw'] as bool)
-          Output.public(
+          Payment.public(
             recipient: recipient ?? fixture['recipient'] as String,
             amount: BigInt.from(amount),
           )
         else
-          Output.private(
+          Payment.private(
             recipient: recipient ?? fixture['recipient'] as String,
             amount: BigInt.from(amount),
           ),
-        Output.private(
+        Payment.private(
           recipient: fixture['collector'] as String,
           amount: BigInt.from(5),
         ),
@@ -182,7 +182,7 @@ class Pending implements PreparedTransaction {
   @override
   Uint8List get message => bytes(example['message']);
   @override
-  List<OutputOpening> get outputs => openings(example);
+  List<OutputOpening> get outputOpenings => openings(example);
   @override
   List<String> get signers => [fixture['sender'] as String];
   @override
@@ -218,7 +218,7 @@ class Backend implements WalletBackend, native.Wallet {
   Future<String> shieldedAddress() async => 'unused';
   @override
   Future<PreparedTransaction> prepareSpend({
-    required List<Output> outputs,
+    required List<Payment> payments,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
@@ -254,15 +254,15 @@ void main() {
     final c = cases.firstWhere((c) => c['cacheAddress'] != null);
     final wanted = request(c);
     for (final altered in [
-      SpendRequest(outputs: wanted.outputs, mint: wanted.mint),
+      SpendRequest(payments: wanted.payments, mint: wanted.mint),
       SpendRequest(
-        outputs: wanted.outputs,
+        payments: wanted.payments,
         mint: wanted.mint,
         cacheAddress: fixture['sender'] as String,
         cacheSlots: wanted.cacheSlots,
       ),
       SpendRequest(
-        outputs: wanted.outputs,
+        payments: wanted.payments,
         mint: wanted.mint,
         cacheAddress: wanted.cacheAddress,
         cacheSlots: [0, 1],
@@ -294,7 +294,10 @@ void main() {
       );
       addTearDown(wallet.close);
       final wanted = request(example);
-      expect(await signer.spend(wallet, outputs: wanted.outputs), 'submitted');
+      expect(
+        await signer.spend(wallet, payments: wanted.payments),
+        'submitted',
+      );
       expect(
         await Ed25519().verify(
           bytes(example['message']),
@@ -332,14 +335,14 @@ void main() {
       );
       addTearDown(wallet.close);
       await expectLater(
-        signer.spend(wallet, outputs: request(example, amount: 101).outputs),
+        signer.spend(wallet, payments: request(example, amount: 101).payments),
         throwsStateError,
       );
       expect(backend.signature, isNull);
       expect(backend.released, isTrue);
       // The failed request is cleared: the next approved request may proceed.
       expect(
-        await signer.spend(wallet, outputs: request(example).outputs),
+        await signer.spend(wallet, payments: request(example).payments),
         'submitted',
       );
     },
@@ -493,7 +496,7 @@ void main() {
       ),
       throwsStateError,
     );
-    final noFee = SpendRequest(outputs: [request(example).outputs.first]);
+    final noFee = SpendRequest(payments: [request(example).payments.first]);
     await expectLater(verify(example, wanted: noFee), throwsStateError);
   });
 

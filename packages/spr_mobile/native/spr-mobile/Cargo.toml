@@ -17,7 +17,7 @@ flutter = ["dep:mopro-ffi", "mopro-ffi/flutter"]
 [dependencies]
 flutter_rust_bridge = "=2.11.1"
 mopro-ffi = { git = "https://github.com/sergeytimoshin/mopro", rev = "c1071f96fa5a28dca8e567dd3944331047450a2b", optional = true }
-spr-wallet = { git = "https://github.com/helius-labs/privacy-rings", rev = "4407c22040caf75e5761eb2eb0d0ba61307a8323", features = ["frb"] }
+spr-wallet = { git = "https://github.com/helius-labs/privacy-rings", rev = "ff40c97972c5cd57a0dbbb79a34b970a39c63ab9", features = ["frb"] }
 
 [[bin]]
 name = "flutter"

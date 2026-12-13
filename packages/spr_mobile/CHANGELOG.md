@@ -9,13 +9,13 @@ Unreleased.
 
 * Add `spendableUtxos()` with stable commitment IDs, mint, amount, tree ID and
   merge eligibility, excluding zero-value and reserved UTXOs.
-* Add exact ordered `inputIds` to `prepareMerge(cacheTarget: ...)`. Infer the
-  mint and reject missing, reserved, duplicate or incompatible inputs without
-  replacements. The sponsored example persists every round's IDs before merging
+* Add `MergeInputs.exact(ids: ...)` to `prepareCachedMerge`: exactly these
+  UTXOs, in order. Infer the mint and reject missing, reserved, duplicate or
+  incompatible inputs without replacements. The sponsored example persists every round's IDs before merging
   so new arrivals and restarts cannot change the plan.
 
 * Return `blockTime` (Unix seconds) and `fee` (network fee in lamports) from
-  transaction lookup's existing RPC response. `outputs` lists each outgoing
+  transaction lookup's existing RPC response. `payments` lists each outgoing
   private payment and public withdrawal separately, with recipient, mint,
   amount and `isPublic`, excluding change and padding. `TransactionLookup`
   compares by value.
@@ -26,10 +26,10 @@ Unreleased.
   tags need no extra RPC reads. The existing per-asset rows and their
   identities are preserved.
 
-* The native wallet is the `spr-wallet` crate of privacy-rings. The Dart API
-  is the same, except that `ActivityEntry.recipients` and
-  `TransactionLookup.outputs` are required constructor parameters.
-* Pin privacy-rings `4407c22` (SDK 0.10.0). Transact and merge instructions
+* The native wallet is the `spr-wallet` crate of privacy-rings.
+  `ActivityEntry.recipients` and `TransactionLookup.payments` are required
+  constructor parameters.
+* Pin privacy-rings `ff40c97` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, then
@@ -60,8 +60,8 @@ Unreleased.
 * Add `prepareRegistration(enableMerging: true)` to register and select
   `PoseidonCtrV1` in the same message. The default remains register-only.
 
-* Add sponsored cache merges: `prepareMerge(cacheTarget: ...)` builds unsigned
-  CreateCache + MergeTransact; `prepareSpend(cachedInputs: ...)` consumes verified
+* Add sponsored cache merges: `prepareCachedMerge` builds unsigned
+  CreateCache + MergeTransact; `prepareCachedSpend` consumes verified
   cache slots. The sponsor signs merges and the user signs
   the final payment. Both paths enforce the supplied priority fee cap.
 * Add wallet-authenticated prepared-transaction export/restore, retaining cache
@@ -138,15 +138,15 @@ Unreleased.
   `unresolvedAssets` lists asset ids and mints that remain unresolved after
   refreshing the pool's registrations. Their UTXOs are excluded from balances
   and history, so non-empty lists mean the portfolio is incomplete.
-* `spend` / `prepareSpend` take `outputs` of one asset, proved together in
-  one transaction: `Output.private`, a UTXO for a registered wallet with its
+* `spend` / `prepareSpend` take `payments` of one asset, proved together in
+  one transaction: `Payment.private`, a UTXO for a registered wallet with its
   amount hidden and the UTXO tagged with the recipient's Solana address on
-  chain, and `Output.public`, funds to a Solana account with recipient and
+  chain, and `Payment.public`, funds to a Solana account with recipient and
   amount public, tokens to its associated token account, which the spend
   creates when it does not exist, the fee payer paying its rent. The
   application's fee is one more private output to its registered collector.
-  `Operation_Spend` lists the outputs in order and the recipients whose
-  token account it creates. An empty list fails with `WalletError.noOutputs`.
+  `Operation_Spend` lists the payments in order and the recipients whose
+  token account it creates. An empty list fails with `WalletError.noPayments`.
 * `prepareRegistration`, `prepareDeposit`, `prepareSpend`, `submit` and
   `confirm` for applications that sign and send transactions themselves.
   `feePayer` lets another account pay the network fee of a spend.

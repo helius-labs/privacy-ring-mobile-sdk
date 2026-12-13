@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `4407c22040caf75e5761eb2eb0d0ba61307a8323`
+This SDK pins privacy-rings source `ff40c97972c5cd57a0dbbb79a34b970a39c63ab9`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -123,25 +123,25 @@ final wallet = await SprWallet.open(
 await wallet.register();               // once, so others can pay this wallet
 await wallet.deposit(BigInt.from(500000000));
 await wallet.spend(
-  outputs: [Output.private(recipient: registeredAccount, amount: BigInt.from(100000000))],
+  payments: [Payment.private(recipient: registeredAccount, amount: BigInt.from(100000000))],
 );
 ```
 
-- **Outputs**: a spend takes one or more outputs of one asset and proves them
-  together, in one transaction. `Output.private` is a UTXO for a registered
-  account; `Output.public` moves funds to a Solana account, tokens to its
+- **Payments**: a spend makes one or more payments of one asset and proves them
+  together, in one transaction. `Payment.private` is a UTXO for a registered
+  account; `Payment.public` moves funds to a Solana account, tokens to its
   associated token account. Your application's own fee is one more private
   output, to its registered collector, on a private send and on a withdrawal
   alike:
 
   ```dart
-  await wallet.spend(outputs: [
-    Output.private(recipient: registeredAccount, amount: amount),
-    Output.private(recipient: feeCollector, amount: fee),
+  await wallet.spend(payments: [
+    Payment.private(recipient: registeredAccount, amount: amount),
+    Payment.private(recipient: feeCollector, amount: fee),
   ]);
-  await wallet.spend(outputs: [
-    Output.public(recipient: destination, amount: amount),
-    Output.private(recipient: feeCollector, amount: fee),
+  await wallet.spend(payments: [
+    Payment.public(recipient: destination, amount: amount),
+    Payment.private(recipient: feeCollector, amount: fee),
   ]);
   ```
 
@@ -152,9 +152,9 @@ await wallet.spend(
   `WalletError.mergeRequired`; `TokenBalance.limits` says what each width can
   take now (see [Balances](#balances)). The prepared spend's
   `Operation_Spend` lists each output in order. An empty list fails with
-  `WalletError.noOutputs`, a zero amount with `WalletError.amountZero`,
+  `WalletError.noPayments`, a zero amount with `WalletError.amountZero`,
   before anything is asked of the network.
-- **Checking before signing**: `PreparedTransaction.outputs` returns the final
+- **Checking before signing**: `PreparedTransaction.outputOpenings` returns the final
   output openings of a spend in proof order, including change and padding.
   Every opening contains its final blinding; neither the random transaction
   seed nor the derived output seed is exposed. Other transaction types return
@@ -187,7 +187,7 @@ await wallet.spend(
   from the existing `getTransaction` response and can be `null` when that
   metadata is unavailable. They may be present while indexing is pending.
 
-  `result.outputs` keeps each outgoing payment separate: `recipient`, `mint`
+  `result.payments` keeps each outgoing payment separate: `recipient`, `mint`
   (`null` for SOL), `amount` in base units, and `isPublic`. Private payments
   have `isPublic: false`; public withdrawals have `true`, including when the
   same transaction also pays a private privacy fee. Identify an application's
@@ -265,7 +265,7 @@ await wallet.spend(
   transaction calls; ring discovery tags are omitted because they are not
   wallet addresses. Tags do not identify assets, so a multi-asset signature
   repeats its recipients on each outgoing row, and `transaction()` returns
-  the same rows as activity and overview. Use `result.outputs` for individual
+  the same rows as activity and overview. Use `result.payments` for individual
   amounts, assets and public destinations. The aggregated `kind` remains
   `sent` when any private payment goes to another wallet, including a
   withdrawal's fee collector.
@@ -375,7 +375,7 @@ Every failure throws one of these `WalletError` variants. Amounts are in base un
 | `mergeRequired` | `amount`, `maxInputs` | the amount needs more UTXOs than one spend takes |
 | `tooManyInputTrees` | `trees`, `maxTrees` | the UTXOs that cover the amount are on more trees than one spend takes (2) |
 | `amountZero` | | the amount of a spend is zero |
-| `noOutputs` | | a spend has no outputs |
+| `noPayments` | | a spend pays nothing |
 | `nothingToMerge` | `mint` | fewer than two UTXOs of the mint are free to merge on any one tree |
 | `mergingDisabled` | | the account's record does not enable merging |
 | `indexerBehind` | `indexerSlot`, `rpcSlot` | the indexer did not reach the RPC's confirmed slot within about ten seconds |
@@ -406,7 +406,7 @@ on, to read the data:
 
 ```dart
 try {
-  await wallet.spend(outputs: [Output.private(recipient: account, amount: amount)]);
+  await wallet.spend(payments: [Payment.private(recipient: account, amount: amount)]);
 } on WalletError catch (e) {
   final text = switch (e) {
     WalletError_InsufficientPrivateBalance(:final available) =>
@@ -463,7 +463,7 @@ uses the `prepare` methods and reports back:
 
 ```dart
 final tx = await wallet.prepareSpend(
-  outputs: [Output.private(recipient: account, amount: amount)],
+  payments: [Payment.private(recipient: account, amount: amount)],
 );
 // Show tx.operation and tx.feePayer, sign tx.message with each of
 // tx.signers, send it.
@@ -484,9 +484,9 @@ fields (amounts in base units, `mint` `null` for SOL). Match on it as on
 final text = switch (tx.operation) {
   Operation_Registration() => 'Register for private payments',
   Operation_Deposit(:final amount) => 'Shield $amount',
-  Operation_Spend(:final outputs) => 'Send ${outputs.map((o) => switch (o) {
-    Output_Private(:final recipient, :final amount) => '$amount privately to $recipient',
-    Output_Public(:final recipient, :final amount) => '$amount publicly to $recipient',
+  Operation_Spend(:final payments) => 'Send ${payments.map((p) => switch (p) {
+    Payment_Private(:final recipient, :final amount) => '$amount privately to $recipient',
+    Payment_Public(:final recipient, :final amount) => '$amount publicly to $recipient',
   }).join(', ')}',
   Operation_Merging(:final enabled) => enabled ? 'Allow merges' : 'Stop merges',
   Operation_Merge(:final amount) => 'Combine UTXOs holding $amount',
@@ -598,27 +598,27 @@ The application keeps the pending signature and decides when to check again.
 
 ### Sponsored cache merges (v0.6)
 
-For a backend that accepts `[CreateCache, MergeTransact]`, pass a `cacheTarget`
-to `prepareMerge`, then use each merge's `cachedOutput` in the final
-`prepareSpend(cachedInputs: ...)`. Without a target, `prepareMerge` retains its
-ordinary tree flow; changing only `feePayer` does not create a cache transaction.
+For a backend that accepts `[CreateCache, MergeTransact]`, prepare each merge
+with `prepareCachedMerge`, then use each merge's `cachedOutput` in the final
+`prepareCachedSpend`. `prepareMerge` is the ordinary tree flow; its `feePayer`
+does not create a cache transaction.
 
 ```dart
 // Plan from actual unreserved UTXOs, grouped by mint and tree. Choose enough
 // value for the payment and persist every slot's ordered IDs with the run.
 final utxos = await wallet.spendableUtxos();
-final inputIds = utxos
+final ids = utxos
     .where((utxo) => utxo.mint == mint && utxo.treeId == treeId && utxo.mergeable)
     .take(8)
     .map((utxo) => utxo.id)
     .toList();
 // Terms and slot assigned by your authenticated backend run.
-final merge = await wallet.prepareMerge(
-  cacheTarget: CacheTarget(
+final merge = await wallet.prepareCachedMerge(
+  target: CacheTarget(
     sponsor: sponsor, nonce: nonce, treeId: treeId, expiresAt: expiresAt,
     slot: slot, maxPriorityFeeLamports: priorityCap, computeUnitLimit: mergeCu,
   ),
-  inputIds: inputIds,
+  inputs: MergeInputs.exact(ids: ids),
   priorityFeeLamports: BigInt.from(5000),
 );
 final snapshot = await wallet.exportPreparedTransaction(merge);
@@ -626,12 +626,12 @@ final snapshot = await wallet.exportPreparedTransaction(merge);
 // The sponsor signs; the wallet user does not sign this merge.
 // After the relayer submits it, check its predicted output in the cache:
 await wallet.verifyCachedOutputs([merge.cachedOutput!]);
-final payment = await wallet.prepareSpend(
-  outputs: [Output.public(recipient: destination, amount: amount)],
+final payment = await wallet.prepareCachedSpend(
+  payments: [Payment.public(recipient: destination, amount: amount)],
   cachedInputs: [merge.cachedOutput!], // Or distinct slots of this same cache.
   priorityFeeLamports: BigInt.from(5000),
 );
-// Persist payment too, independently check outputs, obtain user approval,
+// Persist payment too, independently check its outputs, obtain user approval,
 // sign payment.message and submit. No sponsor signature is needed here.
 ```
 
@@ -650,12 +650,11 @@ are marked `mergeable: false`. As with balances, unresolved assets are omitted;
 the same wallet on the same deployment. No nullifiers, keys or blindings are
 exposed. Listing does not reserve UTXOs, and its order is not a planning contract.
 
-With `inputIds`, cached merges infer the asset and require exactly 2–51 distinct,
+`MergeInputs.exact` infers the asset and requires exactly 2–51 distinct,
 available, unreserved, nonzero plain UTXOs of that asset on the target tree.
-Do not combine IDs with `mint` or `maxInputs`, or use them without `cacheTarget`.
-The SDK never substitutes, truncates or sorts explicit inputs: the first input
-determines the merge output's blinding. Without IDs, automatic selection remains
-available. A tree's UTXO count alone does not establish sufficient payment value;
+The SDK never substitutes, truncates or sorts them: the first input determines
+the merge output's blinding. `MergeInputs.smallest` selects the smallest UTXOs
+of a mint. A tree's UTXO count alone does not establish sufficient payment value;
 sum the planned amounts and check the final spend's input limit before paying
 for a run. The current mobile/backend contract uses one input/output tree.
 
@@ -693,7 +692,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`4407c22040caf75e5761eb2eb0d0ba61307a8323` and the artifacts in
+`ff40c97972c5cd57a0dbbb79a34b970a39c63ab9` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.

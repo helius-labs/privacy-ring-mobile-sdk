@@ -27,10 +27,10 @@ String approvalText(Operation operation) {
   };
   // Each output says whether its recipient receives it privately, as a UTXO,
   // or publicly, to its Solana account.
-  String pay(Output output, String? mint) => switch (output) {
-    Output_Private(:final recipient, :final amount) =>
+  String pay(Payment output, String? mint) => switch (output) {
+    Payment_Private(:final recipient, :final amount) =>
       '${format(amount, mint)} privately to ${shortAddress(recipient)}',
-    Output_Public(:final recipient, :final amount) =>
+    Payment_Public(:final recipient, :final amount) =>
       '${format(amount, mint)} publicly to ${shortAddress(recipient)}',
   };
   return switch (operation) {
@@ -42,8 +42,12 @@ String approvalText(Operation operation) {
           ? 'Shield ${format(amount, mint)}, and pay the rent of the '
                 "token's first shielded-pool accounts"
           : 'Shield ${format(amount, mint)}',
-    Operation_Spend(:final mint, :final outputs, :final createdTokenAccounts) =>
-      'Send ${outputs.map((output) => pay(output, mint)).join(', ')}'
+    Operation_Spend(
+      :final mint,
+      :final payments,
+      :final createdTokenAccounts,
+    ) =>
+      'Send ${payments.map((payment) => pay(payment, mint)).join(', ')}'
           '${createdTokenAccounts.isEmpty ? '' : ', creating a token account for ${createdTokenAccounts.map(shortAddress).join(', ')} (you pay its rent)'}',
     Operation_Merging(:final enabled) =>
       enabled ? 'Allow merges of your UTXOs' : 'Stop merges of your UTXOs',

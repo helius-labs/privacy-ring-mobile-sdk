@@ -38,7 +38,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.11.1";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1641469039;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1833433882;
 
 // Section: executor
 
@@ -521,14 +521,14 @@ fn wire__spr_wallet__PreparedTransaction_operation_impl(
         },
     )
 }
-fn wire__spr_wallet__PreparedTransaction_outputs_impl(
+fn wire__spr_wallet__PreparedTransaction_output_openings_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "PreparedTransaction_outputs",
+            debug_name: "PreparedTransaction_output_openings",
             port: None,
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
         },
@@ -561,9 +561,9 @@ fn wire__spr_wallet__PreparedTransaction_outputs_impl(
                     }
                 }
                 let api_that_guard = api_that_guard.unwrap();
-                let output_ok = Result::<_, ()>::Ok(spr_wallet::PreparedTransaction::outputs(
-                    &*api_that_guard,
-                ))?;
+                let output_ok = Result::<_, ()>::Ok(
+                    spr_wallet::PreparedTransaction::output_openings(&*api_that_guard),
+                )?;
                 Ok(output_ok)
             })())
         },
@@ -1147,10 +1147,8 @@ fn wire__spr_wallet__Wallet_prepare_cached_merge_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>,
             >>::sse_decode(&mut deserializer);
             let api_target = <spr_wallet::CacheTarget>::sse_decode(&mut deserializer);
-            let api_mint = <Option<String>>::sse_decode(&mut deserializer);
-            let api_max_inputs = <Option<u32>>::sse_decode(&mut deserializer);
+            let api_inputs = <spr_wallet::MergeInputs>::sse_decode(&mut deserializer);
             let api_priority_fee_lamports = <Option<u64>>::sse_decode(&mut deserializer);
-            let api_input_ids = <Option<Vec<String>>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, spr_wallet::WalletError>((move || {
@@ -1171,10 +1169,8 @@ fn wire__spr_wallet__Wallet_prepare_cached_merge_impl(
                     let output_ok = spr_wallet::Wallet::prepare_cached_merge(
                         &mut *api_that_guard,
                         api_target,
-                        api_mint,
-                        api_max_inputs,
+                        api_inputs,
                         api_priority_fee_lamports,
-                        api_input_ids,
                     )?;
                     Ok(output_ok)
                 })())
@@ -1207,7 +1203,7 @@ fn wire__spr_wallet__Wallet_prepare_cached_spend_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>,
             >>::sse_decode(&mut deserializer);
-            let api_outputs = <Vec<spr_wallet::Output>>::sse_decode(&mut deserializer);
+            let api_payments = <Vec<spr_wallet::Payment>>::sse_decode(&mut deserializer);
             let api_cached_inputs = <Vec<CachedOutput>>::sse_decode(&mut deserializer);
             let api_mint = <Option<String>>::sse_decode(&mut deserializer);
             let api_fee_payer = <Option<String>>::sse_decode(&mut deserializer);
@@ -1231,7 +1227,7 @@ fn wire__spr_wallet__Wallet_prepare_cached_spend_impl(
                     let mut api_that_guard = api_that_guard.unwrap();
                     let output_ok = spr_wallet::Wallet::prepare_cached_spend(
                         &mut *api_that_guard,
-                        api_outputs,
+                        api_payments,
                         api_cached_inputs,
                         api_mint,
                         api_fee_payer,
@@ -1494,7 +1490,7 @@ fn wire__spr_wallet__Wallet_prepare_spend_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>,
             >>::sse_decode(&mut deserializer);
-            let api_outputs = <Vec<spr_wallet::Output>>::sse_decode(&mut deserializer);
+            let api_payments = <Vec<spr_wallet::Payment>>::sse_decode(&mut deserializer);
             let api_mint = <Option<String>>::sse_decode(&mut deserializer);
             let api_fee_payer = <Option<String>>::sse_decode(&mut deserializer);
             let api_priority_fee_lamports = <Option<u64>>::sse_decode(&mut deserializer);
@@ -1517,7 +1513,7 @@ fn wire__spr_wallet__Wallet_prepare_spend_impl(
                     let mut api_that_guard = api_that_guard.unwrap();
                     let output_ok = spr_wallet::Wallet::prepare_spend(
                         &mut *api_that_guard,
-                        api_outputs,
+                        api_payments,
                         api_mint,
                         api_fee_payer,
                         api_priority_fee_lamports,
@@ -1995,6 +1991,7 @@ fn wire__spr_wallet__Wallet_transaction_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>,
             >>::sse_decode(&mut deserializer);
             let api_signature = <String>::sse_decode(&mut deserializer);
+            let api_openings = <Vec<spr_wallet::OutputOpening>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, spr_wallet::WalletError>((move || {
@@ -2012,72 +2009,10 @@ fn wire__spr_wallet__Wallet_transaction_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok =
-                        spr_wallet::Wallet::transaction(&*api_that_guard, api_signature)?;
-                    Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__spr_wallet__Wallet_transaction_with_prepared_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "Wallet_transaction_with_prepared",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Wallet>,
-            >>::sse_decode(&mut deserializer);
-            let api_signature = <String>::sse_decode(&mut deserializer);
-            let api_pending = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PreparedTransaction>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, spr_wallet::WalletError>((move || {
-                    let mut api_that_guard = None;
-                    let mut api_pending_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_pending,
-                                1,
-                                false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            1 => api_pending_guard = Some(api_pending.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let api_pending_guard = api_pending_guard.unwrap();
-                    let output_ok = spr_wallet::Wallet::transaction_with_prepared(
+                    let output_ok = spr_wallet::Wallet::transaction(
                         &*api_that_guard,
                         api_signature,
-                        &*api_pending_guard,
+                        api_openings,
                     )?;
                     Ok(output_ok)
                 })())
@@ -2418,6 +2353,15 @@ const _: fn() = || {
         let _: u64 = CacheTarget.max_priority_fee_lamports;
         let _: u32 = CacheTarget.compute_unit_limit;
     }
+    match None::<spr_wallet::MergeInputs>.unwrap() {
+        spr_wallet::MergeInputs::Smallest { mint, max } => {
+            let _: Option<String> = mint;
+            let _: Option<u32> = max;
+        }
+        spr_wallet::MergeInputs::Exact { ids } => {
+            let _: Vec<String> = ids;
+        }
+    }
     {
         let MintConfig = None::<spr_wallet::MintConfig>.unwrap();
         let _: String = MintConfig.mint;
@@ -2436,11 +2380,11 @@ const _: fn() = || {
         }
         spr_wallet::Operation::Spend {
             mint,
-            outputs,
+            payments,
             created_token_accounts,
         } => {
             let _: Option<String> = mint;
-            let _: Vec<spr_wallet::Output> = outputs;
+            let _: Vec<spr_wallet::Payment> = payments;
             let _: Vec<String> = created_token_accounts;
         }
         spr_wallet::Operation::Merging { enabled } => {
@@ -2448,16 +2392,6 @@ const _: fn() = || {
         }
         spr_wallet::Operation::Merge { mint, amount } => {
             let _: Option<String> = mint;
-            let _: u64 = amount;
-        }
-    }
-    match None::<spr_wallet::Output>.unwrap() {
-        spr_wallet::Output::Private { recipient, amount } => {
-            let _: String = recipient;
-            let _: u64 = amount;
-        }
-        spr_wallet::Output::Public { recipient, amount } => {
-            let _: String = recipient;
             let _: u64 = amount;
         }
     }
@@ -2473,6 +2407,16 @@ const _: fn() = || {
         let _: Option<Vec<u8>> = OutputOpening.ring_data_hash;
         let _: Option<String> = OutputOpening.ring_program_id;
         let _: bool = OutputOpening.compact;
+    }
+    match None::<spr_wallet::Payment>.unwrap() {
+        spr_wallet::Payment::Private { recipient, amount } => {
+            let _: String = recipient;
+            let _: u64 = amount;
+        }
+        spr_wallet::Payment::Public { recipient, amount } => {
+            let _: String = recipient;
+            let _: u64 = amount;
+        }
     }
     {
         let SpendLimit = None::<spr_wallet::SpendLimit>.unwrap();
@@ -2499,28 +2443,31 @@ const _: fn() = || {
         let TransactionLookup = None::<spr_wallet::TransactionLookup>.unwrap();
         let _: spr_wallet::TransactionLookupStatus = TransactionLookup.status;
         let _: Vec<spr_wallet::ActivityEntry> = TransactionLookup.entries;
-        let _: Vec<spr_wallet::TransactionOutput> = TransactionLookup.outputs;
+        let _: Vec<spr_wallet::TransactionPayment> = TransactionLookup.payments;
         let _: Option<u64> = TransactionLookup.slot;
         let _: Option<i64> = TransactionLookup.block_time;
         let _: Option<u64> = TransactionLookup.fee;
         let _: u64 = TransactionLookup.indexed_slot;
     }
     {
-        let TransactionOutput = None::<spr_wallet::TransactionOutput>.unwrap();
-        let _: String = TransactionOutput.recipient;
-        let _: Option<String> = TransactionOutput.mint;
-        let _: u64 = TransactionOutput.amount;
-        let _: bool = TransactionOutput.is_public;
+        let TransactionPayment = None::<spr_wallet::TransactionPayment>.unwrap();
+        let _: String = TransactionPayment.recipient;
+        let _: Option<String> = TransactionPayment.mint;
+        let _: u64 = TransactionPayment.amount;
+        let _: bool = TransactionPayment.is_public;
     }
     {
         let TransportFailure = None::<spr_wallet::TransportFailure>.unwrap();
         let _: String = TransportFailure.message;
         let _: Option<u16> = TransportFailure.status;
     }
-    {
-        let TransportOutcome = None::<spr_wallet::TransportOutcome>.unwrap();
-        let _: Option<spr_wallet::TransportResponse> = TransportOutcome.response;
-        let _: Option<spr_wallet::TransportFailure> = TransportOutcome.failure;
+    match None::<spr_mobile::TransportOutcome>.unwrap() {
+        spr_mobile::TransportOutcome::Response(field0) => {
+            let _: spr_wallet::TransportResponse = field0;
+        }
+        spr_mobile::TransportOutcome::Failure(field0) => {
+            let _: spr_wallet::TransportFailure = field0;
+        }
     }
     {
         let TransportRequest = None::<spr_wallet::TransportRequest>.unwrap();
@@ -2571,7 +2518,7 @@ const _: fn() = || {
             let _: u64 = max_trees;
         }
         spr_wallet::WalletError::AmountZero => {}
-        spr_wallet::WalletError::NoOutputs => {}
+        spr_wallet::WalletError::NoPayments => {}
         spr_wallet::WalletError::NothingToMerge { mint } => {
             let _: Option<String> = mint;
         }
@@ -2660,13 +2607,13 @@ fn decode_DartFn_Inputs_transport_request_Output_transport_outcome_AnyhowExcepti
     dart_opaque: flutter_rust_bridge::DartOpaque,
 ) -> impl Fn(
     spr_wallet::TransportRequest,
-) -> flutter_rust_bridge::DartFnFuture<spr_wallet::TransportOutcome> {
+) -> flutter_rust_bridge::DartFnFuture<spr_mobile::TransportOutcome> {
     use flutter_rust_bridge::IntoDart;
 
     async fn body(
         dart_opaque: flutter_rust_bridge::DartOpaque,
         arg0: spr_wallet::TransportRequest,
-    ) -> spr_wallet::TransportOutcome {
+    ) -> spr_mobile::TransportOutcome {
         let args = vec![arg0.into_into_dart().into_dart()];
         let message = FLUTTER_RUST_BRIDGE_HANDLER
             .dart_fn_invoke(dart_opaque, args)
@@ -2675,7 +2622,7 @@ fn decode_DartFn_Inputs_transport_request_Output_transport_outcome_AnyhowExcepti
         let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
         let action = deserializer.cursor.read_u8().unwrap();
         let ans = match action {
-            0 => std::result::Result::Ok(<spr_wallet::TransportOutcome>::sse_decode(
+            0 => std::result::Result::Ok(<spr_mobile::TransportOutcome>::sse_decode(
                 &mut deserializer,
             )),
             1 => std::result::Result::Err(
@@ -2969,18 +2916,6 @@ impl SseDecode for Vec<spr_wallet::MintConfig> {
     }
 }
 
-impl SseDecode for Vec<spr_wallet::Output> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = vec![];
-        for idx_ in 0..len_ {
-            ans_.push(<spr_wallet::Output>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
 impl SseDecode for Vec<spr_wallet::OutputOpening> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2988,6 +2923,18 @@ impl SseDecode for Vec<spr_wallet::OutputOpening> {
         let mut ans_ = vec![];
         for idx_ in 0..len_ {
             ans_.push(<spr_wallet::OutputOpening>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<spr_wallet::Payment> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = vec![];
+        for idx_ in 0..len_ {
+            ans_.push(<spr_wallet::Payment>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -3065,15 +3012,39 @@ impl SseDecode for Vec<spr_wallet::TokenBalance> {
     }
 }
 
-impl SseDecode for Vec<spr_wallet::TransactionOutput> {
+impl SseDecode for Vec<spr_wallet::TransactionPayment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = vec![];
         for idx_ in 0..len_ {
-            ans_.push(<spr_wallet::TransactionOutput>::sse_decode(deserializer));
+            ans_.push(<spr_wallet::TransactionPayment>::sse_decode(deserializer));
         }
         return ans_;
+    }
+}
+
+impl SseDecode for spr_wallet::MergeInputs {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_mint = <Option<String>>::sse_decode(deserializer);
+                let mut var_max = <Option<u32>>::sse_decode(deserializer);
+                return spr_wallet::MergeInputs::Smallest {
+                    mint: var_mint,
+                    max: var_max,
+                };
+            }
+            1 => {
+                let mut var_ids = <Vec<String>>::sse_decode(deserializer);
+                return spr_wallet::MergeInputs::Exact { ids: var_ids };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 
@@ -3109,11 +3080,11 @@ impl SseDecode for spr_wallet::Operation {
             }
             2 => {
                 let mut var_mint = <Option<String>>::sse_decode(deserializer);
-                let mut var_outputs = <Vec<spr_wallet::Output>>::sse_decode(deserializer);
+                let mut var_payments = <Vec<spr_wallet::Payment>>::sse_decode(deserializer);
                 let mut var_createdTokenAccounts = <Vec<String>>::sse_decode(deserializer);
                 return spr_wallet::Operation::Spend {
                     mint: var_mint,
-                    outputs: var_outputs,
+                    payments: var_payments,
                     created_token_accounts: var_createdTokenAccounts,
                 };
             }
@@ -3204,28 +3175,6 @@ impl SseDecode for Option<spr_wallet::ProverTeeNetwork> {
     }
 }
 
-impl SseDecode for Option<spr_wallet::TransportFailure> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<spr_wallet::TransportFailure>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<spr_wallet::TransportResponse> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<spr_wallet::TransportResponse>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<u16> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3259,17 +3208,6 @@ impl SseDecode for Option<u64> {
     }
 }
 
-impl SseDecode for Option<Vec<String>> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<String>>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
 impl SseDecode for Option<Vec<spr_wallet::MintConfig>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3288,34 +3226,6 @@ impl SseDecode for Option<Vec<u8>> {
             return Some(<Vec<u8>>::sse_decode(deserializer));
         } else {
             return None;
-        }
-    }
-}
-
-impl SseDecode for spr_wallet::Output {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut tag_ = <i32>::sse_decode(deserializer);
-        match tag_ {
-            0 => {
-                let mut var_recipient = <String>::sse_decode(deserializer);
-                let mut var_amount = <u64>::sse_decode(deserializer);
-                return spr_wallet::Output::Private {
-                    recipient: var_recipient,
-                    amount: var_amount,
-                };
-            }
-            1 => {
-                let mut var_recipient = <String>::sse_decode(deserializer);
-                let mut var_amount = <u64>::sse_decode(deserializer);
-                return spr_wallet::Output::Public {
-                    recipient: var_recipient,
-                    amount: var_amount,
-                };
-            }
-            _ => {
-                unimplemented!("");
-            }
         }
     }
 }
@@ -3345,6 +3255,34 @@ impl SseDecode for spr_wallet::OutputOpening {
             ring_program_id: var_ringProgramId,
             compact: var_compact,
         };
+    }
+}
+
+impl SseDecode for spr_wallet::Payment {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_recipient = <String>::sse_decode(deserializer);
+                let mut var_amount = <u64>::sse_decode(deserializer);
+                return spr_wallet::Payment::Private {
+                    recipient: var_recipient,
+                    amount: var_amount,
+                };
+            }
+            1 => {
+                let mut var_recipient = <String>::sse_decode(deserializer);
+                let mut var_amount = <u64>::sse_decode(deserializer);
+                return spr_wallet::Payment::Public {
+                    recipient: var_recipient,
+                    amount: var_amount,
+                };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 
@@ -3435,7 +3373,7 @@ impl SseDecode for spr_wallet::TransactionLookup {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_status = <spr_wallet::TransactionLookupStatus>::sse_decode(deserializer);
         let mut var_entries = <Vec<spr_wallet::ActivityEntry>>::sse_decode(deserializer);
-        let mut var_outputs = <Vec<spr_wallet::TransactionOutput>>::sse_decode(deserializer);
+        let mut var_payments = <Vec<spr_wallet::TransactionPayment>>::sse_decode(deserializer);
         let mut var_slot = <Option<u64>>::sse_decode(deserializer);
         let mut var_blockTime = <Option<i64>>::sse_decode(deserializer);
         let mut var_fee = <Option<u64>>::sse_decode(deserializer);
@@ -3443,7 +3381,7 @@ impl SseDecode for spr_wallet::TransactionLookup {
         return spr_wallet::TransactionLookup {
             status: var_status,
             entries: var_entries,
-            outputs: var_outputs,
+            payments: var_payments,
             slot: var_slot,
             block_time: var_blockTime,
             fee: var_fee,
@@ -3466,14 +3404,14 @@ impl SseDecode for spr_wallet::TransactionLookupStatus {
     }
 }
 
-impl SseDecode for spr_wallet::TransactionOutput {
+impl SseDecode for spr_wallet::TransactionPayment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_recipient = <String>::sse_decode(deserializer);
         let mut var_mint = <Option<String>>::sse_decode(deserializer);
         let mut var_amount = <u64>::sse_decode(deserializer);
         let mut var_isPublic = <bool>::sse_decode(deserializer);
-        return spr_wallet::TransactionOutput {
+        return spr_wallet::TransactionPayment {
             recipient: var_recipient,
             mint: var_mint,
             amount: var_amount,
@@ -3494,15 +3432,23 @@ impl SseDecode for spr_wallet::TransportFailure {
     }
 }
 
-impl SseDecode for spr_wallet::TransportOutcome {
+impl SseDecode for spr_mobile::TransportOutcome {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_response = <Option<spr_wallet::TransportResponse>>::sse_decode(deserializer);
-        let mut var_failure = <Option<spr_wallet::TransportFailure>>::sse_decode(deserializer);
-        return spr_wallet::TransportOutcome {
-            response: var_response,
-            failure: var_failure,
-        };
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_field0 = <spr_wallet::TransportResponse>::sse_decode(deserializer);
+                return spr_mobile::TransportOutcome::Response(var_field0);
+            }
+            1 => {
+                let mut var_field0 = <spr_wallet::TransportFailure>::sse_decode(deserializer);
+                return spr_mobile::TransportOutcome::Failure(var_field0);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 
@@ -3652,7 +3598,7 @@ impl SseDecode for spr_wallet::WalletError {
                 return spr_wallet::WalletError::AmountZero;
             }
             4 => {
-                return spr_wallet::WalletError::NoOutputs;
+                return spr_wallet::WalletError::NoPayments;
             }
             5 => {
                 let mut var_mint = <Option<String>>::sse_decode(deserializer);
@@ -3850,22 +3796,16 @@ fn pde_ffi_dispatcher_primary_impl(
         36 => wire__spr_wallet__Wallet_spendable_utxos_impl(port, ptr, rust_vec_len, data_len),
         37 => wire__spr_wallet__Wallet_submit_impl(port, ptr, rust_vec_len, data_len),
         38 => wire__spr_wallet__Wallet_transaction_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__spr_wallet__Wallet_transaction_with_prepared_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        40 => {
+        39 => {
             wire__spr_wallet__Wallet_verify_cached_outputs_impl(port, ptr, rust_vec_len, data_len)
         }
-        41 => wire__spr_wallet__Wallet_wait_for_transaction_impl(port, ptr, rust_vec_len, data_len),
-        42 => wire__spr_wallet__cache_target_cache_address_impl(port, ptr, rust_vec_len, data_len),
-        43 => wire__spr_wallet__derivation_message_impl(port, ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__spr_wallet__poseidon_hash_impl(port, ptr, rust_vec_len, data_len),
-        46 => wire__spr_wallet__sdk_version_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__spr_mobile__transport_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__spr_wallet__Wallet_wait_for_transaction_impl(port, ptr, rust_vec_len, data_len),
+        41 => wire__spr_wallet__cache_target_cache_address_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__spr_wallet__derivation_message_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
+        44 => wire__spr_wallet__poseidon_hash_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__spr_wallet__sdk_version_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__spr_mobile__transport_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3892,7 +3832,9 @@ fn pde_ffi_dispatcher_sync_impl(
         ),
         9 => wire__spr_wallet__PreparedTransaction_message_impl(ptr, rust_vec_len, data_len),
         10 => wire__spr_wallet__PreparedTransaction_operation_impl(ptr, rust_vec_len, data_len),
-        11 => wire__spr_wallet__PreparedTransaction_outputs_impl(ptr, rust_vec_len, data_len),
+        11 => {
+            wire__spr_wallet__PreparedTransaction_output_openings_impl(ptr, rust_vec_len, data_len)
+        }
         12 => wire__spr_wallet__PreparedTransaction_priority_fee_lamports_impl(
             ptr,
             rust_vec_len,
@@ -4049,6 +3991,36 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::CacheTarget>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::MergeInputs> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            spr_wallet::MergeInputs::Smallest { mint, max } => [
+                0.into_dart(),
+                mint.into_into_dart().into_dart(),
+                max.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            spr_wallet::MergeInputs::Exact { ids } => {
+                [1.into_dart(), ids.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<spr_wallet::MergeInputs>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::MergeInputs>>
+    for spr_wallet::MergeInputs
+{
+    fn into_into_dart(self) -> FrbWrapper<spr_wallet::MergeInputs> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::MintConfig> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -4087,12 +4059,12 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::Operation> {
             .into_dart(),
             spr_wallet::Operation::Spend {
                 mint,
-                outputs,
+                payments,
                 created_token_accounts,
             } => [
                 2.into_dart(),
                 mint.into_into_dart().into_dart(),
-                outputs.into_into_dart().into_dart(),
+                payments.into_into_dart().into_dart(),
                 created_token_accounts.into_into_dart().into_dart(),
             ]
             .into_dart(),
@@ -4123,37 +4095,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::Operation>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::Output> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        match self.0 {
-            spr_wallet::Output::Private { recipient, amount } => [
-                0.into_dart(),
-                recipient.into_into_dart().into_dart(),
-                amount.into_into_dart().into_dart(),
-            ]
-            .into_dart(),
-            spr_wallet::Output::Public { recipient, amount } => [
-                1.into_dart(),
-                recipient.into_into_dart().into_dart(),
-                amount.into_into_dart().into_dart(),
-            ]
-            .into_dart(),
-            _ => {
-                unimplemented!("");
-            }
-        }
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<spr_wallet::Output>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::Output>> for spr_wallet::Output {
-    fn into_into_dart(self) -> FrbWrapper<spr_wallet::Output> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::OutputOpening> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -4179,6 +4120,37 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::OutputOpening>>
     for spr_wallet::OutputOpening
 {
     fn into_into_dart(self) -> FrbWrapper<spr_wallet::OutputOpening> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::Payment> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            spr_wallet::Payment::Private { recipient, amount } => [
+                0.into_dart(),
+                recipient.into_into_dart().into_dart(),
+                amount.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            spr_wallet::Payment::Public { recipient, amount } => [
+                1.into_dart(),
+                recipient.into_into_dart().into_dart(),
+                amount.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<spr_wallet::Payment>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::Payment>> for spr_wallet::Payment {
+    fn into_into_dart(self) -> FrbWrapper<spr_wallet::Payment> {
         self.into()
     }
 }
@@ -4300,7 +4272,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::TransactionLookup>
         [
             self.0.status.into_into_dart().into_dart(),
             self.0.entries.into_into_dart().into_dart(),
-            self.0.outputs.into_into_dart().into_dart(),
+            self.0.payments.into_into_dart().into_dart(),
             self.0.slot.into_into_dart().into_dart(),
             self.0.block_time.into_into_dart().into_dart(),
             self.0.fee.into_into_dart().into_dart(),
@@ -4344,7 +4316,7 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::TransactionLookupS
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::TransactionOutput> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::TransactionPayment> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.recipient.into_into_dart().into_dart(),
@@ -4356,13 +4328,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::TransactionOutput>
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<spr_wallet::TransactionOutput>
+    for FrbWrapper<spr_wallet::TransactionPayment>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::TransactionOutput>>
-    for spr_wallet::TransactionOutput
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::TransactionPayment>>
+    for spr_wallet::TransactionPayment
 {
-    fn into_into_dart(self) -> FrbWrapper<spr_wallet::TransactionOutput> {
+    fn into_into_dart(self) -> FrbWrapper<spr_wallet::TransactionPayment> {
         self.into()
     }
 }
@@ -4388,23 +4360,29 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::TransportFailure>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::TransportOutcome> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_mobile::TransportOutcome> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.response.into_into_dart().into_dart(),
-            self.0.failure.into_into_dart().into_dart(),
-        ]
-        .into_dart()
+        match self.0 {
+            spr_mobile::TransportOutcome::Response(field0) => {
+                [0.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            spr_mobile::TransportOutcome::Failure(field0) => {
+                [1.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<spr_wallet::TransportOutcome>
+    for FrbWrapper<spr_mobile::TransportOutcome>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::TransportOutcome>>
-    for spr_wallet::TransportOutcome
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_mobile::TransportOutcome>>
+    for spr_mobile::TransportOutcome
 {
-    fn into_into_dart(self) -> FrbWrapper<spr_wallet::TransportOutcome> {
+    fn into_into_dart(self) -> FrbWrapper<spr_mobile::TransportOutcome> {
         self.into()
     }
 }
@@ -4530,7 +4508,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::WalletError> {
             ]
             .into_dart(),
             spr_wallet::WalletError::AmountZero => [3.into_dart()].into_dart(),
-            spr_wallet::WalletError::NoOutputs => [4.into_dart()].into_dart(),
+            spr_wallet::WalletError::NoPayments => [4.into_dart()].into_dart(),
             spr_wallet::WalletError::NothingToMerge { mint } => {
                 [5.into_dart(), mint.into_into_dart().into_dart()].into_dart()
             }
@@ -4897,22 +4875,22 @@ impl SseEncode for Vec<spr_wallet::MintConfig> {
     }
 }
 
-impl SseEncode for Vec<spr_wallet::Output> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <spr_wallet::Output>::sse_encode(item, serializer);
-        }
-    }
-}
-
 impl SseEncode for Vec<spr_wallet::OutputOpening> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <spr_wallet::OutputOpening>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<spr_wallet::Payment> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <spr_wallet::Payment>::sse_encode(item, serializer);
         }
     }
 }
@@ -4977,12 +4955,32 @@ impl SseEncode for Vec<spr_wallet::TokenBalance> {
     }
 }
 
-impl SseEncode for Vec<spr_wallet::TransactionOutput> {
+impl SseEncode for Vec<spr_wallet::TransactionPayment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <spr_wallet::TransactionOutput>::sse_encode(item, serializer);
+            <spr_wallet::TransactionPayment>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for spr_wallet::MergeInputs {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            spr_wallet::MergeInputs::Smallest { mint, max } => {
+                <i32>::sse_encode(0, serializer);
+                <Option<String>>::sse_encode(mint, serializer);
+                <Option<u32>>::sse_encode(max, serializer);
+            }
+            spr_wallet::MergeInputs::Exact { ids } => {
+                <i32>::sse_encode(1, serializer);
+                <Vec<String>>::sse_encode(ids, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
         }
     }
 }
@@ -5014,12 +5012,12 @@ impl SseEncode for spr_wallet::Operation {
             }
             spr_wallet::Operation::Spend {
                 mint,
-                outputs,
+                payments,
                 created_token_accounts,
             } => {
                 <i32>::sse_encode(2, serializer);
                 <Option<String>>::sse_encode(mint, serializer);
-                <Vec<spr_wallet::Output>>::sse_encode(outputs, serializer);
+                <Vec<spr_wallet::Payment>>::sse_encode(payments, serializer);
                 <Vec<String>>::sse_encode(created_token_accounts, serializer);
             }
             spr_wallet::Operation::Merging { enabled } => {
@@ -5098,26 +5096,6 @@ impl SseEncode for Option<spr_wallet::ProverTeeNetwork> {
     }
 }
 
-impl SseEncode for Option<spr_wallet::TransportFailure> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <spr_wallet::TransportFailure>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<spr_wallet::TransportResponse> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <spr_wallet::TransportResponse>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<u16> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5148,16 +5126,6 @@ impl SseEncode for Option<u64> {
     }
 }
 
-impl SseEncode for Option<Vec<String>> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <Vec<String>>::sse_encode(value, serializer);
-        }
-    }
-}
-
 impl SseEncode for Option<Vec<spr_wallet::MintConfig>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5178,27 +5146,6 @@ impl SseEncode for Option<Vec<u8>> {
     }
 }
 
-impl SseEncode for spr_wallet::Output {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        match self {
-            spr_wallet::Output::Private { recipient, amount } => {
-                <i32>::sse_encode(0, serializer);
-                <String>::sse_encode(recipient, serializer);
-                <u64>::sse_encode(amount, serializer);
-            }
-            spr_wallet::Output::Public { recipient, amount } => {
-                <i32>::sse_encode(1, serializer);
-                <String>::sse_encode(recipient, serializer);
-                <u64>::sse_encode(amount, serializer);
-            }
-            _ => {
-                unimplemented!("");
-            }
-        }
-    }
-}
-
 impl SseEncode for spr_wallet::OutputOpening {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5212,6 +5159,27 @@ impl SseEncode for spr_wallet::OutputOpening {
         <Option<Vec<u8>>>::sse_encode(self.ring_data_hash, serializer);
         <Option<String>>::sse_encode(self.ring_program_id, serializer);
         <bool>::sse_encode(self.compact, serializer);
+    }
+}
+
+impl SseEncode for spr_wallet::Payment {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            spr_wallet::Payment::Private { recipient, amount } => {
+                <i32>::sse_encode(0, serializer);
+                <String>::sse_encode(recipient, serializer);
+                <u64>::sse_encode(amount, serializer);
+            }
+            spr_wallet::Payment::Public { recipient, amount } => {
+                <i32>::sse_encode(1, serializer);
+                <String>::sse_encode(recipient, serializer);
+                <u64>::sse_encode(amount, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 
@@ -5291,7 +5259,7 @@ impl SseEncode for spr_wallet::TransactionLookup {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <spr_wallet::TransactionLookupStatus>::sse_encode(self.status, serializer);
         <Vec<spr_wallet::ActivityEntry>>::sse_encode(self.entries, serializer);
-        <Vec<spr_wallet::TransactionOutput>>::sse_encode(self.outputs, serializer);
+        <Vec<spr_wallet::TransactionPayment>>::sse_encode(self.payments, serializer);
         <Option<u64>>::sse_encode(self.slot, serializer);
         <Option<i64>>::sse_encode(self.block_time, serializer);
         <Option<u64>>::sse_encode(self.fee, serializer);
@@ -5317,7 +5285,7 @@ impl SseEncode for spr_wallet::TransactionLookupStatus {
     }
 }
 
-impl SseEncode for spr_wallet::TransactionOutput {
+impl SseEncode for spr_wallet::TransactionPayment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.recipient, serializer);
@@ -5335,11 +5303,22 @@ impl SseEncode for spr_wallet::TransportFailure {
     }
 }
 
-impl SseEncode for spr_wallet::TransportOutcome {
+impl SseEncode for spr_mobile::TransportOutcome {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<spr_wallet::TransportResponse>>::sse_encode(self.response, serializer);
-        <Option<spr_wallet::TransportFailure>>::sse_encode(self.failure, serializer);
+        match self {
+            spr_mobile::TransportOutcome::Response(field0) => {
+                <i32>::sse_encode(0, serializer);
+                <spr_wallet::TransportResponse>::sse_encode(field0, serializer);
+            }
+            spr_mobile::TransportOutcome::Failure(field0) => {
+                <i32>::sse_encode(1, serializer);
+                <spr_wallet::TransportFailure>::sse_encode(field0, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
     }
 }
 
@@ -5455,7 +5434,7 @@ impl SseEncode for spr_wallet::WalletError {
             spr_wallet::WalletError::AmountZero => {
                 <i32>::sse_encode(3, serializer);
             }
-            spr_wallet::WalletError::NoOutputs => {
+            spr_wallet::WalletError::NoPayments => {
                 <i32>::sse_encode(4, serializer);
             }
             spr_wallet::WalletError::NothingToMerge { mint } => {

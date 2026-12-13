@@ -59,9 +59,9 @@ void main() {
 
   Future<String> checkedSpend(
     SprWallet wallet, {
-    required List<Output> outputs,
+    required List<Payment> payments,
     String? mint,
-  }) => signers[wallet]!.spend(wallet, outputs: outputs, mint: mint);
+  }) => signers[wallet]!.spend(wallet, payments: payments, mint: mint);
 
   Future<TransactionLookup> checkFreshLookup(
     SprWallet wallet,
@@ -155,20 +155,20 @@ void main() {
 
     final started = DateTime.now();
     // The demo's fee is a second private output in the same proof.
-    final outputs = [
-      Output.private(recipient: demoAccounts[1].publicKey, amount: lamports),
-      Output.private(recipient: demoFeeCollector.publicKey, amount: fee),
+    final payments = [
+      Payment.private(recipient: demoAccounts[1].publicKey, amount: lamports),
+      Payment.private(recipient: demoFeeCollector.publicKey, amount: fee),
     ];
-    final prepared = await sender.prepareSpend(outputs: outputs);
+    final prepared = await sender.prepareSpend(payments: payments);
     expect(
       prepared.operation,
-      Operation.spend(outputs: outputs, createdTokenAccounts: const []),
+      Operation.spend(payments: payments, createdTokenAccounts: const []),
     );
     final checks = SpendChecks(TestClusterRpc(Network.devnet.rpcUrl));
-    final request = SpendRequest(outputs: outputs);
+    final request = SpendRequest(payments: payments);
     await checks.verify(
       message: prepared.message,
-      openings: prepared.outputs,
+      openings: prepared.outputOpenings,
       sender: signer.publicKey,
       request: request,
     );
@@ -180,7 +180,7 @@ void main() {
     );
     await checks.verify(
       message: transaction.message,
-      openings: transaction.outputs,
+      openings: transaction.outputOpenings,
       sender: signer.publicKey,
       request: request,
     );
@@ -195,7 +195,7 @@ void main() {
 
     final lookup = await checkFreshLookup(sender, signature);
     expect(
-      lookup.outputs.map(
+      lookup.payments.map(
         (output) =>
             (output.recipient, output.mint, output.amount, output.isPublic),
       ),
@@ -262,8 +262,8 @@ void main() {
 
     final sent = await checkedSpend(
       sender,
-      outputs: [
-        Output.private(recipient: demoAccounts[1].publicKey, amount: send),
+      payments: [
+        Payment.private(recipient: demoAccounts[1].publicKey, amount: send),
       ],
       mint: mint,
     );
@@ -286,8 +286,8 @@ void main() {
     );
     final withdrawn = await checkedSpend(
       recipient,
-      outputs: [
-        Output.public(recipient: demoAccounts[1].publicKey, amount: unshield),
+      payments: [
+        Payment.public(recipient: demoAccounts[1].publicKey, amount: unshield),
       ],
       mint: mint,
     );

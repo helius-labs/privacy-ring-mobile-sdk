@@ -70,7 +70,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => 1641469039;
+  int get rustContentHash => 1833433882;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -111,7 +111,7 @@ abstract class RustLibApi extends BaseApi {
     required PreparedTransaction that,
   });
 
-  List<OutputOpening> sprWalletPreparedTransactionOutputs({
+  List<OutputOpening> sprWalletPreparedTransactionOutputOpenings({
     required PreparedTransaction that,
   });
 
@@ -161,15 +161,13 @@ abstract class RustLibApi extends BaseApi {
   Future<PreparedTransaction> sprWalletWalletPrepareCachedMerge({
     required Wallet that,
     required CacheTarget target,
-    String? mint,
-    int? maxInputs,
+    required MergeInputs inputs,
     BigInt? priorityFeeLamports,
-    List<String>? inputIds,
   });
 
   Future<PreparedTransaction> sprWalletWalletPrepareCachedSpend({
     required Wallet that,
-    required List<Output> outputs,
+    required List<Payment> payments,
     required List<CachedOutput> cachedInputs,
     String? mint,
     String? feePayer,
@@ -205,7 +203,7 @@ abstract class RustLibApi extends BaseApi {
 
   Future<PreparedTransaction> sprWalletWalletPrepareSpend({
     required Wallet that,
-    required List<Output> outputs,
+    required List<Payment> payments,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
@@ -250,12 +248,7 @@ abstract class RustLibApi extends BaseApi {
   Future<TransactionLookup> sprWalletWalletTransaction({
     required Wallet that,
     required String signature,
-  });
-
-  Future<TransactionLookup> sprWalletWalletTransactionWithPrepared({
-    required Wallet that,
-    required String signature,
-    required PreparedTransaction pending,
+    required List<OutputOpening> openings,
   });
 
   Future<void> sprWalletWalletVerifyCachedOutputs({
@@ -615,7 +608,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  List<OutputOpening> sprWalletPreparedTransactionOutputs({
+  List<OutputOpening> sprWalletPreparedTransactionOutputOpenings({
     required PreparedTransaction that,
   }) {
     return handler.executeSync(
@@ -632,16 +625,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_list_output_opening,
           decodeErrorData: null,
         ),
-        constMeta: kSprWalletPreparedTransactionOutputsConstMeta,
+        constMeta: kSprWalletPreparedTransactionOutputOpeningsConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprWalletPreparedTransactionOutputsConstMeta =>
+  TaskConstMeta get kSprWalletPreparedTransactionOutputOpeningsConstMeta =>
       const TaskConstMeta(
-        debugName: "PreparedTransaction_outputs",
+        debugName: "PreparedTransaction_output_openings",
         argNames: ["that"],
       );
 
@@ -1037,10 +1030,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Future<PreparedTransaction> sprWalletWalletPrepareCachedMerge({
     required Wallet that,
     required CacheTarget target,
-    String? mint,
-    int? maxInputs,
+    required MergeInputs inputs,
     BigInt? priorityFeeLamports,
-    List<String>? inputIds,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -1051,10 +1042,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_box_autoadd_cache_target(target, serializer);
-          sse_encode_opt_String(mint, serializer);
-          sse_encode_opt_box_autoadd_u_32(maxInputs, serializer);
+          sse_encode_box_autoadd_merge_inputs(inputs, serializer);
           sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
-          sse_encode_opt_list_String(inputIds, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1068,14 +1057,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_wallet_error,
         ),
         constMeta: kSprWalletWalletPrepareCachedMergeConstMeta,
-        argValues: [
-          that,
-          target,
-          mint,
-          maxInputs,
-          priorityFeeLamports,
-          inputIds,
-        ],
+        argValues: [that, target, inputs, priorityFeeLamports],
         apiImpl: this,
       ),
     );
@@ -1084,20 +1066,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kSprWalletWalletPrepareCachedMergeConstMeta =>
       const TaskConstMeta(
         debugName: "Wallet_prepare_cached_merge",
-        argNames: [
-          "that",
-          "target",
-          "mint",
-          "maxInputs",
-          "priorityFeeLamports",
-          "inputIds",
-        ],
+        argNames: ["that", "target", "inputs", "priorityFeeLamports"],
       );
 
   @override
   Future<PreparedTransaction> sprWalletWalletPrepareCachedSpend({
     required Wallet that,
-    required List<Output> outputs,
+    required List<Payment> payments,
     required List<CachedOutput> cachedInputs,
     String? mint,
     String? feePayer,
@@ -1111,7 +1086,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          sse_encode_list_output(outputs, serializer);
+          sse_encode_list_payment(payments, serializer);
           sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput(
             cachedInputs,
             serializer,
@@ -1134,7 +1109,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         constMeta: kSprWalletWalletPrepareCachedSpendConstMeta,
         argValues: [
           that,
-          outputs,
+          payments,
           cachedInputs,
           mint,
           feePayer,
@@ -1150,7 +1125,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         debugName: "Wallet_prepare_cached_spend",
         argNames: [
           "that",
-          "outputs",
+          "payments",
           "cachedInputs",
           "mint",
           "feePayer",
@@ -1337,7 +1312,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @override
   Future<PreparedTransaction> sprWalletWalletPrepareSpend({
     required Wallet that,
-    required List<Output> outputs,
+    required List<Payment> payments,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
@@ -1350,7 +1325,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          sse_encode_list_output(outputs, serializer);
+          sse_encode_list_payment(payments, serializer);
           sse_encode_opt_String(mint, serializer);
           sse_encode_opt_String(feePayer, serializer);
           sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
@@ -1367,7 +1342,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_wallet_error,
         ),
         constMeta: kSprWalletWalletPrepareSpendConstMeta,
-        argValues: [that, outputs, mint, feePayer, priorityFeeLamports],
+        argValues: [that, payments, mint, feePayer, priorityFeeLamports],
         apiImpl: this,
       ),
     );
@@ -1378,7 +1353,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         debugName: "Wallet_prepare_spend",
         argNames: [
           "that",
-          "outputs",
+          "payments",
           "mint",
           "feePayer",
           "priorityFeeLamports",
@@ -1695,6 +1670,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Future<TransactionLookup> sprWalletWalletTransaction({
     required Wallet that,
     required String signature,
+    required List<OutputOpening> openings,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -1705,6 +1681,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(signature, serializer);
+          sse_encode_list_output_opening(openings, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1717,7 +1694,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_wallet_error,
         ),
         constMeta: kSprWalletWalletTransactionConstMeta,
-        argValues: [that, signature],
+        argValues: [that, signature, openings],
         apiImpl: this,
       ),
     );
@@ -1725,51 +1702,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kSprWalletWalletTransactionConstMeta => const TaskConstMeta(
     debugName: "Wallet_transaction",
-    argNames: ["that", "signature"],
+    argNames: ["that", "signature", "openings"],
   );
-
-  @override
-  Future<TransactionLookup> sprWalletWalletTransactionWithPrepared({
-    required Wallet that,
-    required String signature,
-    required PreparedTransaction pending,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
-            that,
-            serializer,
-          );
-          sse_encode_String(signature, serializer);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            pending,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 39,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_transaction_lookup,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprWalletWalletTransactionWithPreparedConstMeta,
-        argValues: [that, signature, pending],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprWalletWalletTransactionWithPreparedConstMeta =>
-      const TaskConstMeta(
-        debugName: "Wallet_transaction_with_prepared",
-        argNames: ["that", "signature", "pending"],
-      );
 
   @override
   Future<void> sprWalletWalletVerifyCachedOutputs({
@@ -1791,7 +1725,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 40,
+            funcId: 39,
             port: port_,
           );
         },
@@ -1831,7 +1765,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 41,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1862,7 +1796,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 42,
+            funcId: 41,
             port: port_,
           );
         },
@@ -1893,7 +1827,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 43,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1922,7 +1856,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 43,
             port: port_,
           );
         },
@@ -1950,7 +1884,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 44,
             port: port_,
           );
         },
@@ -1977,7 +1911,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 45,
             port: port_,
           );
         },
@@ -2010,7 +1944,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 46,
             port: port_,
           );
         },
@@ -2311,6 +2245,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MergeInputs dco_decode_box_autoadd_merge_inputs(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_merge_inputs(raw);
+  }
+
+  @protected
   ProverTeeNetwork dco_decode_box_autoadd_prover_tee_network(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_prover_tee_network(raw);
@@ -2431,15 +2371,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<Output> dco_decode_list_output(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_output).toList();
-  }
-
-  @protected
   List<OutputOpening> dco_decode_list_output_opening(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_output_opening).toList();
+  }
+
+  @protected
+  List<Payment> dco_decode_list_payment(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_payment).toList();
   }
 
   @protected
@@ -2485,9 +2425,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<TransactionOutput> dco_decode_list_transaction_output(dynamic raw) {
+  List<TransactionPayment> dco_decode_list_transaction_payment(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_transaction_output).toList();
+    return (raw as List<dynamic>).map(dco_decode_transaction_payment).toList();
+  }
+
+  @protected
+  MergeInputs dco_decode_merge_inputs(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return MergeInputs_Smallest(
+          mint: dco_decode_opt_String(raw[1]),
+          max: dco_decode_opt_box_autoadd_u_32(raw[2]),
+        );
+      case 1:
+        return MergeInputs_Exact(ids: dco_decode_list_String(raw[1]));
+      default:
+        throw Exception("unreachable");
+    }
   }
 
   @protected
@@ -2517,7 +2473,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 2:
         return Operation_Spend(
           mint: dco_decode_opt_String(raw[1]),
-          outputs: dco_decode_list_output(raw[2]),
+          payments: dco_decode_list_payment(raw[2]),
           createdTokenAccounts: dco_decode_list_String(raw[3]),
         );
       case 3:
@@ -2583,20 +2539,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TransportFailure? dco_decode_opt_box_autoadd_transport_failure(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_transport_failure(raw);
-  }
-
-  @protected
-  TransportResponse? dco_decode_opt_box_autoadd_transport_response(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_transport_response(raw);
-  }
-
-  @protected
   int? dco_decode_opt_box_autoadd_u_16(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_u_16(raw);
@@ -2615,12 +2557,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<String>? dco_decode_opt_list_String(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_list_String(raw);
-  }
-
-  @protected
   List<MintConfig>? dco_decode_opt_list_mint_config(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_list_mint_config(raw);
@@ -2630,25 +2566,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_list_prim_u_8_strict(raw);
-  }
-
-  @protected
-  Output dco_decode_output(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    switch (raw[0]) {
-      case 0:
-        return Output_Private(
-          recipient: dco_decode_String(raw[1]),
-          amount: dco_decode_u_64(raw[2]),
-        );
-      case 1:
-        return Output_Public(
-          recipient: dco_decode_String(raw[1]),
-          amount: dco_decode_u_64(raw[2]),
-        );
-      default:
-        throw Exception("unreachable");
-    }
   }
 
   @protected
@@ -2669,6 +2586,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       ringProgramId: dco_decode_opt_String(arr[8]),
       compact: dco_decode_bool(arr[9]),
     );
+  }
+
+  @protected
+  Payment dco_decode_payment(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return Payment_Private(
+          recipient: dco_decode_String(raw[1]),
+          amount: dco_decode_u_64(raw[2]),
+        );
+      case 1:
+        return Payment_Public(
+          recipient: dco_decode_String(raw[1]),
+          amount: dco_decode_u_64(raw[2]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
   }
 
   @protected
@@ -2744,7 +2680,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return TransactionLookup(
       status: dco_decode_transaction_lookup_status(arr[0]),
       entries: dco_decode_list_activity_entry(arr[1]),
-      outputs: dco_decode_list_transaction_output(arr[2]),
+      payments: dco_decode_list_transaction_payment(arr[2]),
       slot: dco_decode_opt_box_autoadd_u_64(arr[3]),
       blockTime: dco_decode_opt_box_autoadd_i_64(arr[4]),
       fee: dco_decode_opt_box_autoadd_u_64(arr[5]),
@@ -2759,12 +2695,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TransactionOutput dco_decode_transaction_output(dynamic raw) {
+  TransactionPayment dco_decode_transaction_payment(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
     if (arr.length != 4)
       throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return TransactionOutput(
+    return TransactionPayment(
       recipient: dco_decode_String(arr[0]),
       mint: dco_decode_opt_String(arr[1]),
       amount: dco_decode_u_64(arr[2]),
@@ -2787,13 +2723,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   TransportOutcome dco_decode_transport_outcome(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return TransportOutcome(
-      response: dco_decode_opt_box_autoadd_transport_response(arr[0]),
-      failure: dco_decode_opt_box_autoadd_transport_failure(arr[1]),
-    );
+    switch (raw[0]) {
+      case 0:
+        return TransportOutcome_Response(
+          dco_decode_box_autoadd_transport_response(raw[1]),
+        );
+      case 1:
+        return TransportOutcome_Failure(
+          dco_decode_box_autoadd_transport_failure(raw[1]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
   }
 
   @protected
@@ -2914,7 +2855,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 3:
         return WalletError_AmountZero();
       case 4:
-        return WalletError_NoOutputs();
+        return WalletError_NoPayments();
       case 5:
         return WalletError_NothingToMerge(mint: dco_decode_opt_String(raw[1]));
       case 6:
@@ -3270,6 +3211,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MergeInputs sse_decode_box_autoadd_merge_inputs(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_merge_inputs(deserializer));
+  }
+
+  @protected
   ProverTeeNetwork sse_decode_box_autoadd_prover_tee_network(
     SseDeserializer deserializer,
   ) {
@@ -3436,18 +3385,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<Output> sse_decode_list_output(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <Output>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_output(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
   List<OutputOpening> sse_decode_list_output_opening(
     SseDeserializer deserializer,
   ) {
@@ -3457,6 +3394,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <OutputOpening>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_output_opening(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<Payment> sse_decode_list_payment(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Payment>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_payment(deserializer));
     }
     return ans_;
   }
@@ -3537,17 +3486,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<TransactionOutput> sse_decode_list_transaction_output(
+  List<TransactionPayment> sse_decode_list_transaction_payment(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <TransactionOutput>[];
+    var ans_ = <TransactionPayment>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_transaction_output(deserializer));
+      ans_.add(sse_decode_transaction_payment(deserializer));
     }
     return ans_;
+  }
+
+  @protected
+  MergeInputs sse_decode_merge_inputs(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_mint = sse_decode_opt_String(deserializer);
+        var var_max = sse_decode_opt_box_autoadd_u_32(deserializer);
+        return MergeInputs_Smallest(mint: var_mint, max: var_max);
+      case 1:
+        var var_ids = sse_decode_list_String(deserializer);
+        return MergeInputs_Exact(ids: var_ids);
+      default:
+        throw UnimplementedError('');
+    }
   }
 
   @protected
@@ -3577,11 +3544,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 2:
         var var_mint = sse_decode_opt_String(deserializer);
-        var var_outputs = sse_decode_list_output(deserializer);
+        var var_payments = sse_decode_list_payment(deserializer);
         var var_createdTokenAccounts = sse_decode_list_String(deserializer);
         return Operation_Spend(
           mint: var_mint,
-          outputs: var_outputs,
+          payments: var_payments,
           createdTokenAccounts: var_createdTokenAccounts,
         );
       case 3:
@@ -3675,32 +3642,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TransportFailure? sse_decode_opt_box_autoadd_transport_failure(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_transport_failure(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  TransportResponse? sse_decode_opt_box_autoadd_transport_response(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_transport_response(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -3734,17 +3675,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<String>? sse_decode_opt_list_String(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_list_String(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   List<MintConfig>? sse_decode_opt_list_mint_config(
     SseDeserializer deserializer,
   ) {
@@ -3765,25 +3695,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       return (sse_decode_list_prim_u_8_strict(deserializer));
     } else {
       return null;
-    }
-  }
-
-  @protected
-  Output sse_decode_output(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var tag_ = sse_decode_i_32(deserializer);
-    switch (tag_) {
-      case 0:
-        var var_recipient = sse_decode_String(deserializer);
-        var var_amount = sse_decode_u_64(deserializer);
-        return Output_Private(recipient: var_recipient, amount: var_amount);
-      case 1:
-        var var_recipient = sse_decode_String(deserializer);
-        var var_amount = sse_decode_u_64(deserializer);
-        return Output_Public(recipient: var_recipient, amount: var_amount);
-      default:
-        throw UnimplementedError('');
     }
   }
 
@@ -3812,6 +3723,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       ringProgramId: var_ringProgramId,
       compact: var_compact,
     );
+  }
+
+  @protected
+  Payment sse_decode_payment(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_recipient = sse_decode_String(deserializer);
+        var var_amount = sse_decode_u_64(deserializer);
+        return Payment_Private(recipient: var_recipient, amount: var_amount);
+      case 1:
+        var var_recipient = sse_decode_String(deserializer);
+        var var_amount = sse_decode_u_64(deserializer);
+        return Payment_Public(recipient: var_recipient, amount: var_amount);
+      default:
+        throw UnimplementedError('');
+    }
   }
 
   @protected
@@ -3889,7 +3819,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_status = sse_decode_transaction_lookup_status(deserializer);
     var var_entries = sse_decode_list_activity_entry(deserializer);
-    var var_outputs = sse_decode_list_transaction_output(deserializer);
+    var var_payments = sse_decode_list_transaction_payment(deserializer);
     var var_slot = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_blockTime = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_fee = sse_decode_opt_box_autoadd_u_64(deserializer);
@@ -3897,7 +3827,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return TransactionLookup(
       status: var_status,
       entries: var_entries,
-      outputs: var_outputs,
+      payments: var_payments,
       slot: var_slot,
       blockTime: var_blockTime,
       fee: var_fee,
@@ -3915,7 +3845,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TransactionOutput sse_decode_transaction_output(
+  TransactionPayment sse_decode_transaction_payment(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -3923,7 +3853,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_mint = sse_decode_opt_String(deserializer);
     var var_amount = sse_decode_u_64(deserializer);
     var var_isPublic = sse_decode_bool(deserializer);
-    return TransactionOutput(
+    return TransactionPayment(
       recipient: var_recipient,
       mint: var_mint,
       amount: var_amount,
@@ -3942,13 +3872,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   TransportOutcome sse_decode_transport_outcome(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_response = sse_decode_opt_box_autoadd_transport_response(
-      deserializer,
-    );
-    var var_failure = sse_decode_opt_box_autoadd_transport_failure(
-      deserializer,
-    );
-    return TransportOutcome(response: var_response, failure: var_failure);
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_field0 = sse_decode_box_autoadd_transport_response(
+          deserializer,
+        );
+        return TransportOutcome_Response(var_field0);
+      case 1:
+        var var_field0 = sse_decode_box_autoadd_transport_failure(deserializer);
+        return TransportOutcome_Failure(var_field0);
+      default:
+        throw UnimplementedError('');
+    }
   }
 
   @protected
@@ -4085,7 +4022,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 3:
         return WalletError_AmountZero();
       case 4:
-        return WalletError_NoOutputs();
+        return WalletError_NoPayments();
       case 5:
         var var_mint = sse_decode_opt_String(deserializer);
         return WalletError_NothingToMerge(mint: var_mint);
@@ -4495,6 +4432,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_merge_inputs(
+    MergeInputs self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_merge_inputs(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_prover_tee_network(
     ProverTeeNetwork self,
     SseSerializer serializer,
@@ -4649,15 +4595,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_output(List<Output> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_output(item, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_list_output_opening(
     List<OutputOpening> self,
     SseSerializer serializer,
@@ -4666,6 +4603,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_output_opening(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_payment(List<Payment> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_payment(item, serializer);
     }
   }
 
@@ -4750,14 +4696,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_transaction_output(
-    List<TransactionOutput> self,
+  void sse_encode_list_transaction_payment(
+    List<TransactionPayment> self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
-      sse_encode_transaction_output(item, serializer);
+      sse_encode_transaction_payment(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_merge_inputs(MergeInputs self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case MergeInputs_Smallest(mint: final mint, max: final max):
+        sse_encode_i_32(0, serializer);
+        sse_encode_opt_String(mint, serializer);
+        sse_encode_opt_box_autoadd_u_32(max, serializer);
+      case MergeInputs_Exact(ids: final ids):
+        sse_encode_i_32(1, serializer);
+        sse_encode_list_String(ids, serializer);
     }
   }
 
@@ -4785,12 +4745,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_bool(createsSplInterface, serializer);
       case Operation_Spend(
         mint: final mint,
-        outputs: final outputs,
+        payments: final payments,
         createdTokenAccounts: final createdTokenAccounts,
       ):
         sse_encode_i_32(2, serializer);
         sse_encode_opt_String(mint, serializer);
-        sse_encode_list_output(outputs, serializer);
+        sse_encode_list_payment(payments, serializer);
         sse_encode_list_String(createdTokenAccounts, serializer);
       case Operation_Merging(enabled: final enabled):
         sse_encode_i_32(3, serializer);
@@ -4883,32 +4843,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_transport_failure(
-    TransportFailure? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_transport_failure(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_transport_response(
-    TransportResponse? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_transport_response(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -4939,19 +4873,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_list_String(
-    List<String>? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_list_String(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_list_mint_config(
     List<MintConfig>? self,
     SseSerializer serializer,
@@ -4978,21 +4899,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_output(Output self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    switch (self) {
-      case Output_Private(recipient: final recipient, amount: final amount):
-        sse_encode_i_32(0, serializer);
-        sse_encode_String(recipient, serializer);
-        sse_encode_u_64(amount, serializer);
-      case Output_Public(recipient: final recipient, amount: final amount):
-        sse_encode_i_32(1, serializer);
-        sse_encode_String(recipient, serializer);
-        sse_encode_u_64(amount, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_output_opening(OutputOpening self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_list_prim_u_8_strict(self.ownerSigningKey, serializer);
@@ -5005,6 +4911,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_list_prim_u_8_strict(self.ringDataHash, serializer);
     sse_encode_opt_String(self.ringProgramId, serializer);
     sse_encode_bool(self.compact, serializer);
+  }
+
+  @protected
+  void sse_encode_payment(Payment self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case Payment_Private(recipient: final recipient, amount: final amount):
+        sse_encode_i_32(0, serializer);
+        sse_encode_String(recipient, serializer);
+        sse_encode_u_64(amount, serializer);
+      case Payment_Public(recipient: final recipient, amount: final amount):
+        sse_encode_i_32(1, serializer);
+        sse_encode_String(recipient, serializer);
+        sse_encode_u_64(amount, serializer);
+    }
   }
 
   @protected
@@ -5070,7 +4991,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_transaction_lookup_status(self.status, serializer);
     sse_encode_list_activity_entry(self.entries, serializer);
-    sse_encode_list_transaction_output(self.outputs, serializer);
+    sse_encode_list_transaction_payment(self.payments, serializer);
     sse_encode_opt_box_autoadd_u_64(self.slot, serializer);
     sse_encode_opt_box_autoadd_i_64(self.blockTime, serializer);
     sse_encode_opt_box_autoadd_u_64(self.fee, serializer);
@@ -5087,8 +5008,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_transaction_output(
-    TransactionOutput self,
+  void sse_encode_transaction_payment(
+    TransactionPayment self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -5114,8 +5035,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_box_autoadd_transport_response(self.response, serializer);
-    sse_encode_opt_box_autoadd_transport_failure(self.failure, serializer);
+    switch (self) {
+      case TransportOutcome_Response(field0: final field0):
+        sse_encode_i_32(0, serializer);
+        sse_encode_box_autoadd_transport_response(field0, serializer);
+      case TransportOutcome_Failure(field0: final field0):
+        sse_encode_i_32(1, serializer);
+        sse_encode_box_autoadd_transport_failure(field0, serializer);
+    }
   }
 
   @protected
@@ -5232,7 +5159,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_u_64(maxTrees, serializer);
       case WalletError_AmountZero():
         sse_encode_i_32(3, serializer);
-      case WalletError_NoOutputs():
+      case WalletError_NoPayments():
         sse_encode_i_32(4, serializer);
       case WalletError_NothingToMerge(mint: final mint):
         sse_encode_i_32(5, serializer);
@@ -5432,8 +5359,8 @@ class PreparedTransactionImpl extends RustOpaque
 
   /// Output slots of a spend, in proof order, including padding. Empty
   /// unless this is a spend. Do not log them.
-  List<OutputOpening> get outputs =>
-      RustLib.instance.api.sprWalletPreparedTransactionOutputs(that: this);
+  List<OutputOpening> get outputOpenings => RustLib.instance.api
+      .sprWalletPreparedTransactionOutputOpenings(that: this);
 
   /// Total priority fee in lamports, added to the base transaction fee.
   /// Read from the prepared message header; zero when unset.
@@ -5548,39 +5475,31 @@ class WalletImpl extends RustOpaque implements Wallet {
   Future<WalletOverview> overview() =>
       RustLib.instance.api.sprWalletWalletOverview(that: this);
 
-  /// Build an unsigned `CreateCache` and `MergeTransact`, the cache creation
-  /// idempotent and in every round.
-  ///
-  /// UTXOs come from the target's one tree. With `input_ids`, use exactly
-  /// those UTXOs in that order, infer the mint, and reject `mint` or
-  /// `max_inputs`. Missing or reserved inputs fail rather than selecting
-  /// replacements. Save the ordered IDs with the run.
+  /// Build and prove a merge of `inputs` into `target`'s cache slot: an
+  /// unsigned `CreateCache`, idempotent and in every round, and
+  /// `MergeTransact`. The sponsor pays and signs alone.
   Future<PreparedTransaction> prepareCachedMerge({
     required CacheTarget target,
-    String? mint,
-    int? maxInputs,
+    required MergeInputs inputs,
     BigInt? priorityFeeLamports,
-    List<String>? inputIds,
   }) => RustLib.instance.api.sprWalletWalletPrepareCachedMerge(
     that: this,
     target: target,
-    mint: mint,
-    maxInputs: maxInputs,
+    inputs: inputs,
     priorityFeeLamports: priorityFeeLamports,
-    inputIds: inputIds,
   );
 
   /// Spend only these cache outputs. Deliberately does not silently add tree
   /// inputs: the input set stays the one the app approved for this run.
   Future<PreparedTransaction> prepareCachedSpend({
-    required List<Output> outputs,
+    required List<Payment> payments,
     required List<CachedOutput> cachedInputs,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
   }) => RustLib.instance.api.sprWalletWalletPrepareCachedSpend(
     that: this,
-    outputs: outputs,
+    payments: payments,
     cachedInputs: cachedInputs,
     mint: mint,
     feePayer: feePayer,
@@ -5666,15 +5585,15 @@ class WalletImpl extends RustOpaque implements Wallet {
     enableMerging: enableMerging,
   );
 
-  /// Build and prove a spend of `mint` (SOL for `None`) to `outputs`, in
-  /// one transaction. A private output is a UTXO for a registered wallet,
+  /// Build and prove a spend of `mint` (SOL for `None`) on `payments`, in
+  /// one transaction. A private payment is a UTXO for a registered wallet,
   /// its amount hidden and the UTXO tagged with the recipient's Solana
-  /// address on chain; a public output moves funds to a Solana account,
+  /// address on chain; a public payment moves funds to a Solana account,
   /// tokens to its associated token account, recipient and amount public.
-  /// An application's own fee is one more private output, to its
+  /// An application's own fee is one more private payment, to its
   /// registered collector.
   ///
-  /// Before the network: no outputs fail with [`WalletError::NoOutputs`],
+  /// Before the network: no payments fail with [`WalletError::NoPayments`],
   /// a zero amount with [`WalletError::AmountZero`]. Then, beside the UTXO
   /// selection, an unregistered private recipient fails with
   /// [`WalletError::RecipientNotRegistered`] instead of being paid
@@ -5683,8 +5602,8 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// the spend, the fee payer pays its rent, and
   /// [`Operation::Spend`]'s `created_token_accounts` names the recipient.
   ///
-  /// The private outputs and the change take the proof's output slots,
-  /// public outputs none: a spend with `k` private outputs proves with
+  /// The private payments and the change take the proof's output slots,
+  /// public payments none: a spend with `k` private payments proves with
   /// `k + 1` outputs, whose keys take at most 40 UTXOs for `k <= 1`, 24
   /// for `k <= 3`, 16 for `k <= 7` and 8 for `k <= 15`, within
   /// [`WalletConfig::max_spend_inputs`]; past that it fails with
@@ -5702,13 +5621,13 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// [`WalletError::ProofMalformed`], a proof that does not verify with
   /// [`WalletError::ProofInvalid`].
   Future<PreparedTransaction> prepareSpend({
-    required List<Output> outputs,
+    required List<Payment> payments,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
   }) => RustLib.instance.api.sprWalletWalletPrepareSpend(
     that: this,
-    outputs: outputs,
+    payments: payments,
     mint: mint,
     feePayer: feePayer,
     priorityFeeLamports: priorityFeeLamports,
@@ -5793,36 +5712,30 @@ class WalletImpl extends RustOpaque implements Wallet {
   ///
   /// A cold wallet can read its default-ring outgoing transfers and public
   /// withdrawals using its transaction viewing key, without old input UTXOs.
-  /// `outputs` keeps each private payment and public withdrawal separate,
+  /// `payments` keeps each private payment and public withdrawal separate,
   /// excluding own change and padding. Block time and network fee come from
   /// the same confirmed RPC read, including when indexing is still pending.
   /// `Incomplete` reports unsupported spends or missing metadata rather than
-  /// returning an incorrect empty result. Recipient-tagged dummy padding
-  /// (possible on an exact-balance private send) is also incomplete: a cold
-  /// reader cannot authenticate it as padding without an output opening.
-  /// Use [`Self::transaction_with_prepared`] when the prepared spend was
-  /// saved. Only `Ready` with no entries means there are no activity rows
-  /// for this wallet's configured assets.
-  Future<TransactionLookup> transaction({required String signature}) => RustLib
-      .instance
-      .api
-      .sprWalletWalletTransaction(that: this, signature: signature);
-
-  /// Like [`Self::transaction`], with output openings from a prepared spend
-  /// (including one restored after restart). Matching dummy commitments let
-  /// an exact-balance send be read without input-UTXO history. Other outputs
-  /// and public settlements are verified as usual; saved amounts are not
-  /// used to infer the result. Unmatched openings cannot hide unreadable
-  /// outputs.
+  /// returning an incorrect empty result. Only `Ready` with no entries means
+  /// there are no activity rows for this wallet's configured assets.
+  ///
+  /// `openings` are [`PreparedTransaction::output_openings`] of the spend
+  /// sent as `signature`, when the application still has it (also after a
+  /// restore); empty otherwise. Recipient-tagged dummy padding, possible on
+  /// an exact-balance private send, is `Incomplete` without them: a cold
+  /// reader cannot authenticate it as padding. Matching dummy commitments
+  /// let such a send be read. Other outputs and public settlements are
+  /// verified as usual; saved amounts are not used to infer the result, and
+  /// unmatched openings cannot hide unreadable outputs.
   ///
   /// This reads activity details; use [`Self::confirm`] to confirm a payment.
-  Future<TransactionLookup> transactionWithPrepared({
+  Future<TransactionLookup> transaction({
     required String signature,
-    required PreparedTransaction pending,
-  }) => RustLib.instance.api.sprWalletWalletTransactionWithPrepared(
+    required List<OutputOpening> openings,
+  }) => RustLib.instance.api.sprWalletWalletTransaction(
     that: this,
     signature: signature,
-    pending: pending,
+    openings: openings,
   );
 
   /// Check account owner, layout, run metadata and every expected commitment

@@ -38,9 +38,9 @@ void main() {
     expect(
       approvalText(
         Operation.spend(
-          outputs: [
-            Output.private(recipient: b, amount: BigInt.from(1000000000)),
-            Output.private(recipient: collector, amount: BigInt.from(5000000)),
+          payments: [
+            Payment.private(recipient: b, amount: BigInt.from(1000000000)),
+            Payment.private(recipient: collector, amount: BigInt.from(5000000)),
           ],
           createdTokenAccounts: const [],
         ),
@@ -51,9 +51,9 @@ void main() {
       approvalText(
         Operation.spend(
           mint: demoToken.mint,
-          outputs: [
-            Output.public(recipient: b, amount: BigInt.from(2500000)),
-            Output.private(recipient: collector, amount: BigInt.from(12500)),
+          payments: [
+            Payment.public(recipient: b, amount: BigInt.from(2500000)),
+            Payment.private(recipient: collector, amount: BigInt.from(12500)),
           ],
           createdTokenAccounts: const [],
         ),
@@ -64,7 +64,9 @@ void main() {
       approvalText(
         Operation.spend(
           mint: demoToken.mint,
-          outputs: [Output.public(recipient: b, amount: BigInt.from(2500000))],
+          payments: [
+            Payment.public(recipient: b, amount: BigInt.from(2500000)),
+          ],
           createdTokenAccounts: const [b],
         ),
       ),
