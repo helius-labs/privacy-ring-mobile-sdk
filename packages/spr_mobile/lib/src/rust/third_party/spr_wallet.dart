@@ -9,6 +9,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'spr_wallet.freezed.dart';
 
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `TransactionSignature`
+
 /// The Zolana derivation message the wallet's signer signs once to open it.
 Future<Uint8List> derivationMessage({required String solanaPubkey}) =>
     RustLib.instance.api.sprWalletDerivationMessage(solanaPubkey: solanaPubkey);
@@ -150,11 +152,13 @@ abstract class Wallet implements RustOpaqueInterface {
   /// indexer, and the assets of notes that could not be included in either.
   Future<WalletOverview> overview();
 
-  /// Build an unsigned [CreateCache, MergeTransact], including an idempotent
-  /// cache creation in every round. Notes come from the target's one tree.
-  /// With `input_ids`, use exactly those notes in that order, infer the mint,
-  /// and reject `mint` or `max_inputs`. Missing or reserved inputs fail rather
-  /// than selecting replacements. Save the ordered IDs with the run.
+  /// Build an unsigned `CreateCache` and `MergeTransact`, the cache creation
+  /// idempotent and in every round.
+  ///
+  /// Notes come from the target's one tree. With `input_ids`, use exactly
+  /// those notes in that order, infer the mint, and reject `mint` or
+  /// `max_inputs`. Missing or reserved inputs fail rather than selecting
+  /// replacements. Save the ordered IDs with the run.
   Future<PreparedTransaction> prepareCachedMerge({
     required CacheTarget target,
     String? mint,
@@ -191,7 +195,7 @@ abstract class Wallet implements RustOpaqueInterface {
 
   /// Build and prove a merge of the smallest notes of `mint` (SOL for
   /// `None`) on one tree into one: at most `max_inputs` of them, 24 when
-  /// `None`, 54 at most. Notes that prepared spends reserve are left out,
+  /// `None`, 51 at most. Notes that prepared spends reserve are left out,
   /// and the merge reserves its own. Fails with
   /// [`WalletError::NothingToMerge`] below two notes, and with
   /// [`WalletError::MergingDisabled`] unless [`Self::prepare_merging`] turned
@@ -224,6 +228,7 @@ abstract class Wallet implements RustOpaqueInterface {
   /// this wallet never replaces them. `priority_fee_lamports` overrides
   /// [`WalletConfig::priority_fee_lamports`], as on every prepared
   /// transaction.
+  ///
   /// When `enable_merging` is `Some(true)`, a new registration also selects
   /// `PoseidonCtrV1` in the same message, after register. `None` and
   /// `Some(false)` leave merging disabled. An existing registration is
@@ -383,6 +388,8 @@ abstract class Wallet implements RustOpaqueInterface {
   });
 }
 
+/// What one transaction did to the wallet's balance of one asset.
+///
 /// Amounts are in base units: lamports for SOL, the mint's smallest unit
 /// otherwise. `mint` is `None` for SOL. Sent and withdrawn amounts are what
 /// left the private balance, change excluded; a self transfer's is what it
@@ -390,8 +397,9 @@ abstract class Wallet implements RustOpaqueInterface {
 ///
 /// The optional block time is in Unix seconds. Outgoing recipients are the
 /// sorted, unique private addresses the signature's non-own output tags name,
-/// the same from every read. See `TransactionLookup.outputs` for public
+/// the same from every read. See [`TransactionLookup::outputs`] for public
 /// destinations and individual amounts.
+///
 /// The stable `index` is the pool's asset id (1 for SOL); together with
 /// `signature` and `slot`, it identifies the same asset row across reads.
 @freezed
@@ -429,12 +437,25 @@ enum ActivityKind {
 /// Terms supplied by the sponsor. This version uses the sponsor as payer and
 /// cache writer, so the unsigned merge requires only its signature.
 class CacheTarget {
+  /// The sponsor, base58: it pays for the cache and writes to it.
   final String sponsor;
+
+  /// With the sponsor, names the cache account.
   final BigInt nonce;
+
+  /// The tree the cache's outputs go into.
   final int treeId;
+
+  /// When the cache expires, in Unix seconds.
   final PlatformInt64 expiresAt;
+
+  /// The cache slot the merge output is written to.
   final int slot;
+
+  /// The most priority fee a merge into the cache, or a spend from it, carries.
   final BigInt maxPriorityFeeLamports;
+
+  /// The compute unit limit of the merge.
   final int computeUnitLimit;
 
   const CacheTarget({
@@ -447,6 +468,7 @@ class CacheTarget {
     required this.computeUnitLimit,
   });
 
+  /// The address of the cache account, base58.
   Future<String> cacheAddress() =>
       RustLib.instance.api.sprWalletCacheTargetCacheAddress(that: this);
 
@@ -563,8 +585,10 @@ sealed class Output with _$Output {
 }
 
 /// One output slot of a prepared spend, in proof order, including padding.
+///
 /// Recompute its commitment and compare it with the corresponding output of
-/// the shielded-pool instruction in the message before signing. Do not log this.
+/// the shielded-pool instruction in the message before signing. Do not log
+/// this.
 ///
 /// A dummy has no owner. A compact slot is left out of the transaction; its
 /// commitment is 32 zero bytes. The list position is the proof slot index.
@@ -771,10 +795,12 @@ class TokenBalance {
           limits == other.limits;
 }
 
-/// A signature-scoped read. Network failures throw; they are never empty
-/// wallet results. `ready` carries entries and outputs, and so does
-/// `incomplete` when it leaves out only unregistered assets. Chain metadata
-/// may be available in other statuses too.
+/// What one signature did to the wallet.
+///
+/// A network failure is an error, never an empty result. `Ready` carries
+/// entries and outputs, and so does `Incomplete` when it leaves out only
+/// unregistered assets. Chain metadata may be available in other statuses
+/// too.
 @freezed
 sealed class TransactionLookup with _$TransactionLookup {
   const factory TransactionLookup({
@@ -808,10 +834,11 @@ enum TransactionLookupStatus {
   incomplete,
 }
 
-/// One outgoing payment, with change and padding excluded. Private outputs
-/// and public withdrawals remain separate, even when they pay the same
-/// address. An application's privacy fee is an ordinary private output to
-/// its collector; the SDK does not infer which payment is a fee.
+/// One outgoing payment, with change and padding excluded.
+///
+/// Private outputs and public withdrawals remain separate, even when they
+/// pay the same address. An application's privacy fee is an ordinary private
+/// output to its collector; the SDK does not infer which payment is a fee.
 class TransactionOutput {
   /// Destination Solana address. For a public SPL withdrawal this is the
   /// settlement token account, not its owner.
@@ -910,9 +937,9 @@ class TransportRequest {
   /// longer body either way.
   final int? maxResponseBytes;
 
-  /// The caller's bound on the request, in milliseconds, when it has one
-  /// (600 s for a proof request, 30 s for a status poll); otherwise the
-  /// transport's own applies.
+  /// The caller's bound on the request, in milliseconds, when it has one:
+  /// a second short of the SDK's own (599 s for a proof request, 29 s for a
+  /// status poll or an indexer read). Otherwise the transport's own applies.
   final int? timeoutMs;
 
   const TransportRequest({
@@ -975,8 +1002,10 @@ class TransportResponse {
 }
 
 /// Assets of wallet notes that could not be resolved after refreshing the
-/// pool's registrations. Their notes are excluded from balances and activity.
-/// This also includes mints excluded by [`WalletConfig::mints`].
+/// pool's registrations.
+///
+/// Their notes are excluded from balances and activity. This also includes
+/// mints excluded by [`WalletConfig::mints`].
 class UnresolvedAssets {
   /// Unresolved asset ids, sorted and deduplicated. These are supplied by
   /// senders and may not correspond to a registered asset.
@@ -1206,22 +1235,27 @@ sealed class WalletError with _$WalletError implements FrbException {
   /// over the message.
   const factory WalletError.signatureInvalid() = WalletError_SignatureInvalid;
 
-  /// `submit` received `got` signatures for `expected` signers.
+  /// [`Wallet::submit`](crate::Wallet::submit) received `got` signatures
+  /// for `expected` signers.
   const factory WalletError.signatureCountMismatch({
     required BigInt expected,
     required BigInt got,
   }) = WalletError_SignatureCountMismatch;
 
   /// RPC history and the indexer could not establish a confirmed outcome.
-  /// Keep the signature and check with `wait_for_transaction` again. An
-  /// expired blockhash does not prove that the payment never succeeded.
+  /// Keep the signature and check with
+  /// [`Wallet::wait_for_transaction`](crate::Wallet::wait_for_transaction)
+  /// again. An expired blockhash does not prove that the payment never
+  /// succeeded.
   const factory WalletError.transactionOutcomeUnknown({
     required String signature,
     required String message,
   }) = WalletError_TransactionOutcomeUnknown;
 
-  /// `WalletConfig.prover_url` is not loopback and
-  /// `WalletConfig.prover_tee_network` names no network to attest it against.
+  /// [`WalletConfig::prover_url`](crate::WalletConfig::prover_url) is not
+  /// loopback and
+  /// [`WalletConfig::prover_tee_network`](crate::WalletConfig::prover_tee_network)
+  /// names no network to attest it against.
   const factory WalletError.proverPolicyMissing() =
       WalletError_ProverPolicyMissing;
 
@@ -1283,8 +1317,9 @@ sealed class WalletError with _$WalletError implements FrbException {
       WalletError_Client;
 }
 
-/// The wallet's derived keys, for the application's secure storage. They open
-/// the wallet with [`Wallet::open_with_keys`] without a derivation
+/// The wallet's derived keys, for the application's secure storage.
+///
+/// They open the wallet with [`Wallet::open_with_keys`] without a derivation
 /// signature. They cannot move funds, but they show the wallet's balances and
 /// history and link its spends.
 ///

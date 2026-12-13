@@ -713,7 +713,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
@@ -744,7 +744,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
@@ -1008,7 +1008,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
@@ -1169,7 +1169,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
@@ -1394,7 +1394,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
@@ -1621,7 +1621,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
@@ -5639,11 +5639,13 @@ class WalletImpl extends RustOpaque implements Wallet {
   Future<WalletOverview> overview() =>
       RustLib.instance.api.sprWalletWalletOverview(that: this);
 
-  /// Build an unsigned [CreateCache, MergeTransact], including an idempotent
-  /// cache creation in every round. Notes come from the target's one tree.
-  /// With `input_ids`, use exactly those notes in that order, infer the mint,
-  /// and reject `mint` or `max_inputs`. Missing or reserved inputs fail rather
-  /// than selecting replacements. Save the ordered IDs with the run.
+  /// Build an unsigned `CreateCache` and `MergeTransact`, the cache creation
+  /// idempotent and in every round.
+  ///
+  /// Notes come from the target's one tree. With `input_ids`, use exactly
+  /// those notes in that order, infer the mint, and reject `mint` or
+  /// `max_inputs`. Missing or reserved inputs fail rather than selecting
+  /// replacements. Save the ordered IDs with the run.
   Future<PreparedTransaction> prepareCachedMerge({
     required CacheTarget target,
     String? mint,
@@ -5699,7 +5701,7 @@ class WalletImpl extends RustOpaque implements Wallet {
 
   /// Build and prove a merge of the smallest notes of `mint` (SOL for
   /// `None`) on one tree into one: at most `max_inputs` of them, 24 when
-  /// `None`, 54 at most. Notes that prepared spends reserve are left out,
+  /// `None`, 51 at most. Notes that prepared spends reserve are left out,
   /// and the merge reserves its own. Fails with
   /// [`WalletError::NothingToMerge`] below two notes, and with
   /// [`WalletError::MergingDisabled`] unless [`Self::prepare_merging`] turned
@@ -5742,6 +5744,7 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// this wallet never replaces them. `priority_fee_lamports` overrides
   /// [`WalletConfig::priority_fee_lamports`], as on every prepared
   /// transaction.
+  ///
   /// When `enable_merging` is `Some(true)`, a new registration also selects
   /// `PoseidonCtrV1` in the same message, after register. `None` and
   /// `Some(false)` leave merging disabled. An existing registration is

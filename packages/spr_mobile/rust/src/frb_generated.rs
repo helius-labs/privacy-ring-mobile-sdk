@@ -697,17 +697,17 @@ fn wire__spr_wallet__Wallet_activity_impl(
                     let decode_indices_ =
                         flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
                             flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, true,
+                                &api_that, 0, false,
                             ),
                         ]);
                     for i in decode_indices_ {
                         match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref_mut()),
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
                             _ => unreachable!(),
                         }
                     }
-                    let mut api_that_guard = api_that_guard.unwrap();
-                    let output_ok = spr_wallet::Wallet::activity(&mut *api_that_guard)?;
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = spr_wallet::Wallet::activity(&*api_that_guard)?;
                     Ok(output_ok)
                 })())
             }
@@ -746,17 +746,17 @@ fn wire__spr_wallet__Wallet_balances_impl(
                     let decode_indices_ =
                         flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
                             flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, true,
+                                &api_that, 0, false,
                             ),
                         ]);
                     for i in decode_indices_ {
                         match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref_mut()),
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
                             _ => unreachable!(),
                         }
                     }
-                    let mut api_that_guard = api_that_guard.unwrap();
-                    let output_ok = spr_wallet::Wallet::balances(&mut *api_that_guard)?;
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = spr_wallet::Wallet::balances(&*api_that_guard)?;
                     Ok(output_ok)
                 })())
             }
@@ -1104,17 +1104,17 @@ fn wire__spr_wallet__Wallet_overview_impl(
                     let decode_indices_ =
                         flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
                             flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, true,
+                                &api_that, 0, false,
                             ),
                         ]);
                     for i in decode_indices_ {
                         match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref_mut()),
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
                             _ => unreachable!(),
                         }
                     }
-                    let mut api_that_guard = api_that_guard.unwrap();
-                    let output_ok = spr_wallet::Wallet::overview(&mut *api_that_guard)?;
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = spr_wallet::Wallet::overview(&*api_that_guard)?;
                     Ok(output_ok)
                 })())
             }
@@ -1278,18 +1278,18 @@ fn wire__spr_wallet__Wallet_prepare_deposit_impl(
                     let decode_indices_ =
                         flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
                             flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, true,
+                                &api_that, 0, false,
                             ),
                         ]);
                     for i in decode_indices_ {
                         match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref_mut()),
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
                             _ => unreachable!(),
                         }
                     }
-                    let mut api_that_guard = api_that_guard.unwrap();
+                    let api_that_guard = api_that_guard.unwrap();
                     let output_ok = spr_wallet::Wallet::prepare_deposit(
-                        &mut *api_that_guard,
+                        &*api_that_guard,
                         api_mint,
                         api_amount,
                         api_priority_fee_lamports,
@@ -1561,18 +1561,18 @@ fn wire__spr_wallet__Wallet_private_balance_impl(
                     let decode_indices_ =
                         flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
                             flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, true,
+                                &api_that, 0, false,
                             ),
                         ]);
                     for i in decode_indices_ {
                         match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref_mut()),
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
                             _ => unreachable!(),
                         }
                     }
-                    let mut api_that_guard = api_that_guard.unwrap();
+                    let api_that_guard = api_that_guard.unwrap();
                     let output_ok =
-                        spr_wallet::Wallet::private_balance(&mut *api_that_guard, api_mint)?;
+                        spr_wallet::Wallet::private_balance(&*api_that_guard, api_mint)?;
                     Ok(output_ok)
                 })())
             }
@@ -1887,17 +1887,17 @@ fn wire__spr_wallet__Wallet_spendable_notes_impl(
                     let decode_indices_ =
                         flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
                             flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, true,
+                                &api_that, 0, false,
                             ),
                         ]);
                     for i in decode_indices_ {
                         match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref_mut()),
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
                             _ => unreachable!(),
                         }
                     }
-                    let mut api_that_guard = api_that_guard.unwrap();
-                    let output_ok = spr_wallet::Wallet::spendable_notes(&mut *api_that_guard)?;
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = spr_wallet::Wallet::spendable_notes(&*api_that_guard)?;
                     Ok(output_ok)
                 })())
             }

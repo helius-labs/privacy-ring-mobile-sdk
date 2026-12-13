@@ -15,7 +15,7 @@ this example hosts them in one process.
 
 Build the app and server from the same mobile SDK checkout, including its two
 Cargo lockfiles and generated bridge.
-Both use privacy-rings commit **60ace0599e4fb9db2869daf58c2dec56381e2e9f**.
+Both use privacy-rings commit **c18c5bf5b42d6aa1a5f09aecf2d1c68e3ce872e3**.
 These additions are unreleased; the older mobile pin e30b328a does not expose them.
 Use the eventual reviewed mobile commit containing this example as the client
 pin; the upstream protocol revision alone is not a mobile SDK release.
