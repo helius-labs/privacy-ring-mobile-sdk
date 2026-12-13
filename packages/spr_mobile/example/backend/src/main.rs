@@ -42,6 +42,10 @@ impl IntoResponse for Failure {
 fn bad(message: &'static str) -> Failure {
     Failure(StatusCode::BAD_REQUEST, message)
 }
+/// A fault of this server, not of the request.
+fn failed(message: &'static str) -> Failure {
+    Failure(StatusCode::INTERNAL_SERVER_ERROR, message)
+}
 fn unavailable() -> Failure {
     Failure(
         StatusCode::BAD_GATEWAY,
@@ -61,9 +65,14 @@ struct App {
     prover: reqwest::Url,
     rpc_url: String,
     http: reqwest::Client,
-    journal: PathBuf,
-    journal_lock: Mutex<()>,
-    concurrency: Semaphore,
+    /// Locked for each read-modify-write of a run.
+    journal: Mutex<Journal>,
+    /// Synchronous proofs in flight.
+    proving: Semaphore,
+}
+/// The runs, one file each.
+struct Journal {
+    dir: PathBuf,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -95,28 +104,17 @@ struct Relay {
     message: String,
 }
 
-impl App {
-    fn authorize(&self, headers: &HeaderMap) -> Result<()> {
-        let supplied = headers
-            .get("x-sf-auth")
-            .and_then(|v| v.to_str().ok())
-            .unwrap_or("");
-        // Demo shared bearer token; production must bind runs to authenticated users.
-        if !bool::from(supplied.as_bytes().ct_eq(self.token.as_bytes())) {
-            return Err(Failure(StatusCode::UNAUTHORIZED, "invalid x-sf-auth"));
-        }
-        Ok(())
-    }
+impl Journal {
     fn path(&self, id: &str) -> Result<PathBuf> {
         if id.len() != 16 || !id.bytes().all(|c| c.is_ascii_hexdigit()) {
             return Err(bad("invalid run id"));
         }
-        Ok(self.journal.join(format!("{id}.json")))
+        Ok(self.dir.join(format!("{id}.json")))
     }
     fn load(&self, id: &str) -> Result<Run> {
         let bytes = std::fs::read(self.path(id)?)
             .map_err(|_| Failure(StatusCode::NOT_FOUND, "run not found"))?;
-        serde_json::from_slice(&bytes).map_err(|_| bad("invalid run journal"))
+        serde_json::from_slice(&bytes).map_err(|_| failed("invalid run journal"))
     }
     fn save(&self, run: &Run) -> Result<()> {
         use std::io::Write;
@@ -131,14 +129,33 @@ impl App {
         }
         let mut file = options
             .open(&temporary)
-            .map_err(|_| bad("cannot persist run"))?;
-        file.write_all(&serde_json::to_vec(run).map_err(|_| bad("cannot encode run"))?)
-            .map_err(|_| bad("cannot persist run"))?;
-        file.sync_all().map_err(|_| bad("cannot sync run"))?;
-        std::fs::rename(temporary, path).map_err(|_| bad("cannot commit run"))?;
-        std::fs::File::open(&self.journal)
+            .map_err(|_| failed("cannot persist run"))?;
+        file.write_all(&serde_json::to_vec(run).map_err(|_| failed("cannot encode run"))?)
+            .map_err(|_| failed("cannot persist run"))?;
+        file.sync_all().map_err(|_| failed("cannot sync run"))?;
+        std::fs::rename(temporary, path).map_err(|_| failed("cannot commit run"))?;
+        std::fs::File::open(&self.dir)
             .and_then(|d| d.sync_all())
-            .map_err(|_| bad("cannot sync journal"))?;
+            .map_err(|_| failed("cannot sync journal"))?;
+        Ok(())
+    }
+    fn count(&self) -> Result<usize> {
+        Ok(std::fs::read_dir(&self.dir)
+            .map_err(|_| failed("cannot read journal"))?
+            .count())
+    }
+}
+
+impl App {
+    fn authorize(&self, headers: &HeaderMap) -> Result<()> {
+        let supplied = headers
+            .get("x-sf-auth")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("");
+        // Demo shared bearer token; production must bind runs to authenticated users.
+        if !bool::from(supplied.as_bytes().ct_eq(self.token.as_bytes())) {
+            return Err(Failure(StatusCode::UNAUTHORIZED, "invalid x-sf-auth"));
+        }
         Ok(())
     }
     async fn rpc(&self, method: &str, params: Value) -> Result<Value> {
@@ -172,12 +189,8 @@ async fn start(
     if request.slots == 0 || request.slots > 4 {
         return Err(bad("example supports one to four merge slots"));
     }
-    let _lock = app.journal_lock.lock().await;
-    if std::fs::read_dir(&app.journal)
-        .map_err(|_| bad("cannot read journal"))?
-        .count()
-        >= 128
-    {
+    let journal = app.journal.lock().await;
+    if journal.count()? >= 128 {
         return Err(Failure(
             StatusCode::TOO_MANY_REQUESTS,
             "example run quota reached",
@@ -199,7 +212,7 @@ async fn start(
         },
         submissions: BTreeMap::new(),
     };
-    app.save(&run)?;
+    journal.save(&run)?;
     Ok(Json(run))
 }
 
@@ -277,8 +290,8 @@ async fn relay(
         .decode(&request.message)
         .map_err(|_| bad("invalid message base64"))?;
     let submission = {
-        let _lock = app.journal_lock.lock().await;
-        let mut run = app.load(&id)?;
+        let journal = app.journal.lock().await;
+        let mut run = journal.load(&id)?;
         if let Some(previous) = run.submissions.get(&request.slot) {
             if previous.message != request.message {
                 return Err(Failure(
@@ -292,17 +305,17 @@ async fn relay(
             if run.target.sponsor != app.sponsor.pubkey().to_string() {
                 return Err(bad("run sponsor changed"));
             }
-            let tx =
-                sign_transaction(message, &[&app.sponsor]).map_err(|_| bad("cannot sign merge"))?;
+            let tx = sign_transaction(message, &[&app.sponsor])
+                .map_err(|_| failed("cannot sign merge"))?;
             let submission = Submission {
                 message: request.message,
                 signature: tx.signatures[0].to_string(),
                 transaction: STANDARD.encode(
-                    wincode::serialize(&tx).map_err(|_| bad("cannot serialize transaction"))?,
+                    wincode::serialize(&tx).map_err(|_| failed("cannot serialize transaction"))?,
                 ),
             };
             run.submissions.insert(request.slot, submission.clone());
-            app.save(&run)?; // Durable BEFORE the first network submission.
+            journal.save(&run)?; // Durable BEFORE the first network submission.
             submission
         }
     };
@@ -320,10 +333,7 @@ async fn status(
     headers: HeaderMap,
 ) -> Result<Json<Value>> {
     app.authorize(&headers)?;
-    let run = {
-        let _lock = app.journal_lock.lock().await;
-        app.load(&id)?
-    };
+    let run = app.journal.lock().await.load(&id)?;
     let signatures: Vec<_> = run.submissions.values().map(|s| &s.signature).collect();
     let statuses = app
         .rpc(
@@ -340,10 +350,7 @@ async fn close(
     headers: HeaderMap,
 ) -> Result<Json<Value>> {
     app.authorize(&headers)?;
-    let run = {
-        let _lock = app.journal_lock.lock().await;
-        app.load(&id)?
-    };
+    let run = app.journal.lock().await.load(&id)?;
     // Never invalidate an in-flight final payment. Example cleanup is after
     // expiry; funds remain spendable through the normal indexed tree path.
     if now() < run.target.expires_at {
@@ -369,9 +376,10 @@ async fn close(
     .instruction();
     let message = compile_message(&payer, &[ix], hash, ComputeBudgetConfig::new(200_000))
         .map_err(|_| bad("cannot build cleanup"))?;
-    let tx = sign_transaction(message, &[&app.sponsor]).map_err(|_| bad("cannot sign cleanup"))?;
+    let tx =
+        sign_transaction(message, &[&app.sponsor]).map_err(|_| failed("cannot sign cleanup"))?;
     let encoded =
-        STANDARD.encode(wincode::serialize(&tx).map_err(|_| bad("cannot encode cleanup"))?);
+        STANDARD.encode(wincode::serialize(&tx).map_err(|_| failed("cannot encode cleanup"))?);
     app.rpc(
         "sendTransaction",
         json!([encoded, {"encoding":"base64","skipPreflight":false}]),
@@ -440,9 +448,11 @@ async fn proxy(
             }
         }
     }
-    let _permit = app
-        .concurrency
-        .try_acquire()
+    // Queued proofs, their status polls and the attestation are short: only
+    // a proof answered in its own response holds a place.
+    let _permit = (prove && header_true("x-sync"))
+        .then(|| app.proving.try_acquire())
+        .transpose()
         .map_err(|_| Failure(StatusCode::TOO_MANY_REQUESTS, "example proxy is busy"))?;
     let mut upstream = app.prover.clone();
     upstream.set_path(&format!(
@@ -522,9 +532,8 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         sponsor,
         prover,
         rpc_url: std::env::var("RPC_URL")?,
-        journal,
-        journal_lock: Mutex::new(()),
-        concurrency: Semaphore::new(4),
+        journal: Mutex::new(Journal { dir: journal }),
+        proving: Semaphore::new(4),
         http: reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .timeout(Duration::from_secs(600))
@@ -741,9 +750,10 @@ mod http_tests {
             prover: format!("http://{address}").parse().unwrap(),
             rpc_url: String::new(),
             http: reqwest::Client::new(),
-            journal: PathBuf::new(),
-            journal_lock: Mutex::new(()),
-            concurrency: Semaphore::new(1),
+            journal: Mutex::new(Journal {
+                dir: PathBuf::new(),
+            }),
+            proving: Semaphore::new(1),
         });
         for (method, route, expected) in [
             (Method::POST, "/prove/merge_24_1", "queued"),
@@ -884,9 +894,10 @@ mod http_tests {
             prover: format!("http://{address}").parse().unwrap(),
             rpc_url: String::new(),
             http: reqwest::Client::new(),
-            journal: PathBuf::new(),
-            journal_lock: Mutex::new(()),
-            concurrency: Semaphore::new(1),
+            journal: Mutex::new(Journal {
+                dir: PathBuf::new(),
+            }),
+            proving: Semaphore::new(1),
         });
         let mut headers = HeaderMap::new();
         for (name, value) in [
