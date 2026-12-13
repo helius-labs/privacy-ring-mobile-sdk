@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `1bf98e3e2b02c240aed100c4639c690f94a6e102`
+This SDK pins privacy-rings source `9829ea3f9f1e739b4d48aefba447771b4678042d`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -203,13 +203,13 @@ await wallet.spend(
   ```dart
   final result = await wallet.transaction(signature);
   switch (result.status) {
-    case TransactionLookupStatus.ready:
+    case LookupStatus.ready:
       showRows(result.entries); // Empty means no rows for configured assets.
-    case TransactionLookupStatus.pendingIndexing:
+    case LookupStatus.pendingIndexing:
       showIndexing(); // The indexer has not reached result.slot yet.
-    case TransactionLookupStatus.notFound:
+    case LookupStatus.notFound:
       showUnavailable(); // Neither indexer nor confirmed RPC found it.
-    case TransactionLookupStatus.incomplete:
+    case LookupStatus.incomplete:
       showDetailsUnavailable(); // Never a guessed amount.
   }
   ```
@@ -709,7 +709,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`1bf98e3e2b02c240aed100c4639c690f94a6e102` and the artifacts in
+`9829ea3f9f1e739b4d48aefba447771b4678042d` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.
@@ -837,7 +837,9 @@ final signature = await wallet.merge();
 - **Turning merging on**: `setMerging(true)` (or `prepareMerging(true)` to
   sign in the application) writes it to this account's user record; `null`
   when the record already says so, and `mergingEnabled()` reads it. Until
-  then a merge fails with `WalletError.mergingDisabled`.
+  then a merge fails with `WalletError.mergingDisabled`. It fails for an
+  account that is not registered, which
+  `prepareRegistration(enableMerging: true)` registers with merging on.
 - **What a merge takes**: `prepareMerge` takes the smallest UTXOs of `mint`
   (SOL when null) on the tree that holds the most of them, at most
   `maxInputs` (24 by default, bounded by the pinned merge shape), and leaves out UTXOs that

@@ -56,7 +56,7 @@ Unreleased.
 * A send refused for its blockhash fails with `transactionOutcomeUnknown`,
   its UTXOs still held, when the RPC could not say whether an earlier send
   landed.
-* Pin privacy-rings `1bf98e3` (SDK 0.10.0). Transact and merge instructions
+* Pin privacy-rings `9829ea3` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, then

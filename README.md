@@ -11,7 +11,7 @@ Targets the attested-proof protocol of
 the prover signs each proof, and the wallet carries that attestation into
 every transact and merge instruction.
 
-Pins privacy-rings commit `1bf98e3e2b02c240aed100c4639c690f94a6e102` and shielded-pool program
+Pins privacy-rings commit `9829ea3f9f1e739b4d48aefba447771b4678042d` and shielded-pool program
 `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`. Applications supply RPC, indexer
 and prover URLs and select `proverTeeNetwork`, the SDK-pinned signed policy of
 the prover's enclave. A missing policy fails before HTTP.
@@ -114,9 +114,11 @@ public key together. Releases signed with the old key stop verifying.
 ## Wallet implementation
 
 The wallet is the `spr-wallet` crate of privacy-rings (`sdk-libs/wallet`),
-with its unit tests. The bridge generates Dart from it with its `frb` feature;
-this repository adds the transport's constructor in `native/spr-mobile`, the
-Dart package and the example.
+with its unit tests. The bridge generates Dart from it:
+`packages/spr_mobile/rust/src/third_party/spr_wallet.rs` says which of its
+types are plain Dart values and which accessors are getters. This repository
+adds the transport's constructor in `native/spr-mobile`, the Dart package and
+the example.
 
 ## Current boundary
 

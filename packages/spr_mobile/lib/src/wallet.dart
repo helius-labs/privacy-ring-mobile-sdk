@@ -289,7 +289,7 @@ class SprWallet {
   /// wallet history. May also read the confirmed transaction and asset or
   /// recipient registrations. Works for a freshly opened wallet.
   ///
-  /// Only [native.TransactionLookupStatus.ready] with an empty list means no
+  /// Only [native.LookupStatus.ready] with an empty list means no
   /// rows for the wallet's configured assets. Pending indexing, unavailable
   /// transactions and incomplete details have distinct statuses; network
   /// errors throw. Row identities match [activity] and [overview].
@@ -354,7 +354,9 @@ class SprWallet {
   Future<bool> mergingEnabled() => _call(_wallet.mergingEnabled);
 
   /// Turn merges of this account's UTXOs on or off; this account signs.
-  /// `null` when the record already says so. While merging is on, a merge
+  /// `null` when the record already says so. Turning merging on fails for an
+  /// account that is not registered: [prepareRegistration] registers it with
+  /// merging on. While merging is on, a merge
   /// proved with this wallet's nullifier secret needs no signature of this
   /// account: whoever holds the secret and the UTXOs, such as the prover at
   /// `WalletConfig.proverUrl`, can merge them. A merge cannot move funds.

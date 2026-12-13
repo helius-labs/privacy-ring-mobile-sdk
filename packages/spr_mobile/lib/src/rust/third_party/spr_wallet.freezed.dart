@@ -1445,7 +1445,7 @@ as BigInt,
 /// @nodoc
 mixin _$TransactionLookup {
 
- TransactionLookupStatus get status; List<ActivityEntry> get entries; List<TransactionPayment> get payments; BigInt? get slot; PlatformInt64? get blockTime; BigInt? get fee; BigInt get indexedSlot;
+ LookupStatus get status; List<ActivityEntry> get entries; List<TransactionPayment> get payments; BigInt? get slot; PlatformInt64? get blockTime; BigInt? get fee; BigInt get indexedSlot;
 /// Create a copy of TransactionLookup
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1481,7 +1481,7 @@ abstract mixin class $TransactionLookupCopyWith<$Res>  {
   factory $TransactionLookupCopyWith(TransactionLookup value, $Res Function(TransactionLookup) _then) = _$TransactionLookupCopyWithImpl;
 @useResult
 $Res call({
- TransactionLookupStatus status, List<ActivityEntry> entries, List<TransactionPayment> payments, BigInt? slot, PlatformInt64? blockTime, BigInt? fee, BigInt indexedSlot
+ LookupStatus status, List<ActivityEntry> entries, List<TransactionPayment> payments, BigInt? slot, PlatformInt64? blockTime, BigInt? fee, BigInt indexedSlot
 });
 
 
@@ -1501,7 +1501,7 @@ class _$TransactionLookupCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? entries = null,Object? payments = null,Object? slot = freezed,Object? blockTime = freezed,Object? fee = freezed,Object? indexedSlot = null,}) {
   return _then(TransactionLookup(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as TransactionLookupStatus,entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
+as LookupStatus,entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as List<ActivityEntry>,payments: null == payments ? _self.payments : payments // ignore: cast_nullable_to_non_nullable
 as List<TransactionPayment>,slot: freezed == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
 as BigInt?,blockTime: freezed == blockTime ? _self.blockTime : blockTime // ignore: cast_nullable_to_non_nullable
@@ -1589,7 +1589,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TransactionLookupStatus status,  List<ActivityEntry> entries,  List<TransactionPayment> payments,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( LookupStatus status,  List<ActivityEntry> entries,  List<TransactionPayment> payments,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransactionLookup() when $default != null:
 return $default(_that.status,_that.entries,_that.payments,_that.slot,_that.blockTime,_that.fee,_that.indexedSlot);case _:
@@ -1610,7 +1610,7 @@ return $default(_that.status,_that.entries,_that.payments,_that.slot,_that.block
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TransactionLookupStatus status,  List<ActivityEntry> entries,  List<TransactionPayment> payments,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( LookupStatus status,  List<ActivityEntry> entries,  List<TransactionPayment> payments,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)  $default,) {final _that = this;
 switch (_that) {
 case _TransactionLookup():
 return $default(_that.status,_that.entries,_that.payments,_that.slot,_that.blockTime,_that.fee,_that.indexedSlot);}
@@ -1627,7 +1627,7 @@ return $default(_that.status,_that.entries,_that.payments,_that.slot,_that.block
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TransactionLookupStatus status,  List<ActivityEntry> entries,  List<TransactionPayment> payments,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( LookupStatus status,  List<ActivityEntry> entries,  List<TransactionPayment> payments,  BigInt? slot,  PlatformInt64? blockTime,  BigInt? fee,  BigInt indexedSlot)?  $default,) {final _that = this;
 switch (_that) {
 case _TransactionLookup() when $default != null:
 return $default(_that.status,_that.entries,_that.payments,_that.slot,_that.blockTime,_that.fee,_that.indexedSlot);case _:
@@ -1645,7 +1645,7 @@ class _TransactionLookup implements TransactionLookup {
   const _TransactionLookup({required this.status, required  List<ActivityEntry> entries, required  List<TransactionPayment> payments, this.slot, this.blockTime, this.fee, required this.indexedSlot}): _entries = entries,_payments = payments;
   
 
-@override final  TransactionLookupStatus status;
+@override final  LookupStatus status;
  final  List<ActivityEntry> _entries;
 @override List<ActivityEntry> get entries {
   if (_entries is EqualUnmodifiableListView) return _entries;
@@ -1697,7 +1697,7 @@ abstract mixin class _$TransactionLookupCopyWith<$Res> implements $TransactionLo
   factory _$TransactionLookupCopyWith(_TransactionLookup value, $Res Function(_TransactionLookup) _then) = __$TransactionLookupCopyWithImpl;
 @override @useResult
 $Res call({
- TransactionLookupStatus status, List<ActivityEntry> entries, List<TransactionPayment> payments, BigInt? slot, PlatformInt64? blockTime, BigInt? fee, BigInt indexedSlot
+ LookupStatus status, List<ActivityEntry> entries, List<TransactionPayment> payments, BigInt? slot, PlatformInt64? blockTime, BigInt? fee, BigInt indexedSlot
 });
 
 
@@ -1717,7 +1717,7 @@ class __$TransactionLookupCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? entries = null,Object? payments = null,Object? slot = freezed,Object? blockTime = freezed,Object? fee = freezed,Object? indexedSlot = null,}) {
   return _then(_TransactionLookup(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as TransactionLookupStatus,entries: null == entries ? _self._entries : entries // ignore: cast_nullable_to_non_nullable
+as LookupStatus,entries: null == entries ? _self._entries : entries // ignore: cast_nullable_to_non_nullable
 as List<ActivityEntry>,payments: null == payments ? _self._payments : payments // ignore: cast_nullable_to_non_nullable
 as List<TransactionPayment>,slot: freezed == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
 as BigInt?,blockTime: freezed == blockTime ? _self.blockTime : blockTime // ignore: cast_nullable_to_non_nullable

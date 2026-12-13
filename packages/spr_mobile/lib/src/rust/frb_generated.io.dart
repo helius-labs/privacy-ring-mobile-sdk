@@ -240,6 +240,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<TransactionPayment> dco_decode_list_transaction_payment(dynamic raw);
 
   @protected
+  LookupStatus dco_decode_lookup_status(dynamic raw);
+
+  @protected
   MergeInputs dco_decode_merge_inputs(dynamic raw);
 
   @protected
@@ -313,9 +316,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TransactionLookup dco_decode_transaction_lookup(dynamic raw);
-
-  @protected
-  TransactionLookupStatus dco_decode_transaction_lookup_status(dynamic raw);
 
   @protected
   TransactionPayment dco_decode_transaction_payment(dynamic raw);
@@ -585,6 +585,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LookupStatus sse_decode_lookup_status(SseDeserializer deserializer);
+
+  @protected
   MergeInputs sse_decode_merge_inputs(SseDeserializer deserializer);
 
   @protected
@@ -666,11 +669,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TransactionLookup sse_decode_transaction_lookup(SseDeserializer deserializer);
-
-  @protected
-  TransactionLookupStatus sse_decode_transaction_lookup_status(
-    SseDeserializer deserializer,
-  );
 
   @protected
   TransactionPayment sse_decode_transaction_payment(
@@ -1002,6 +1000,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_lookup_status(LookupStatus self, SseSerializer serializer);
+
+  @protected
   void sse_encode_merge_inputs(MergeInputs self, SseSerializer serializer);
 
   @protected
@@ -1099,12 +1100,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_transaction_lookup(
     TransactionLookup self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_transaction_lookup_status(
-    TransactionLookupStatus self,
     SseSerializer serializer,
   );
 

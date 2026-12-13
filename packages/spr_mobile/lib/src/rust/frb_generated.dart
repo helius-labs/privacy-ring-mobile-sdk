@@ -2425,6 +2425,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LookupStatus dco_decode_lookup_status(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LookupStatus.values[raw as int];
+  }
+
+  @protected
   MergeInputs dco_decode_merge_inputs(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     switch (raw[0]) {
@@ -2672,7 +2678,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     if (arr.length != 7)
       throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return TransactionLookup(
-      status: dco_decode_transaction_lookup_status(arr[0]),
+      status: dco_decode_lookup_status(arr[0]),
       entries: dco_decode_list_activity_entry(arr[1]),
       payments: dco_decode_list_transaction_payment(arr[2]),
       slot: dco_decode_opt_box_autoadd_u_64(arr[3]),
@@ -2680,12 +2686,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       fee: dco_decode_opt_box_autoadd_u_64(arr[5]),
       indexedSlot: dco_decode_u_64(arr[6]),
     );
-  }
-
-  @protected
-  TransactionLookupStatus dco_decode_transaction_lookup_status(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return TransactionLookupStatus.values[raw as int];
   }
 
   @protected
@@ -3486,6 +3486,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LookupStatus sse_decode_lookup_status(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return LookupStatus.values[inner];
+  }
+
+  @protected
   MergeInputs sse_decode_merge_inputs(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -3803,7 +3810,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_status = sse_decode_transaction_lookup_status(deserializer);
+    var var_status = sse_decode_lookup_status(deserializer);
     var var_entries = sse_decode_list_activity_entry(deserializer);
     var var_payments = sse_decode_list_transaction_payment(deserializer);
     var var_slot = sse_decode_opt_box_autoadd_u_64(deserializer);
@@ -3819,15 +3826,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       fee: var_fee,
       indexedSlot: var_indexedSlot,
     );
-  }
-
-  @protected
-  TransactionLookupStatus sse_decode_transaction_lookup_status(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_i_32(deserializer);
-    return TransactionLookupStatus.values[inner];
   }
 
   @protected
@@ -4684,6 +4682,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_lookup_status(LookupStatus self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
   void sse_encode_merge_inputs(MergeInputs self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     switch (self) {
@@ -4965,22 +4969,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_transaction_lookup_status(self.status, serializer);
+    sse_encode_lookup_status(self.status, serializer);
     sse_encode_list_activity_entry(self.entries, serializer);
     sse_encode_list_transaction_payment(self.payments, serializer);
     sse_encode_opt_box_autoadd_u_64(self.slot, serializer);
     sse_encode_opt_box_autoadd_i_64(self.blockTime, serializer);
     sse_encode_opt_box_autoadd_u_64(self.fee, serializer);
     sse_encode_u_64(self.indexedSlot, serializer);
-  }
-
-  @protected
-  void sse_encode_transaction_lookup_status(
-    TransactionLookupStatus self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -5533,10 +5528,13 @@ class WalletImpl extends RustOpaque implements Wallet {
   );
 
   /// Turn merges of this account's UTXOs on or off; this account signs.
-  /// `None` when the record already says so. While merging is on, a merge
-  /// proved with this wallet's nullifier secret is valid without this
-  /// account's signature: whoever holds the secret and the UTXOs, such as
-  /// the prover of its spends, can merge them. It cannot move funds.
+  /// `None` when the record already says so, or there is none to turn off.
+  /// Turning merging on fails for an account without a record:
+  /// [`Self::prepare_registration`] registers it with merging on. While
+  /// merging is on, a merge proved with this wallet's nullifier secret is
+  /// valid without this account's signature: whoever holds the secret and
+  /// the UTXOs, such as the prover of its spends, can merge them. It cannot
+  /// move funds.
   Future<PreparedTransaction?> prepareMerging({
     required bool enabled,
     BigInt? priorityFeeLamports,
@@ -5605,7 +5603,8 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// input it computed itself before the message is built: a response that
   /// is not a proof of the pinned key fails with
   /// [`WalletError::ProofMalformed`], a proof that does not verify with
-  /// [`WalletError::ProofInvalid`].
+  /// [`WalletError::ProofInvalid`]. A spend whose transaction would pass
+  /// the v1 limits fails before the prover is asked.
   Future<PreparedTransaction> prepareSpend({
     required List<Payment> payments,
     String? mint,

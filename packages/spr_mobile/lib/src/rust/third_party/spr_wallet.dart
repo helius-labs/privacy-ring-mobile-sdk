@@ -209,10 +209,13 @@ abstract class Wallet implements RustOpaqueInterface {
   });
 
   /// Turn merges of this account's UTXOs on or off; this account signs.
-  /// `None` when the record already says so. While merging is on, a merge
-  /// proved with this wallet's nullifier secret is valid without this
-  /// account's signature: whoever holds the secret and the UTXOs, such as
-  /// the prover of its spends, can merge them. It cannot move funds.
+  /// `None` when the record already says so, or there is none to turn off.
+  /// Turning merging on fails for an account without a record:
+  /// [`Self::prepare_registration`] registers it with merging on. While
+  /// merging is on, a merge proved with this wallet's nullifier secret is
+  /// valid without this account's signature: whoever holds the secret and
+  /// the UTXOs, such as the prover of its spends, can merge them. It cannot
+  /// move funds.
   Future<PreparedTransaction?> prepareMerging({
     required bool enabled,
     BigInt? priorityFeeLamports,
@@ -272,7 +275,8 @@ abstract class Wallet implements RustOpaqueInterface {
   /// input it computed itself before the message is built: a response that
   /// is not a proof of the pinned key fails with
   /// [`WalletError::ProofMalformed`], a proof that does not verify with
-  /// [`WalletError::ProofInvalid`].
+  /// [`WalletError::ProofInvalid`]. A spend whose transaction would pass
+  /// the v1 limits fails before the prover is asked.
   Future<PreparedTransaction> prepareSpend({
     required List<Payment> payments,
     String? mint,
@@ -500,6 +504,27 @@ class CacheTarget {
           slot == other.slot &&
           maxPriorityFeeLamports == other.maxPriorityFeeLamports &&
           computeUnitLimit == other.computeUnitLimit;
+}
+
+/// Whether a signature has a complete wallet result at the indexed slot.
+enum LookupStatus {
+  /// The complete result for configured assets. `entries` may be empty.
+  ready,
+
+  /// The confirmed transaction's slot is ahead of the indexer. Retry later.
+  pendingIndexing,
+
+  /// Neither the indexer nor the confirmed RPC returned the transaction.
+  /// This does not prove it never existed: the RPC may prune old history.
+  notFound,
+
+  /// The transaction was found, but this SDK cannot reconstruct every
+  /// wallet row from its format, ciphertexts or available RPC metadata, or
+  /// the RPC's transaction does not show an event the indexer returned.
+  /// No history scan is attempted. Entries and payments are returned only
+  /// when an output's asset is not in the registry: they cover the other
+  /// outputs, as activity reports them.
+  incomplete,
 }
 
 @freezed
@@ -820,7 +845,7 @@ class TokenBalance {
 @freezed
 sealed class TransactionLookup with _$TransactionLookup {
   const factory TransactionLookup({
-    required TransactionLookupStatus status,
+    required LookupStatus status,
     required List<ActivityEntry> entries,
     required List<TransactionPayment> payments,
     BigInt? slot,
@@ -828,27 +853,6 @@ sealed class TransactionLookup with _$TransactionLookup {
     BigInt? fee,
     required BigInt indexedSlot,
   }) = _TransactionLookup;
-}
-
-/// Whether a signature has a complete wallet result at the indexed slot.
-enum TransactionLookupStatus {
-  /// The complete result for configured assets. `entries` may be empty.
-  ready,
-
-  /// The confirmed transaction's slot is ahead of the indexer. Retry later.
-  pendingIndexing,
-
-  /// Neither the indexer nor the confirmed RPC returned the transaction.
-  /// This does not prove it never existed: the RPC may prune old history.
-  notFound,
-
-  /// The transaction was found, but this SDK cannot reconstruct every
-  /// wallet row from its format, ciphertexts or available RPC metadata, or
-  /// the RPC's transaction does not show an event the indexer returned.
-  /// No history scan is attempted. Entries and payments are returned only
-  /// when an output's asset is not in the registry: they cover the other
-  /// outputs, as activity reports them.
-  incomplete,
 }
 
 /// One payment a transaction made, change and padding excluded.

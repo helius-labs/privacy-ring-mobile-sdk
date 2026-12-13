@@ -260,7 +260,7 @@ class FakeWallet implements Wallet {
   final lookups = <String>[];
   final lookupOpenings = <List<OutputOpening>>[];
   TransactionLookup lookup = TransactionLookup(
-    status: TransactionLookupStatus.ready,
+    status: LookupStatus.ready,
     entries: const [],
     payments: const [],
     indexedSlot: BigInt.zero,
@@ -495,7 +495,7 @@ void main() {
 
   test('transaction lookups compare rows and outputs by value', () {
     TransactionLookup lookup() => TransactionLookup(
-      status: TransactionLookupStatus.ready,
+      status: LookupStatus.ready,
       entries: [
         ActivityEntry(
           kind: ActivityKind.sent,
@@ -525,11 +525,11 @@ void main() {
     'signature lookup preserves rows, outputs, metadata and statuses',
     () async {
       final (wallet, native, _, _) = await openWallet();
-      for (final status in TransactionLookupStatus.values) {
+      for (final status in LookupStatus.values) {
         native.lookup = TransactionLookup(
           status: status,
           entries: const [],
-          payments: status == TransactionLookupStatus.ready
+          payments: status == LookupStatus.ready
               ? [
                   TransactionPayment(
                     recipient: 'recipient',
@@ -552,7 +552,7 @@ void main() {
       }
       expect(
         native.lookups,
-        List.filled(TransactionLookupStatus.values.length, 'signature'),
+        List.filled(LookupStatus.values.length, 'signature'),
       );
       expect(native.lookupOpenings, everyElement(isEmpty));
       final opening = OutputOpening(

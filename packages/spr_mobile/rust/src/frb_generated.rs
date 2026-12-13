@@ -2443,7 +2443,7 @@ const _: fn() = || {
     }
     {
         let TransactionLookup = None::<spr_wallet::TransactionLookup>.unwrap();
-        let _: spr_wallet::TransactionLookupStatus = TransactionLookup.status;
+        let _: spr_wallet::LookupStatus = TransactionLookup.status;
         let _: Vec<spr_wallet::ActivityEntry> = TransactionLookup.entries;
         let _: Vec<spr_wallet::TransactionPayment> = TransactionLookup.payments;
         let _: Option<u64> = TransactionLookup.slot;
@@ -3029,6 +3029,20 @@ impl SseDecode for Vec<spr_wallet::TransactionPayment> {
     }
 }
 
+impl SseDecode for spr_wallet::LookupStatus {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => spr_wallet::LookupStatus::Ready,
+            1 => spr_wallet::LookupStatus::PendingIndexing,
+            2 => spr_wallet::LookupStatus::NotFound,
+            3 => spr_wallet::LookupStatus::Incomplete,
+            _ => unreachable!("Invalid variant for LookupStatus: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for spr_wallet::MergeInputs {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3376,7 +3390,7 @@ impl SseDecode for spr_wallet::TokenBalance {
 impl SseDecode for spr_wallet::TransactionLookup {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_status = <spr_wallet::TransactionLookupStatus>::sse_decode(deserializer);
+        let mut var_status = <spr_wallet::LookupStatus>::sse_decode(deserializer);
         let mut var_entries = <Vec<spr_wallet::ActivityEntry>>::sse_decode(deserializer);
         let mut var_payments = <Vec<spr_wallet::TransactionPayment>>::sse_decode(deserializer);
         let mut var_slot = <Option<u64>>::sse_decode(deserializer);
@@ -3391,20 +3405,6 @@ impl SseDecode for spr_wallet::TransactionLookup {
             block_time: var_blockTime,
             fee: var_fee,
             indexed_slot: var_indexedSlot,
-        };
-    }
-}
-
-impl SseDecode for spr_wallet::TransactionLookupStatus {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut inner = <i32>::sse_decode(deserializer);
-        return match inner {
-            0 => spr_wallet::TransactionLookupStatus::Ready,
-            1 => spr_wallet::TransactionLookupStatus::PendingIndexing,
-            2 => spr_wallet::TransactionLookupStatus::NotFound,
-            3 => spr_wallet::TransactionLookupStatus::Incomplete,
-            _ => unreachable!("Invalid variant for TransactionLookupStatus: {}", inner),
         };
     }
 }
@@ -4002,6 +4002,29 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::CacheTarget>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::LookupStatus> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            spr_wallet::LookupStatus::Ready => 0.into_dart(),
+            spr_wallet::LookupStatus::PendingIndexing => 1.into_dart(),
+            spr_wallet::LookupStatus::NotFound => 2.into_dart(),
+            spr_wallet::LookupStatus::Incomplete => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<spr_wallet::LookupStatus>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::LookupStatus>>
+    for spr_wallet::LookupStatus
+{
+    fn into_into_dart(self) -> FrbWrapper<spr_wallet::LookupStatus> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::MergeInputs> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self.0 {
@@ -4300,29 +4323,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::TransactionLookup>
     for spr_wallet::TransactionLookup
 {
     fn into_into_dart(self) -> FrbWrapper<spr_wallet::TransactionLookup> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::TransactionLookupStatus> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        match self.0 {
-            spr_wallet::TransactionLookupStatus::Ready => 0.into_dart(),
-            spr_wallet::TransactionLookupStatus::PendingIndexing => 1.into_dart(),
-            spr_wallet::TransactionLookupStatus::NotFound => 2.into_dart(),
-            spr_wallet::TransactionLookupStatus::Incomplete => 3.into_dart(),
-            _ => unreachable!(),
-        }
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<spr_wallet::TransactionLookupStatus>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::TransactionLookupStatus>>
-    for spr_wallet::TransactionLookupStatus
-{
-    fn into_into_dart(self) -> FrbWrapper<spr_wallet::TransactionLookupStatus> {
         self.into()
     }
 }
@@ -4979,6 +4979,24 @@ impl SseEncode for Vec<spr_wallet::TransactionPayment> {
     }
 }
 
+impl SseEncode for spr_wallet::LookupStatus {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                spr_wallet::LookupStatus::Ready => 0,
+                spr_wallet::LookupStatus::PendingIndexing => 1,
+                spr_wallet::LookupStatus::NotFound => 2,
+                spr_wallet::LookupStatus::Incomplete => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for spr_wallet::MergeInputs {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5271,31 +5289,13 @@ impl SseEncode for spr_wallet::TokenBalance {
 impl SseEncode for spr_wallet::TransactionLookup {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <spr_wallet::TransactionLookupStatus>::sse_encode(self.status, serializer);
+        <spr_wallet::LookupStatus>::sse_encode(self.status, serializer);
         <Vec<spr_wallet::ActivityEntry>>::sse_encode(self.entries, serializer);
         <Vec<spr_wallet::TransactionPayment>>::sse_encode(self.payments, serializer);
         <Option<u64>>::sse_encode(self.slot, serializer);
         <Option<i64>>::sse_encode(self.block_time, serializer);
         <Option<u64>>::sse_encode(self.fee, serializer);
         <u64>::sse_encode(self.indexed_slot, serializer);
-    }
-}
-
-impl SseEncode for spr_wallet::TransactionLookupStatus {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(
-            match self {
-                spr_wallet::TransactionLookupStatus::Ready => 0,
-                spr_wallet::TransactionLookupStatus::PendingIndexing => 1,
-                spr_wallet::TransactionLookupStatus::NotFound => 2,
-                spr_wallet::TransactionLookupStatus::Incomplete => 3,
-                _ => {
-                    unimplemented!("");
-                }
-            },
-            serializer,
-        );
     }
 }
 

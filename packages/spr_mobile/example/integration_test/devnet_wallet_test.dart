@@ -81,7 +81,7 @@ void main() {
       print(
         'cold signature lookup: ${clock.elapsedMilliseconds} ms, ${result.entries.length} rows',
       );
-      expect(result.status, TransactionLookupStatus.ready);
+      expect(result.status, LookupStatus.ready);
       expect(result.blockTime, isNotNull);
       expect(result.fee, greaterThan(BigInt.zero));
       expect(

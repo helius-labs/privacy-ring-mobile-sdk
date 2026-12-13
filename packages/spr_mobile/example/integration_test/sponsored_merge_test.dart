@@ -197,7 +197,7 @@ void main() {
         await wallet.close();
         wallet = await open();
         final lookup = await wallet.transaction(signature);
-        expect(lookup.status, TransactionLookupStatus.ready);
+        expect(lookup.status, LookupStatus.ready);
         expect(lookup.entries, isNotEmpty);
         // ignore: avoid_print
         print(
