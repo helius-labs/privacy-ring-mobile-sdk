@@ -63,6 +63,8 @@ struct App {
     token: String,
     sponsor: Keypair,
     prover: reqwest::Url,
+    /// Sent upstream to the prover as its bearer token.
+    prover_token: Option<String>,
     rpc_url: String,
     http: reqwest::Client,
     /// Locked for each read-modify-write of a run.
@@ -159,7 +161,17 @@ impl App {
         Ok(())
     }
     async fn rpc(&self, method: &str, params: Value) -> Result<Value> {
-        let result: Value = self
+        self.rpc_answer(method, params)
+            .await?
+            .map_err(|_| unavailable())
+    }
+    /// The RPC's result, or the message of the error it answered with.
+    async fn rpc_answer(
+        &self,
+        method: &str,
+        params: Value,
+    ) -> Result<std::result::Result<Value, String>> {
+        let answer: Value = self
             .http
             .post(&self.rpc_url)
             .timeout(Duration::from_secs(30))
@@ -172,10 +184,14 @@ impl App {
             .json()
             .await
             .map_err(|_| unavailable())?;
-        if result.get("error").is_some() {
-            return Err(unavailable());
+        if let Some(error) = answer.get("error") {
+            return Ok(Err(error["message"].as_str().unwrap_or("").to_owned()));
         }
-        result.get("result").cloned().ok_or_else(unavailable)
+        answer
+            .get("result")
+            .cloned()
+            .map(Ok)
+            .ok_or_else(unavailable)
     }
 }
 
@@ -320,10 +336,16 @@ async fn relay(
         }
     };
     // A retry submits identical signed bytes, never signs a replacement.
-    let accepted = app.rpc("sendTransaction", json!([submission.transaction, {"encoding":"base64","skipPreflight":false,"maxRetries":0}])).await.is_ok();
+    let params =
+        json!([submission.transaction, {"encoding":"base64","skipPreflight":false,"maxRetries":0}]);
+    let (outcome, reason) = match app.rpc_answer("sendTransaction", params).await {
+        Ok(Ok(_)) => ("submitted", None),
+        // Refused now; an earlier send of the same bytes may have landed.
+        Ok(Err(reason)) => ("rejected", Some(reason)),
+        Err(_) => ("unknown", None),
+    };
     Ok(Json(
-        json!({"signature":submission.signature, "accepted":accepted,
-        "outcome": if accepted { "submitted" } else { "unknown" }}),
+        json!({"signature": submission.signature, "outcome": outcome, "reason": reason}),
     ))
 }
 
@@ -479,11 +501,10 @@ async fn proxy(
     }
     // Optional upstream credentials stay server-side and do not alter the
     // method/path/query authenticated by TEE encryption.
-    if let Ok(token) = std::env::var("PROVER_BEARER_TOKEN") {
+    if let Some(token) = &app.prover_token {
         request = request.bearer_auth(token);
     }
     let mut answer = request.body(body).send().await.map_err(|_| unavailable())?;
-    let status = answer.status();
     let response_headers = answer.headers().clone();
     let mut bytes = Vec::new();
     while let Some(chunk) = answer.chunk().await.map_err(|_| unavailable())? {
@@ -492,7 +513,7 @@ async fn proxy(
         }
         bytes.extend_from_slice(&chunk);
     }
-    let mut response = (status, bytes).into_response();
+    let mut response = (answer.status(), bytes).into_response();
     for name in [
         "content-type",
         "spr-tee",
@@ -531,6 +552,7 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         token,
         sponsor,
         prover,
+        prover_token: std::env::var("PROVER_BEARER_TOKEN").ok(),
         rpc_url: std::env::var("RPC_URL")?,
         journal: Mutex::new(Journal { dir: journal }),
         proving: Semaphore::new(4),
@@ -662,6 +684,40 @@ mod http_tests {
     use super::*;
     use axum::body::to_bytes;
 
+    /// A relay tells a send the RPC refused from one it did not answer.
+    #[tokio::test]
+    async fn an_rpc_error_is_an_answer_with_its_message() {
+        let upstream = Router::new().route(
+            "/",
+            post(|| async {
+                Json(json!({"jsonrpc": "2.0", "id": 1, "error": {
+                    "code": -32002, "message": "Blockhash not found"
+                }}))
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let task = tokio::spawn(async move {
+            axum::serve(listener, upstream).await.unwrap();
+        });
+        let app = App {
+            token: "token".into(),
+            sponsor: Keypair::new(),
+            prover: "https://prover.invalid".parse().unwrap(),
+            prover_token: None,
+            rpc_url: format!("http://{address}"),
+            http: reqwest::Client::new(),
+            journal: Mutex::new(Journal {
+                dir: PathBuf::new(),
+            }),
+            proving: Semaphore::new(1),
+        };
+        let answer = app.rpc_answer("sendTransaction", json!([])).await;
+        assert_eq!(answer.ok(), Some(Err("Blockhash not found".to_owned())));
+        assert!(app.rpc("sendTransaction", json!([])).await.is_err());
+        task.abort();
+    }
+
     #[tokio::test]
     async fn queued_tee_jobs_preserve_encryption_delivery_and_exact_status_query() {
         use spr_prover_tee::{seal_response, EncryptedRequest, ProverKeyPair};
@@ -748,6 +804,7 @@ mod http_tests {
             token: "token".into(),
             sponsor: Keypair::new(),
             prover: format!("http://{address}").parse().unwrap(),
+            prover_token: None,
             rpc_url: String::new(),
             http: reqwest::Client::new(),
             journal: Mutex::new(Journal {
@@ -892,6 +949,7 @@ mod http_tests {
             token: "token".into(),
             sponsor: Keypair::new(),
             prover: format!("http://{address}").parse().unwrap(),
+            prover_token: None,
             rpc_url: String::new(),
             http: reqwest::Client::new(),
             journal: Mutex::new(Journal {

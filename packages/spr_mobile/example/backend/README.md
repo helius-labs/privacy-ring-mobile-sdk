@@ -100,7 +100,7 @@ Every endpoint requires `x-sf-auth`. The demo uses one shared bearer token.
 | Endpoint | Request / behavior |
 | --- | --- |
 | `POST /runs` | `{ "owner": "<base58>", "treeId": 0, "slots": 2 }`; returns `id`, `owner`, `slots`, `target`, `submissions` |
-| `POST /runs/{id}/merges` | `{ "slot": 0, "message": "<base64 PreparedTransaction.message>" }`; returns `signature`, `accepted`, `outcome` |
+| `POST /runs/{id}/merges` | `{ "slot": 0, "message": "<base64 PreparedTransaction.message>" }`; returns `signature`, `outcome`, `reason` |
 | `GET /runs/{id}` | Returns persisted run and chain signature statuses, in slot order |
 | `POST /runs/{id}/close` | Send `{}`; after expiry, closes the cache and returns rent to the sponsor |
 | `GET /v1/spr/attestation?nonce=…` | Passes through attestation and nonce |
@@ -122,8 +122,11 @@ assigned slot, bounded expiry, 2–51 inputs and the run's fee/compute limits.
 Additional instructions, accounts or signers are rejected. On-chain execution
 verifies the proof. A slot's signed transaction is journaled with `fsync` before
 sending. Repeating the same request resends identical signed bytes and returns
-the same signature; different bytes for that slot return 409. `accepted: false`
-is **unknown**, not permission to create a replacement.
+the same signature; different bytes for that slot return 409. `outcome` is
+`submitted` when the RPC took the transaction, `rejected` with the RPC's
+`reason` when it refused these bytes now, and `unknown` when it did not answer.
+Neither `rejected` nor `unknown` is permission to create a replacement: an
+earlier send of the same bytes may have landed.
 
 This is an integration contract, not an implementation of the client's production
 prepayment/quote contract. It has no quote signature, prepayment ledger,

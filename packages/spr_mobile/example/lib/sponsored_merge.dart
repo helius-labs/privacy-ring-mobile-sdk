@@ -290,7 +290,18 @@ class SponsoredFlow {
       await _save();
       // Only proceed once this exact predicted output is in the confirmed
       // cache. A retry resends identical bytes through the relayer journal.
-      await _waitForCache([merge.cachedOutput!]);
+      if (result['outcome'] == 'rejected') {
+        // The output is there only if an earlier send of these bytes landed.
+        try {
+          await wallet.verifyCachedOutputs([merge.cachedOutput!]);
+        } catch (_) {
+          throw StateError(
+            'Merge refused; run retained for retry. ${result['reason']}',
+          );
+        }
+      } else {
+        await _waitForCache([merge.cachedOutput!]);
+      }
       // Keep merge inputs reserved until the whole payment completes. This
       // prevents the next round from selecting an earlier merged input.
     }
