@@ -11,7 +11,6 @@ use super::{
 use crate::{
     asset::{mint_name, Asset},
     error::WalletError,
-    prover::Proving,
 };
 use solana_instruction::{AccountMeta, Instruction};
 use solana_message::{v1, VersionedMessage};
@@ -69,29 +68,20 @@ impl MobileWallet {
     /// binds it, so it cannot change after this call. Another fee payer signs
     /// first, before this account.
     ///
-    /// `proving` says where it is proved, [`WalletConfig::proving`] when
-    /// `None`. Remote proving without [`WalletConfig::prover_url`] fails with
-    /// [`WalletError::RemoteProverMissing`]. The client verifies a remote
-    /// proof against the pinned verifying key and the public input it computed
-    /// itself before the message is built: a response that is not a proof of
-    /// the pinned key fails with [`WalletError::ProofMalformed`], a proof that
-    /// does not verify with [`WalletError::ProofInvalid`].
+    /// The prover at [`WalletConfig::prover_url`] proves it. The client
+    /// verifies the proof against the pinned verifying key and the public
+    /// input it computed itself before the message is built: a response that
+    /// is not a proof of the pinned key fails with
+    /// [`WalletError::ProofMalformed`], a proof that does not verify with
+    /// [`WalletError::ProofInvalid`].
     pub fn prepare_spend(
         &mut self,
         outputs: Vec<Output>,
         mint: Option<String>,
         fee_payer: Option<String>,
-        proving: Option<Proving>,
         priority_fee_lamports: Option<u64>,
     ) -> Result<PreparedTransaction, WalletError> {
-        self.prepare_spend_inner(
-            outputs,
-            mint,
-            fee_payer,
-            proving,
-            priority_fee_lamports,
-            Vec::new(),
-        )
+        self.prepare_spend_inner(outputs, mint, fee_payer, priority_fee_lamports, Vec::new())
     }
 
     pub(super) fn prepare_spend_inner(
@@ -99,7 +89,6 @@ impl MobileWallet {
         outputs: Vec<Output>,
         mint: Option<String>,
         fee_payer: Option<String>,
-        proving: Option<Proving>,
         priority_fee_lamports: Option<u64>,
         cached: Vec<CachedOutput>,
     ) -> Result<PreparedTransaction, WalletError> {
@@ -118,7 +107,6 @@ impl MobileWallet {
             recipients.push(parse_pubkey(output.recipient())?);
         }
         let payer = self.fee_payer(fee_payer)?;
-        let proving = self.proving(proving)?;
         let asset = self.asset(mint)?;
         let (legs, inputs) = beside(
             || self.legs(asset, &outputs, &recipients),
@@ -179,7 +167,7 @@ impl MobileWallet {
             None => Vec::new(),
         };
         let (unsigned, openings) =
-            self.prove_with_cache(transaction, settlements, payer, proving, &cached)?;
+            self.prove_with_cache(transaction, settlements, payer, &cached)?;
         let mut unsigned = with_setup(unsigned, &payer, &setup)?;
         unsigned.message = self.with_priority_fee(unsigned.message, priority_fee_lamports)?;
         let mut pending = self.proved(
@@ -232,24 +220,13 @@ impl MobileWallet {
         fee_payer.as_deref().map_or(Ok(self.owner), parse_pubkey)
     }
 
-    /// Where a spend is proved: where `proving` says, or where the config
-    /// does. Remote proving without a prover fails here, before the network.
-    pub(super) fn proving(&self, proving: Option<Proving>) -> Result<Proving, WalletError> {
-        let proving = proving.unwrap_or(self.proving);
-        match (proving, &self.remote_prover) {
-            (Proving::Remote, None) => Err(WalletError::RemoteProverMissing),
-            _ => Ok(proving),
-        }
-    }
-
-    /// Encrypt and prove `transaction` where `proving` says, and build the
-    /// Solana message `payer` pays for.
+    /// Encrypt and prove `transaction`, and build the Solana message `payer`
+    /// pays for.
     fn prove_with_cache(
         &self,
         transaction: ConfidentialTransaction,
         settlement_transfers: Vec<TransactInterfaceTransferAccounts>,
         payer: Pubkey,
-        proving: Proving,
         cached: &[CachedOutput],
     ) -> Result<(UnsignedMessage, Vec<OutputOpening>), WalletError> {
         let mut inputs = transaction.encrypt(&self.keys)?;
@@ -272,14 +249,7 @@ impl MobileWallet {
             transaction: inputs,
             settlement_transfers,
         };
-        let mut submission = Submission::new(&signed, payer, &self.nullifier_key);
-        if proving == Proving::Remote {
-            let remote = self
-                .remote_prover
-                .clone()
-                .ok_or(WalletError::RemoteProverMissing)?;
-            submission = submission.with_prover(remote);
-        }
+        let submission = Submission::new(&signed, payer, &self.nullifier_key);
         Ok((submission.finish_unsigned_sync(&self.client)?, openings))
     }
 }

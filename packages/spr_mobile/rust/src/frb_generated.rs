@@ -38,7 +38,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.11.1";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 225393842;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 712889362;
 
 // Section: executor
 
@@ -278,188 +278,6 @@ fn wire__spr_mobile__CachedOutput_target_impl(
                     Result::<_, ()>::Ok(spr_mobile::CachedOutput::target(&*api_that_guard))?;
                 Ok(output_ok)
             })())
-        },
-    )
-}
-fn wire__spr_mobile__LocalProver_close_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "LocalProver_close",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = Result::<_, ()>::Ok({
-                        spr_mobile::LocalProver::close(&*api_that_guard);
-                    })?;
-                    Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__spr_mobile__LocalProver_load_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "LocalProver_load",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_key_path = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, spr_mobile::WalletError>((move || {
-                    let output_ok = spr_mobile::LocalProver::load(api_key_path)?;
-                    Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__spr_mobile__LocalProver_load_ms_impl(
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "LocalProver_load_ms",
-            port: None,
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let mut api_that_guard = None;
-                let decode_indices_ =
-                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                            &api_that, 0, false,
-                        ),
-                    ]);
-                for i in decode_indices_ {
-                    match i {
-                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                        _ => unreachable!(),
-                    }
-                }
-                let api_that_guard = api_that_guard.unwrap();
-                let output_ok =
-                    Result::<_, ()>::Ok(spr_mobile::LocalProver::load_ms(&*api_that_guard))?;
-                Ok(output_ok)
-            })())
-        },
-    )
-}
-fn wire__spr_mobile__LocalProver_prove_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "LocalProver_prove",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>,
-            >>::sse_decode(&mut deserializer);
-            let api_request_json = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, spr_mobile::WalletError>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok =
-                        spr_mobile::LocalProver::prove(&*api_that_guard, api_request_json)?;
-                    Ok(output_ok)
-                })())
-            }
         },
     )
 }
@@ -948,7 +766,6 @@ fn wire__spr_mobile__MobileWallet_prepare_cached_merge_impl(
             let api_target = <spr_mobile::CacheTarget>::sse_decode(&mut deserializer);
             let api_mint = <Option<String>>::sse_decode(&mut deserializer);
             let api_max_inputs = <Option<u32>>::sse_decode(&mut deserializer);
-            let api_proving = <Option<spr_mobile::Proving>>::sse_decode(&mut deserializer);
             let api_priority_fee_lamports = <Option<u64>>::sse_decode(&mut deserializer);
             let api_input_ids = <Option<Vec<String>>>::sse_decode(&mut deserializer);
             deserializer.end();
@@ -973,7 +790,6 @@ fn wire__spr_mobile__MobileWallet_prepare_cached_merge_impl(
                         api_target,
                         api_mint,
                         api_max_inputs,
-                        api_proving,
                         api_priority_fee_lamports,
                         api_input_ids,
                     )?;
@@ -1129,7 +945,6 @@ fn wire__spr_mobile__MobileWallet_prepare_merge_impl(
             let api_mint = <Option<String>>::sse_decode(&mut deserializer);
             let api_max_inputs = <Option<u32>>::sse_decode(&mut deserializer);
             let api_fee_payer = <Option<String>>::sse_decode(&mut deserializer);
-            let api_proving = <Option<spr_mobile::Proving>>::sse_decode(&mut deserializer);
             let api_priority_fee_lamports = <Option<u64>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
@@ -1153,7 +968,6 @@ fn wire__spr_mobile__MobileWallet_prepare_merge_impl(
                         api_mint,
                         api_max_inputs,
                         api_fee_payer,
-                        api_proving,
                         api_priority_fee_lamports,
                     )?;
                     Ok(output_ok)
@@ -1300,7 +1114,6 @@ fn wire__spr_mobile__MobileWallet_prepare_spend_impl(
             let api_outputs = <Vec<spr_mobile::Output>>::sse_decode(&mut deserializer);
             let api_mint = <Option<String>>::sse_decode(&mut deserializer);
             let api_fee_payer = <Option<String>>::sse_decode(&mut deserializer);
-            let api_proving = <Option<spr_mobile::Proving>>::sse_decode(&mut deserializer);
             let api_priority_fee_lamports = <Option<u64>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
@@ -1324,7 +1137,6 @@ fn wire__spr_mobile__MobileWallet_prepare_spend_impl(
                         api_outputs,
                         api_mint,
                         api_fee_payer,
-                        api_proving,
                         api_priority_fee_lamports,
                     )?;
                     Ok(output_ok)
@@ -1378,57 +1190,6 @@ fn wire__spr_mobile__MobileWallet_private_balance_impl(
                     let mut api_that_guard = api_that_guard.unwrap();
                     let output_ok =
                         spr_mobile::MobileWallet::private_balance(&mut *api_that_guard, api_mint)?;
-                    Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__spr_mobile__MobileWallet_proving_keys_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "MobileWallet_proving_keys",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MobileWallet>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = Result::<_, ()>::Ok(spr_mobile::MobileWallet::proving_keys(
-                        &*api_that_guard,
-                    ))?;
                     Ok(output_ok)
                 })())
             }
@@ -2435,275 +2196,6 @@ fn wire__spr_mobile__PreparedTransaction_signers_impl(
         },
     )
 }
-fn wire__spr_mobile__ProvingKeys_clear_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ProvingKeys_clear",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, spr_mobile::WalletError>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = spr_mobile::ProvingKeys::clear(&*api_that_guard)?;
-                    Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__spr_mobile__ProvingKeys_needed_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ProvingKeys_needed",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>,
-            >>::sse_decode(&mut deserializer);
-            let api_max_inputs = <u32>::sse_decode(&mut deserializer);
-            let api_outputs = <Vec<u32>>::sse_decode(&mut deserializer);
-            let api_max_merge_inputs = <u32>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, spr_mobile::WalletError>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = spr_mobile::ProvingKeys::needed(
-                        &*api_that_guard,
-                        api_max_inputs,
-                        api_outputs,
-                        api_max_merge_inputs,
-                    )?;
-                    Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__spr_mobile__ProvingKeys_prefetch_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ProvingKeys_prefetch",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>,
-            >>::sse_decode(&mut deserializer);
-            let api_names = <Vec<String>>::sse_decode(&mut deserializer);
-            let api_progress =
-                decode_DartFn_Inputs_proving_key_progress_Output_bool_AnyhowException(
-                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
-                );
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, spr_mobile::WalletError>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = spr_mobile::ProvingKeys::prefetch(
-                        &*api_that_guard,
-                        api_names,
-                        api_progress,
-                    )?;
-                    Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__spr_mobile__ProvingKeys_prove_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ProvingKeys_prove",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>,
-            >>::sse_decode(&mut deserializer);
-            let api_key_name = <String>::sse_decode(&mut deserializer);
-            let api_request_json = <String>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, spr_mobile::WalletError>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = spr_mobile::ProvingKeys::prove(
-                        &*api_that_guard,
-                        api_key_name,
-                        api_request_json,
-                    )?;
-                    Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__spr_mobile__ProvingKeys_status_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ProvingKeys_status",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok =
-                        Result::<_, ()>::Ok(spr_mobile::ProvingKeys::status(&*api_that_guard))?;
-                    Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
 fn wire__spr_mobile__Transport_new_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2932,17 +2424,6 @@ const _: fn() = || {
         let _: u32 = CacheTarget.compute_unit_limit;
     }
     {
-        let LocalProofResult = None::<spr_mobile::LocalProofResult>.unwrap();
-        let _: String = LocalProofResult.proof_json;
-        let _: bool = LocalProofResult.verified;
-        let _: u32 = LocalProofResult.inputs;
-        let _: u32 = LocalProofResult.outputs;
-        let _: u64 = LocalProofResult.proof_ms;
-        let _: u64 = LocalProofResult.witness_ms;
-        let _: u64 = LocalProofResult.verify_ms;
-        let _: u64 = LocalProofResult.total_ms;
-    }
-    {
         let MintConfig = None::<spr_mobile::MintConfig>.unwrap();
         let _: String = MintConfig.mint;
         let _: String = MintConfig.token_program;
@@ -3002,34 +2483,6 @@ const _: fn() = || {
         let _: bool = OutputOpening.compact;
     }
     {
-        let ProvedRequest = None::<spr_mobile::ProvedRequest>.unwrap();
-        let _: String = ProvedRequest.proof_json;
-        let _: String = ProvedRequest.key;
-        let _: u64 = ProvedRequest.downloaded_bytes;
-        let _: u64 = ProvedRequest.download_ms;
-        let _: u64 = ProvedRequest.load_ms;
-        let _: u64 = ProvedRequest.witness_ms;
-        let _: u64 = ProvedRequest.prove_ms;
-        let _: u64 = ProvedRequest.verify_ms;
-        let _: u64 = ProvedRequest.total_ms;
-    }
-    {
-        let ProvingKeyProgress = None::<spr_mobile::ProvingKeyProgress>.unwrap();
-        let _: String = ProvingKeyProgress.name;
-        let _: u64 = ProvingKeyProgress.key_downloaded;
-        let _: u64 = ProvingKeyProgress.key_size;
-        let _: u32 = ProvingKeyProgress.keys_done;
-        let _: u32 = ProvingKeyProgress.keys_total;
-        let _: u64 = ProvingKeyProgress.downloaded;
-        let _: u64 = ProvingKeyProgress.total;
-    }
-    {
-        let ProvingKeyStatus = None::<spr_mobile::ProvingKeyStatus>.unwrap();
-        let _: String = ProvingKeyStatus.name;
-        let _: u64 = ProvingKeyStatus.size;
-        let _: u64 = ProvingKeyStatus.downloaded;
-    }
-    {
         let SpendLimit = None::<spr_mobile::SpendLimit>.unwrap();
         let _: u64 = SpendLimit.outputs;
         let _: u64 = SpendLimit.amount;
@@ -3085,7 +2538,6 @@ const _: fn() = || {
         let _: Vec<u8> = TransportRequest.body;
         let _: Option<u32> = TransportRequest.max_response_bytes;
         let _: Option<u32> = TransportRequest.timeout_ms;
-        let _: Option<String> = TransportRequest.download_path;
     }
     {
         let TransportResponse = None::<spr_mobile::TransportResponse>.unwrap();
@@ -3102,15 +2554,8 @@ const _: fn() = || {
         let WalletConfig = None::<spr_mobile::WalletConfig>.unwrap();
         let _: String = WalletConfig.rpc_url;
         let _: String = WalletConfig.indexer_url;
-        let _: String = WalletConfig.proving_key_dir;
-        let _: Option<String> = WalletConfig.proving_key_url;
-        let _: Option<String> = WalletConfig.proving_key_catalog;
-        let _: Option<spr_mobile::Proving> = WalletConfig.proving;
-        let _: Option<String> = WalletConfig.prover_url;
-        let _: Option<bool> = WalletConfig.require_prover_tee;
-        let _: Option<String> = WalletConfig.prover_tee_policy;
+        let _: String = WalletConfig.prover_url;
         let _: Option<spr_mobile::ProverTeeNetwork> = WalletConfig.prover_tee_network;
-        let _: Option<String> = WalletConfig.prover_tee_policy_url;
         let _: Option<bool> = WalletConfig.prover_sync_only;
         let _: Option<u32> = WalletConfig.max_spend_inputs;
         let _: Option<u64> = WalletConfig.reuse_notes_ms;
@@ -3199,15 +2644,9 @@ const _: fn() = || {
             let _: String = signature;
             let _: String = message;
         }
-        spr_mobile::WalletError::RemoteProverMissing => {}
         spr_mobile::WalletError::ProverPolicyMissing => {}
         spr_mobile::WalletError::ProofMalformed => {}
         spr_mobile::WalletError::ProofInvalid => {}
-        spr_mobile::WalletError::ProofFailed => {}
-        spr_mobile::WalletError::ProverBusy => {}
-        spr_mobile::WalletError::ProverClosed => {}
-        spr_mobile::WalletError::ProverUnavailable => {}
-        spr_mobile::WalletError::ProverLoadFailed => {}
         spr_mobile::WalletError::UnsupportedCircuit => {}
         spr_mobile::WalletError::RpcUrlInsecure { url } => {
             let _: String = url;
@@ -3215,27 +2654,8 @@ const _: fn() = || {
         spr_mobile::WalletError::IndexerUrlInsecure { url } => {
             let _: String = url;
         }
-        spr_mobile::WalletError::ProvingKeyUrlInsecure { url } => {
-            let _: String = url;
-        }
         spr_mobile::WalletError::ProverUrlInsecure { url } => {
             let _: String = url;
-        }
-        spr_mobile::WalletError::ProvingKeyUnknown { name } => {
-            let _: String = name;
-        }
-        spr_mobile::WalletError::ProvingKeyCatalogInvalid => {}
-        spr_mobile::WalletError::ProvingKeyMismatch { name } => {
-            let _: String = name;
-        }
-        spr_mobile::WalletError::ProvingKeyDownloadFailed { name } => {
-            let _: String = name;
-        }
-        spr_mobile::WalletError::ProvingKeyCorrupt { name } => {
-            let _: String = name;
-        }
-        spr_mobile::WalletError::ProvingKeyStoreFailed { path } => {
-            let _: String = path;
         }
         spr_mobile::WalletError::PoseidonInputCountInvalid { count } => {
             let _: u64 = count;
@@ -3274,41 +2694,6 @@ const _: fn() = || {
 
 // Section: related_funcs
 
-fn decode_DartFn_Inputs_proving_key_progress_Output_bool_AnyhowException(
-    dart_opaque: flutter_rust_bridge::DartOpaque,
-) -> impl Fn(spr_mobile::ProvingKeyProgress) -> flutter_rust_bridge::DartFnFuture<bool> {
-    use flutter_rust_bridge::IntoDart;
-
-    async fn body(
-        dart_opaque: flutter_rust_bridge::DartOpaque,
-        arg0: spr_mobile::ProvingKeyProgress,
-    ) -> bool {
-        let args = vec![arg0.into_into_dart().into_dart()];
-        let message = FLUTTER_RUST_BRIDGE_HANDLER
-            .dart_fn_invoke(dart_opaque, args)
-            .await;
-
-        let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-        let action = deserializer.cursor.read_u8().unwrap();
-        let ans = match action {
-            0 => std::result::Result::Ok(<bool>::sse_decode(&mut deserializer)),
-            1 => std::result::Result::Err(
-                <flutter_rust_bridge::for_generated::anyhow::Error>::sse_decode(&mut deserializer),
-            ),
-            _ => unreachable!(),
-        };
-        deserializer.end();
-        let ans = ans.expect("Dart throws exception but Rust side assume it is not failable");
-        ans
-    }
-
-    move |arg0: spr_mobile::ProvingKeyProgress| {
-        flutter_rust_bridge::for_generated::convert_into_dart_fn_future(body(
-            dart_opaque.clone(),
-            arg0,
-        ))
-    }
-}
 fn decode_DartFn_Inputs_transport_request_Output_transport_outcome_AnyhowException(
     dart_opaque: flutter_rust_bridge::DartOpaque,
 ) -> impl Fn(
@@ -3352,16 +2737,10 @@ flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CachedOutput>
 );
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
-    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>
-);
-flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MobileWallet>
 );
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PreparedTransaction>
-);
-flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
-    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>
 );
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Transport>
@@ -3387,16 +2766,6 @@ impl SseDecode for CachedOutput {
     }
 }
 
-impl SseDecode for LocalProver {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut inner = <RustOpaqueMoi<
-            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>,
-        >>::sse_decode(deserializer);
-        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
-    }
-}
-
 impl SseDecode for MobileWallet {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3412,16 +2781,6 @@ impl SseDecode for PreparedTransaction {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <RustOpaqueMoi<
             flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PreparedTransaction>,
-        >>::sse_decode(deserializer);
-        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
-    }
-}
-
-impl SseDecode for ProvingKeys {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut inner = <RustOpaqueMoi<
-            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>,
         >>::sse_decode(deserializer);
         return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
     }
@@ -3464,16 +2823,6 @@ impl SseDecode
 }
 
 impl SseDecode
-    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>>
-{
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut inner = <usize>::sse_decode(deserializer);
-        return decode_rust_opaque_moi(inner);
-    }
-}
-
-impl SseDecode
     for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MobileWallet>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -3485,16 +2834,6 @@ impl SseDecode
 
 impl SseDecode
     for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PreparedTransaction>>
-{
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut inner = <usize>::sse_decode(deserializer);
-        return decode_rust_opaque_moi(inner);
-    }
-}
-
-impl SseDecode
-    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3694,18 +3033,6 @@ impl SseDecode for Vec<spr_mobile::OutputOpening> {
     }
 }
 
-impl SseDecode for Vec<u32> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = vec![];
-        for idx_ in 0..len_ {
-            ans_.push(<u32>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
 impl SseDecode for Vec<u64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3725,18 +3052,6 @@ impl SseDecode for Vec<u8> {
         let mut ans_ = vec![];
         for idx_ in 0..len_ {
             ans_.push(<u8>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<spr_mobile::ProvingKeyStatus> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = vec![];
-        for idx_ in 0..len_ {
-            ans_.push(<spr_mobile::ProvingKeyStatus>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -3799,30 +3114,6 @@ impl SseDecode for Vec<spr_mobile::TransactionOutput> {
             ans_.push(<spr_mobile::TransactionOutput>::sse_decode(deserializer));
         }
         return ans_;
-    }
-}
-
-impl SseDecode for spr_mobile::LocalProofResult {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_proofJson = <String>::sse_decode(deserializer);
-        let mut var_verified = <bool>::sse_decode(deserializer);
-        let mut var_inputs = <u32>::sse_decode(deserializer);
-        let mut var_outputs = <u32>::sse_decode(deserializer);
-        let mut var_proofMs = <u64>::sse_decode(deserializer);
-        let mut var_witnessMs = <u64>::sse_decode(deserializer);
-        let mut var_verifyMs = <u64>::sse_decode(deserializer);
-        let mut var_totalMs = <u64>::sse_decode(deserializer);
-        return spr_mobile::LocalProofResult {
-            proof_json: var_proofJson,
-            verified: var_verified,
-            inputs: var_inputs,
-            outputs: var_outputs,
-            proof_ms: var_proofMs,
-            witness_ms: var_witnessMs,
-            verify_ms: var_verifyMs,
-            total_ms: var_totalMs,
-        };
     }
 }
 
@@ -3953,17 +3244,6 @@ impl SseDecode for Option<spr_mobile::ProverTeeNetwork> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<spr_mobile::ProverTeeNetwork>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<spr_mobile::Proving> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<spr_mobile::Proving>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -4114,32 +3394,6 @@ impl SseDecode for spr_mobile::OutputOpening {
     }
 }
 
-impl SseDecode for spr_mobile::ProvedRequest {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_proofJson = <String>::sse_decode(deserializer);
-        let mut var_key = <String>::sse_decode(deserializer);
-        let mut var_downloadedBytes = <u64>::sse_decode(deserializer);
-        let mut var_downloadMs = <u64>::sse_decode(deserializer);
-        let mut var_loadMs = <u64>::sse_decode(deserializer);
-        let mut var_witnessMs = <u64>::sse_decode(deserializer);
-        let mut var_proveMs = <u64>::sse_decode(deserializer);
-        let mut var_verifyMs = <u64>::sse_decode(deserializer);
-        let mut var_totalMs = <u64>::sse_decode(deserializer);
-        return spr_mobile::ProvedRequest {
-            proof_json: var_proofJson,
-            key: var_key,
-            downloaded_bytes: var_downloadedBytes,
-            download_ms: var_downloadMs,
-            load_ms: var_loadMs,
-            witness_ms: var_witnessMs,
-            prove_ms: var_proveMs,
-            verify_ms: var_verifyMs,
-            total_ms: var_totalMs,
-        };
-    }
-}
-
 impl SseDecode for spr_mobile::ProverTeeNetwork {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4148,54 +3402,6 @@ impl SseDecode for spr_mobile::ProverTeeNetwork {
             0 => spr_mobile::ProverTeeNetwork::Mainnet,
             1 => spr_mobile::ProverTeeNetwork::Devnet,
             _ => unreachable!("Invalid variant for ProverTeeNetwork: {}", inner),
-        };
-    }
-}
-
-impl SseDecode for spr_mobile::Proving {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut inner = <i32>::sse_decode(deserializer);
-        return match inner {
-            0 => spr_mobile::Proving::Local,
-            1 => spr_mobile::Proving::Remote,
-            _ => unreachable!("Invalid variant for Proving: {}", inner),
-        };
-    }
-}
-
-impl SseDecode for spr_mobile::ProvingKeyProgress {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_keyDownloaded = <u64>::sse_decode(deserializer);
-        let mut var_keySize = <u64>::sse_decode(deserializer);
-        let mut var_keysDone = <u32>::sse_decode(deserializer);
-        let mut var_keysTotal = <u32>::sse_decode(deserializer);
-        let mut var_downloaded = <u64>::sse_decode(deserializer);
-        let mut var_total = <u64>::sse_decode(deserializer);
-        return spr_mobile::ProvingKeyProgress {
-            name: var_name,
-            key_downloaded: var_keyDownloaded,
-            key_size: var_keySize,
-            keys_done: var_keysDone,
-            keys_total: var_keysTotal,
-            downloaded: var_downloaded,
-            total: var_total,
-        };
-    }
-}
-
-impl SseDecode for spr_mobile::ProvingKeyStatus {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_size = <u64>::sse_decode(deserializer);
-        let mut var_downloaded = <u64>::sse_decode(deserializer);
-        return spr_mobile::ProvingKeyStatus {
-            name: var_name,
-            size: var_size,
-            downloaded: var_downloaded,
         };
     }
 }
@@ -4355,7 +3561,6 @@ impl SseDecode for spr_mobile::TransportRequest {
         let mut var_body = <Vec<u8>>::sse_decode(deserializer);
         let mut var_maxResponseBytes = <Option<u32>>::sse_decode(deserializer);
         let mut var_timeoutMs = <Option<u32>>::sse_decode(deserializer);
-        let mut var_downloadPath = <Option<String>>::sse_decode(deserializer);
         return spr_mobile::TransportRequest {
             method: var_method,
             url: var_url,
@@ -4363,7 +3568,6 @@ impl SseDecode for spr_mobile::TransportRequest {
             body: var_body,
             max_response_bytes: var_maxResponseBytes,
             timeout_ms: var_timeoutMs,
-            download_path: var_downloadPath,
         };
     }
 }
@@ -4439,16 +3643,9 @@ impl SseDecode for spr_mobile::WalletConfig {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_rpcUrl = <String>::sse_decode(deserializer);
         let mut var_indexerUrl = <String>::sse_decode(deserializer);
-        let mut var_provingKeyDir = <String>::sse_decode(deserializer);
-        let mut var_provingKeyUrl = <Option<String>>::sse_decode(deserializer);
-        let mut var_provingKeyCatalog = <Option<String>>::sse_decode(deserializer);
-        let mut var_proving = <Option<spr_mobile::Proving>>::sse_decode(deserializer);
-        let mut var_proverUrl = <Option<String>>::sse_decode(deserializer);
-        let mut var_requireProverTee = <Option<bool>>::sse_decode(deserializer);
-        let mut var_proverTeePolicy = <Option<String>>::sse_decode(deserializer);
+        let mut var_proverUrl = <String>::sse_decode(deserializer);
         let mut var_proverTeeNetwork =
             <Option<spr_mobile::ProverTeeNetwork>>::sse_decode(deserializer);
-        let mut var_proverTeePolicyUrl = <Option<String>>::sse_decode(deserializer);
         let mut var_proverSyncOnly = <Option<bool>>::sse_decode(deserializer);
         let mut var_maxSpendInputs = <Option<u32>>::sse_decode(deserializer);
         let mut var_reuseNotesMs = <Option<u64>>::sse_decode(deserializer);
@@ -4457,15 +3654,8 @@ impl SseDecode for spr_mobile::WalletConfig {
         return spr_mobile::WalletConfig {
             rpc_url: var_rpcUrl,
             indexer_url: var_indexerUrl,
-            proving_key_dir: var_provingKeyDir,
-            proving_key_url: var_provingKeyUrl,
-            proving_key_catalog: var_provingKeyCatalog,
-            proving: var_proving,
             prover_url: var_proverUrl,
-            require_prover_tee: var_requireProverTee,
-            prover_tee_policy: var_proverTeePolicy,
             prover_tee_network: var_proverTeeNetwork,
-            prover_tee_policy_url: var_proverTeePolicyUrl,
             prover_sync_only: var_proverSyncOnly,
             max_spend_inputs: var_maxSpendInputs,
             reuse_notes_ms: var_reuseNotesMs,
@@ -4618,79 +3808,34 @@ impl SseDecode for spr_mobile::WalletError {
                 };
             }
             26 => {
-                return spr_mobile::WalletError::RemoteProverMissing;
-            }
-            27 => {
                 return spr_mobile::WalletError::ProverPolicyMissing;
             }
-            28 => {
+            27 => {
                 return spr_mobile::WalletError::ProofMalformed;
             }
-            29 => {
+            28 => {
                 return spr_mobile::WalletError::ProofInvalid;
             }
-            30 => {
-                return spr_mobile::WalletError::ProofFailed;
-            }
-            31 => {
-                return spr_mobile::WalletError::ProverBusy;
-            }
-            32 => {
-                return spr_mobile::WalletError::ProverClosed;
-            }
-            33 => {
-                return spr_mobile::WalletError::ProverUnavailable;
-            }
-            34 => {
-                return spr_mobile::WalletError::ProverLoadFailed;
-            }
-            35 => {
+            29 => {
                 return spr_mobile::WalletError::UnsupportedCircuit;
             }
-            36 => {
+            30 => {
                 let mut var_url = <String>::sse_decode(deserializer);
                 return spr_mobile::WalletError::RpcUrlInsecure { url: var_url };
             }
-            37 => {
+            31 => {
                 let mut var_url = <String>::sse_decode(deserializer);
                 return spr_mobile::WalletError::IndexerUrlInsecure { url: var_url };
             }
-            38 => {
-                let mut var_url = <String>::sse_decode(deserializer);
-                return spr_mobile::WalletError::ProvingKeyUrlInsecure { url: var_url };
-            }
-            39 => {
+            32 => {
                 let mut var_url = <String>::sse_decode(deserializer);
                 return spr_mobile::WalletError::ProverUrlInsecure { url: var_url };
             }
-            40 => {
-                let mut var_name = <String>::sse_decode(deserializer);
-                return spr_mobile::WalletError::ProvingKeyUnknown { name: var_name };
-            }
-            41 => {
-                return spr_mobile::WalletError::ProvingKeyCatalogInvalid;
-            }
-            42 => {
-                let mut var_name = <String>::sse_decode(deserializer);
-                return spr_mobile::WalletError::ProvingKeyMismatch { name: var_name };
-            }
-            43 => {
-                let mut var_name = <String>::sse_decode(deserializer);
-                return spr_mobile::WalletError::ProvingKeyDownloadFailed { name: var_name };
-            }
-            44 => {
-                let mut var_name = <String>::sse_decode(deserializer);
-                return spr_mobile::WalletError::ProvingKeyCorrupt { name: var_name };
-            }
-            45 => {
-                let mut var_path = <String>::sse_decode(deserializer);
-                return spr_mobile::WalletError::ProvingKeyStoreFailed { path: var_path };
-            }
-            46 => {
+            33 => {
                 let mut var_count = <u64>::sse_decode(deserializer);
                 return spr_mobile::WalletError::PoseidonInputCountInvalid { count: var_count };
             }
-            47 => {
+            34 => {
                 let mut var_index = <u64>::sse_decode(deserializer);
                 let mut var_length = <u64>::sse_decode(deserializer);
                 return spr_mobile::WalletError::PoseidonInputLengthInvalid {
@@ -4698,10 +3843,10 @@ impl SseDecode for spr_mobile::WalletError {
                     length: var_length,
                 };
             }
-            48 => {
+            35 => {
                 return spr_mobile::WalletError::SignerMissing;
             }
-            49 => {
+            36 => {
                 let mut var_wallet = <String>::sse_decode(deserializer);
                 let mut var_signer = <String>::sse_decode(deserializer);
                 return spr_mobile::WalletError::SignerMismatch {
@@ -4709,16 +3854,16 @@ impl SseDecode for spr_mobile::WalletError {
                     signer: var_signer,
                 };
             }
-            50 => {
+            37 => {
                 let mut var_signers = <Vec<String>>::sse_decode(deserializer);
                 return spr_mobile::WalletError::UnexpectedSigners {
                     signers: var_signers,
                 };
             }
-            51 => {
+            38 => {
                 return spr_mobile::WalletError::WalletClosed;
             }
-            52 => {
+            39 => {
                 let mut var_message = <String>::sse_decode(deserializer);
                 return spr_mobile::WalletError::Client {
                     message: var_message,
@@ -4770,106 +3915,97 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        6 => wire__spr_mobile__LocalProver_close_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__spr_mobile__LocalProver_load_impl(port, ptr, rust_vec_len, data_len),
-        9 => wire__spr_mobile__LocalProver_prove_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__spr_mobile__MobileWallet_activity_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__spr_mobile__MobileWallet_balances_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__spr_mobile__MobileWallet_confirm_impl(port, ptr, rust_vec_len, data_len),
-        13 => wire__spr_mobile__MobileWallet_export_keys_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__spr_mobile__MobileWallet_export_prepared_transaction_impl(
+        6 => wire__spr_mobile__MobileWallet_activity_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__spr_mobile__MobileWallet_balances_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__spr_mobile__MobileWallet_confirm_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__spr_mobile__MobileWallet_export_keys_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__spr_mobile__MobileWallet_export_prepared_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => {
+        11 => {
             wire__spr_mobile__MobileWallet_merging_enabled_impl(port, ptr, rust_vec_len, data_len)
         }
-        16 => wire__spr_mobile__MobileWallet_open_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__spr_mobile__MobileWallet_open_with_keys_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__spr_mobile__MobileWallet_overview_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__spr_mobile__MobileWallet_prepare_cached_merge_impl(
+        12 => wire__spr_mobile__MobileWallet_open_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__spr_mobile__MobileWallet_open_with_keys_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__spr_mobile__MobileWallet_overview_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__spr_mobile__MobileWallet_prepare_cached_merge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__spr_mobile__MobileWallet_prepare_cached_spend_impl(
+        16 => wire__spr_mobile__MobileWallet_prepare_cached_spend_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => {
+        17 => {
             wire__spr_mobile__MobileWallet_prepare_deposit_impl(port, ptr, rust_vec_len, data_len)
         }
-        22 => wire__spr_mobile__MobileWallet_prepare_merge_impl(port, ptr, rust_vec_len, data_len),
-        23 => {
+        18 => wire__spr_mobile__MobileWallet_prepare_merge_impl(port, ptr, rust_vec_len, data_len),
+        19 => {
             wire__spr_mobile__MobileWallet_prepare_merging_impl(port, ptr, rust_vec_len, data_len)
         }
-        24 => wire__spr_mobile__MobileWallet_prepare_registration_impl(
+        20 => wire__spr_mobile__MobileWallet_prepare_registration_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__spr_mobile__MobileWallet_prepare_spend_impl(port, ptr, rust_vec_len, data_len),
-        26 => {
+        21 => wire__spr_mobile__MobileWallet_prepare_spend_impl(port, ptr, rust_vec_len, data_len),
+        22 => {
             wire__spr_mobile__MobileWallet_private_balance_impl(port, ptr, rust_vec_len, data_len)
         }
-        27 => wire__spr_mobile__MobileWallet_proving_keys_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__spr_mobile__MobileWallet_refresh_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__spr_mobile__MobileWallet_registration_status_impl(
+        23 => wire__spr_mobile__MobileWallet_refresh_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__spr_mobile__MobileWallet_registration_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__spr_mobile__MobileWallet_release_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__spr_mobile__MobileWallet_restore_prepared_transaction_impl(
+        25 => wire__spr_mobile__MobileWallet_release_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__spr_mobile__MobileWallet_restore_prepared_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => {
+        27 => {
             wire__spr_mobile__MobileWallet_shielded_address_impl(port, ptr, rust_vec_len, data_len)
         }
-        33 => {
+        28 => {
             wire__spr_mobile__MobileWallet_spendable_notes_impl(port, ptr, rust_vec_len, data_len)
         }
-        34 => wire__spr_mobile__MobileWallet_submit_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__spr_mobile__MobileWallet_transaction_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__spr_mobile__MobileWallet_transaction_with_prepared_impl(
+        29 => wire__spr_mobile__MobileWallet_submit_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__spr_mobile__MobileWallet_transaction_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__spr_mobile__MobileWallet_transaction_with_prepared_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__spr_mobile__MobileWallet_verify_cached_outputs_impl(
+        32 => wire__spr_mobile__MobileWallet_verify_cached_outputs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__spr_mobile__MobileWallet_wait_for_transaction_impl(
+        33 => wire__spr_mobile__MobileWallet_wait_for_transaction_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__spr_mobile__ProvingKeys_clear_impl(port, ptr, rust_vec_len, data_len),
-        48 => wire__spr_mobile__ProvingKeys_needed_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__spr_mobile__ProvingKeys_prefetch_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__spr_mobile__ProvingKeys_prove_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__spr_mobile__ProvingKeys_status_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__spr_mobile__Transport_new_impl(port, ptr, rust_vec_len, data_len),
-        53 => wire__spr_mobile__cache_target_cache_address_impl(port, ptr, rust_vec_len, data_len),
-        54 => wire__spr_mobile__derivation_message_impl(port, ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
-        56 => wire__spr_mobile__poseidon_hash_impl(port, ptr, rust_vec_len, data_len),
-        57 => wire__spr_mobile__sdk_version_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__spr_mobile__Transport_new_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__spr_mobile__cache_target_cache_address_impl(port, ptr, rust_vec_len, data_len),
+        44 => wire__spr_mobile__derivation_message_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__spr_mobile__poseidon_hash_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__spr_mobile__sdk_version_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4887,23 +4023,22 @@ fn pde_ffi_dispatcher_sync_impl(
         3 => wire__spr_mobile__CachedOutput_copy_impl(ptr, rust_vec_len, data_len),
         4 => wire__spr_mobile__CachedOutput_mint_impl(ptr, rust_vec_len, data_len),
         5 => wire__spr_mobile__CachedOutput_target_impl(ptr, rust_vec_len, data_len),
-        8 => wire__spr_mobile__LocalProver_load_ms_impl(ptr, rust_vec_len, data_len),
-        39 => wire__spr_mobile__PreparedTransaction_cached_output_impl(ptr, rust_vec_len, data_len),
-        40 => wire__spr_mobile__PreparedTransaction_fee_payer_impl(ptr, rust_vec_len, data_len),
-        41 => wire__spr_mobile__PreparedTransaction_last_valid_block_height_impl(
+        34 => wire__spr_mobile__PreparedTransaction_cached_output_impl(ptr, rust_vec_len, data_len),
+        35 => wire__spr_mobile__PreparedTransaction_fee_payer_impl(ptr, rust_vec_len, data_len),
+        36 => wire__spr_mobile__PreparedTransaction_last_valid_block_height_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__spr_mobile__PreparedTransaction_message_impl(ptr, rust_vec_len, data_len),
-        43 => wire__spr_mobile__PreparedTransaction_operation_impl(ptr, rust_vec_len, data_len),
-        44 => wire__spr_mobile__PreparedTransaction_outputs_impl(ptr, rust_vec_len, data_len),
-        45 => wire__spr_mobile__PreparedTransaction_priority_fee_lamports_impl(
+        37 => wire__spr_mobile__PreparedTransaction_message_impl(ptr, rust_vec_len, data_len),
+        38 => wire__spr_mobile__PreparedTransaction_operation_impl(ptr, rust_vec_len, data_len),
+        39 => wire__spr_mobile__PreparedTransaction_outputs_impl(ptr, rust_vec_len, data_len),
+        40 => wire__spr_mobile__PreparedTransaction_priority_fee_lamports_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__spr_mobile__PreparedTransaction_signers_impl(ptr, rust_vec_len, data_len),
+        41 => wire__spr_mobile__PreparedTransaction_signers_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4921,21 +4056,6 @@ impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<
 
 impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<CachedOutput>> for CachedOutput {
     fn into_into_dart(self) -> FrbWrapper<CachedOutput> {
-        self.into()
-    }
-}
-
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<LocalProver> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
-            .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<LocalProver> {}
-
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<LocalProver>> for LocalProver {
-    fn into_into_dart(self) -> FrbWrapper<LocalProver> {
         self.into()
     }
 }
@@ -4969,21 +4089,6 @@ impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
 
 impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<PreparedTransaction>> for PreparedTransaction {
     fn into_into_dart(self) -> FrbWrapper<PreparedTransaction> {
-        self.into()
-    }
-}
-
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<ProvingKeys> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
-            .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<ProvingKeys> {}
-
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<ProvingKeys>> for ProvingKeys {
-    fn into_into_dart(self) -> FrbWrapper<ProvingKeys> {
         self.into()
     }
 }
@@ -5080,33 +4185,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_mobile::CacheTarget>>
     for spr_mobile::CacheTarget
 {
     fn into_into_dart(self) -> FrbWrapper<spr_mobile::CacheTarget> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_mobile::LocalProofResult> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.proof_json.into_into_dart().into_dart(),
-            self.0.verified.into_into_dart().into_dart(),
-            self.0.inputs.into_into_dart().into_dart(),
-            self.0.outputs.into_into_dart().into_dart(),
-            self.0.proof_ms.into_into_dart().into_dart(),
-            self.0.witness_ms.into_into_dart().into_dart(),
-            self.0.verify_ms.into_into_dart().into_dart(),
-            self.0.total_ms.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<spr_mobile::LocalProofResult>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_mobile::LocalProofResult>>
-    for spr_mobile::LocalProofResult
-{
-    fn into_into_dart(self) -> FrbWrapper<spr_mobile::LocalProofResult> {
         self.into()
     }
 }
@@ -5248,34 +4326,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_mobile::OutputOpening>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_mobile::ProvedRequest> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.proof_json.into_into_dart().into_dart(),
-            self.0.key.into_into_dart().into_dart(),
-            self.0.downloaded_bytes.into_into_dart().into_dart(),
-            self.0.download_ms.into_into_dart().into_dart(),
-            self.0.load_ms.into_into_dart().into_dart(),
-            self.0.witness_ms.into_into_dart().into_dart(),
-            self.0.prove_ms.into_into_dart().into_dart(),
-            self.0.verify_ms.into_into_dart().into_dart(),
-            self.0.total_ms.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<spr_mobile::ProvedRequest>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_mobile::ProvedRequest>>
-    for spr_mobile::ProvedRequest
-{
-    fn into_into_dart(self) -> FrbWrapper<spr_mobile::ProvedRequest> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_mobile::ProverTeeNetwork> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self.0 {
@@ -5293,73 +4343,6 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_mobile::ProverTeeNetwork>>
     for spr_mobile::ProverTeeNetwork
 {
     fn into_into_dart(self) -> FrbWrapper<spr_mobile::ProverTeeNetwork> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_mobile::Proving> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        match self.0 {
-            spr_mobile::Proving::Local => 0.into_dart(),
-            spr_mobile::Proving::Remote => 1.into_dart(),
-            _ => unreachable!(),
-        }
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<spr_mobile::Proving>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_mobile::Proving>> for spr_mobile::Proving {
-    fn into_into_dart(self) -> FrbWrapper<spr_mobile::Proving> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_mobile::ProvingKeyProgress> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.name.into_into_dart().into_dart(),
-            self.0.key_downloaded.into_into_dart().into_dart(),
-            self.0.key_size.into_into_dart().into_dart(),
-            self.0.keys_done.into_into_dart().into_dart(),
-            self.0.keys_total.into_into_dart().into_dart(),
-            self.0.downloaded.into_into_dart().into_dart(),
-            self.0.total.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<spr_mobile::ProvingKeyProgress>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_mobile::ProvingKeyProgress>>
-    for spr_mobile::ProvingKeyProgress
-{
-    fn into_into_dart(self) -> FrbWrapper<spr_mobile::ProvingKeyProgress> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_mobile::ProvingKeyStatus> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.name.into_into_dart().into_dart(),
-            self.0.size.into_into_dart().into_dart(),
-            self.0.downloaded.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<spr_mobile::ProvingKeyStatus>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_mobile::ProvingKeyStatus>>
-    for spr_mobile::ProvingKeyStatus
-{
-    fn into_into_dart(self) -> FrbWrapper<spr_mobile::ProvingKeyStatus> {
         self.into()
     }
 }
@@ -5578,7 +4561,6 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_mobile::TransportRequest> 
             self.0.body.into_into_dart().into_dart(),
             self.0.max_response_bytes.into_into_dart().into_dart(),
             self.0.timeout_ms.into_into_dart().into_dart(),
-            self.0.download_path.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -5643,15 +4625,8 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_mobile::WalletConfig> {
         [
             self.0.rpc_url.into_into_dart().into_dart(),
             self.0.indexer_url.into_into_dart().into_dart(),
-            self.0.proving_key_dir.into_into_dart().into_dart(),
-            self.0.proving_key_url.into_into_dart().into_dart(),
-            self.0.proving_key_catalog.into_into_dart().into_dart(),
-            self.0.proving.into_into_dart().into_dart(),
             self.0.prover_url.into_into_dart().into_dart(),
-            self.0.require_prover_tee.into_into_dart().into_dart(),
-            self.0.prover_tee_policy.into_into_dart().into_dart(),
             self.0.prover_tee_network.into_into_dart().into_dart(),
-            self.0.prover_tee_policy_url.into_into_dart().into_dart(),
             self.0.prover_sync_only.into_into_dart().into_dart(),
             self.0.max_spend_inputs.into_into_dart().into_dart(),
             self.0.reuse_notes_ms.into_into_dart().into_dart(),
@@ -5773,66 +4748,41 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_mobile::WalletError> {
                 message.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            spr_mobile::WalletError::RemoteProverMissing => [26.into_dart()].into_dart(),
-            spr_mobile::WalletError::ProverPolicyMissing => [27.into_dart()].into_dart(),
-            spr_mobile::WalletError::ProofMalformed => [28.into_dart()].into_dart(),
-            spr_mobile::WalletError::ProofInvalid => [29.into_dart()].into_dart(),
-            spr_mobile::WalletError::ProofFailed => [30.into_dart()].into_dart(),
-            spr_mobile::WalletError::ProverBusy => [31.into_dart()].into_dart(),
-            spr_mobile::WalletError::ProverClosed => [32.into_dart()].into_dart(),
-            spr_mobile::WalletError::ProverUnavailable => [33.into_dart()].into_dart(),
-            spr_mobile::WalletError::ProverLoadFailed => [34.into_dart()].into_dart(),
-            spr_mobile::WalletError::UnsupportedCircuit => [35.into_dart()].into_dart(),
+            spr_mobile::WalletError::ProverPolicyMissing => [26.into_dart()].into_dart(),
+            spr_mobile::WalletError::ProofMalformed => [27.into_dart()].into_dart(),
+            spr_mobile::WalletError::ProofInvalid => [28.into_dart()].into_dart(),
+            spr_mobile::WalletError::UnsupportedCircuit => [29.into_dart()].into_dart(),
             spr_mobile::WalletError::RpcUrlInsecure { url } => {
-                [36.into_dart(), url.into_into_dart().into_dart()].into_dart()
+                [30.into_dart(), url.into_into_dart().into_dart()].into_dart()
             }
             spr_mobile::WalletError::IndexerUrlInsecure { url } => {
-                [37.into_dart(), url.into_into_dart().into_dart()].into_dart()
-            }
-            spr_mobile::WalletError::ProvingKeyUrlInsecure { url } => {
-                [38.into_dart(), url.into_into_dart().into_dart()].into_dart()
+                [31.into_dart(), url.into_into_dart().into_dart()].into_dart()
             }
             spr_mobile::WalletError::ProverUrlInsecure { url } => {
-                [39.into_dart(), url.into_into_dart().into_dart()].into_dart()
-            }
-            spr_mobile::WalletError::ProvingKeyUnknown { name } => {
-                [40.into_dart(), name.into_into_dart().into_dart()].into_dart()
-            }
-            spr_mobile::WalletError::ProvingKeyCatalogInvalid => [41.into_dart()].into_dart(),
-            spr_mobile::WalletError::ProvingKeyMismatch { name } => {
-                [42.into_dart(), name.into_into_dart().into_dart()].into_dart()
-            }
-            spr_mobile::WalletError::ProvingKeyDownloadFailed { name } => {
-                [43.into_dart(), name.into_into_dart().into_dart()].into_dart()
-            }
-            spr_mobile::WalletError::ProvingKeyCorrupt { name } => {
-                [44.into_dart(), name.into_into_dart().into_dart()].into_dart()
-            }
-            spr_mobile::WalletError::ProvingKeyStoreFailed { path } => {
-                [45.into_dart(), path.into_into_dart().into_dart()].into_dart()
+                [32.into_dart(), url.into_into_dart().into_dart()].into_dart()
             }
             spr_mobile::WalletError::PoseidonInputCountInvalid { count } => {
-                [46.into_dart(), count.into_into_dart().into_dart()].into_dart()
+                [33.into_dart(), count.into_into_dart().into_dart()].into_dart()
             }
             spr_mobile::WalletError::PoseidonInputLengthInvalid { index, length } => [
-                47.into_dart(),
+                34.into_dart(),
                 index.into_into_dart().into_dart(),
                 length.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            spr_mobile::WalletError::SignerMissing => [48.into_dart()].into_dart(),
+            spr_mobile::WalletError::SignerMissing => [35.into_dart()].into_dart(),
             spr_mobile::WalletError::SignerMismatch { wallet, signer } => [
-                49.into_dart(),
+                36.into_dart(),
                 wallet.into_into_dart().into_dart(),
                 signer.into_into_dart().into_dart(),
             ]
             .into_dart(),
             spr_mobile::WalletError::UnexpectedSigners { signers } => {
-                [50.into_dart(), signers.into_into_dart().into_dart()].into_dart()
+                [37.into_dart(), signers.into_into_dart().into_dart()].into_dart()
             }
-            spr_mobile::WalletError::WalletClosed => [51.into_dart()].into_dart(),
+            spr_mobile::WalletError::WalletClosed => [38.into_dart()].into_dart(),
             spr_mobile::WalletError::Client { message } => {
-                [52.into_dart(), message.into_into_dart().into_dart()].into_dart()
+                [39.into_dart(), message.into_into_dart().into_dart()].into_dart()
             }
             _ => {
                 unimplemented!("");
@@ -5911,13 +4861,6 @@ impl SseEncode for CachedOutput {
     }
 }
 
-impl SseEncode for LocalProver {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
-    }
-}
-
 impl SseEncode for MobileWallet {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5929,13 +4872,6 @@ impl SseEncode for PreparedTransaction {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PreparedTransaction>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
-    }
-}
-
-impl SseEncode for ProvingKeys {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
     }
 }
 
@@ -5972,17 +4908,6 @@ impl SseEncode
 }
 
 impl SseEncode
-    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>>
-{
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        let (ptr, size) = self.sse_encode_raw();
-        <usize>::sse_encode(ptr, serializer);
-        <i32>::sse_encode(size, serializer);
-    }
-}
-
-impl SseEncode
     for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MobileWallet>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -5995,17 +4920,6 @@ impl SseEncode
 
 impl SseEncode
     for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PreparedTransaction>>
-{
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        let (ptr, size) = self.sse_encode_raw();
-        <usize>::sse_encode(ptr, serializer);
-        <i32>::sse_encode(size, serializer);
-    }
-}
-
-impl SseEncode
-    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -6180,16 +5094,6 @@ impl SseEncode for Vec<spr_mobile::OutputOpening> {
     }
 }
 
-impl SseEncode for Vec<u32> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <u32>::sse_encode(item, serializer);
-        }
-    }
-}
-
 impl SseEncode for Vec<u64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -6206,16 +5110,6 @@ impl SseEncode for Vec<u8> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <u8>::sse_encode(item, serializer);
-        }
-    }
-}
-
-impl SseEncode for Vec<spr_mobile::ProvingKeyStatus> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(self.len() as _, serializer);
-        for item in self {
-            <spr_mobile::ProvingKeyStatus>::sse_encode(item, serializer);
         }
     }
 }
@@ -6267,20 +5161,6 @@ impl SseEncode for Vec<spr_mobile::TransactionOutput> {
         for item in self {
             <spr_mobile::TransactionOutput>::sse_encode(item, serializer);
         }
-    }
-}
-
-impl SseEncode for spr_mobile::LocalProofResult {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.proof_json, serializer);
-        <bool>::sse_encode(self.verified, serializer);
-        <u32>::sse_encode(self.inputs, serializer);
-        <u32>::sse_encode(self.outputs, serializer);
-        <u64>::sse_encode(self.proof_ms, serializer);
-        <u64>::sse_encode(self.witness_ms, serializer);
-        <u64>::sse_encode(self.verify_ms, serializer);
-        <u64>::sse_encode(self.total_ms, serializer);
     }
 }
 
@@ -6395,16 +5275,6 @@ impl SseEncode for Option<spr_mobile::ProverTeeNetwork> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <spr_mobile::ProverTeeNetwork>::sse_encode(value, serializer);
-        }
-    }
-}
-
-impl SseEncode for Option<spr_mobile::Proving> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <bool>::sse_encode(self.is_some(), serializer);
-        if let Some(value) = self {
-            <spr_mobile::Proving>::sse_encode(value, serializer);
         }
     }
 }
@@ -6526,21 +5396,6 @@ impl SseEncode for spr_mobile::OutputOpening {
     }
 }
 
-impl SseEncode for spr_mobile::ProvedRequest {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.proof_json, serializer);
-        <String>::sse_encode(self.key, serializer);
-        <u64>::sse_encode(self.downloaded_bytes, serializer);
-        <u64>::sse_encode(self.download_ms, serializer);
-        <u64>::sse_encode(self.load_ms, serializer);
-        <u64>::sse_encode(self.witness_ms, serializer);
-        <u64>::sse_encode(self.prove_ms, serializer);
-        <u64>::sse_encode(self.verify_ms, serializer);
-        <u64>::sse_encode(self.total_ms, serializer);
-    }
-}
-
 impl SseEncode for spr_mobile::ProverTeeNetwork {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -6554,44 +5409,6 @@ impl SseEncode for spr_mobile::ProverTeeNetwork {
             },
             serializer,
         );
-    }
-}
-
-impl SseEncode for spr_mobile::Proving {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(
-            match self {
-                spr_mobile::Proving::Local => 0,
-                spr_mobile::Proving::Remote => 1,
-                _ => {
-                    unimplemented!("");
-                }
-            },
-            serializer,
-        );
-    }
-}
-
-impl SseEncode for spr_mobile::ProvingKeyProgress {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.name, serializer);
-        <u64>::sse_encode(self.key_downloaded, serializer);
-        <u64>::sse_encode(self.key_size, serializer);
-        <u32>::sse_encode(self.keys_done, serializer);
-        <u32>::sse_encode(self.keys_total, serializer);
-        <u64>::sse_encode(self.downloaded, serializer);
-        <u64>::sse_encode(self.total, serializer);
-    }
-}
-
-impl SseEncode for spr_mobile::ProvingKeyStatus {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.name, serializer);
-        <u64>::sse_encode(self.size, serializer);
-        <u64>::sse_encode(self.downloaded, serializer);
     }
 }
 
@@ -6716,7 +5533,6 @@ impl SseEncode for spr_mobile::TransportRequest {
         <Vec<u8>>::sse_encode(self.body, serializer);
         <Option<u32>>::sse_encode(self.max_response_bytes, serializer);
         <Option<u32>>::sse_encode(self.timeout_ms, serializer);
-        <Option<String>>::sse_encode(self.download_path, serializer);
     }
 }
 
@@ -6785,15 +5601,8 @@ impl SseEncode for spr_mobile::WalletConfig {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.rpc_url, serializer);
         <String>::sse_encode(self.indexer_url, serializer);
-        <String>::sse_encode(self.proving_key_dir, serializer);
-        <Option<String>>::sse_encode(self.proving_key_url, serializer);
-        <Option<String>>::sse_encode(self.proving_key_catalog, serializer);
-        <Option<spr_mobile::Proving>>::sse_encode(self.proving, serializer);
-        <Option<String>>::sse_encode(self.prover_url, serializer);
-        <Option<bool>>::sse_encode(self.require_prover_tee, serializer);
-        <Option<String>>::sse_encode(self.prover_tee_policy, serializer);
+        <String>::sse_encode(self.prover_url, serializer);
         <Option<spr_mobile::ProverTeeNetwork>>::sse_encode(self.prover_tee_network, serializer);
-        <Option<String>>::sse_encode(self.prover_tee_policy_url, serializer);
         <Option<bool>>::sse_encode(self.prover_sync_only, serializer);
         <Option<u32>>::sse_encode(self.max_spend_inputs, serializer);
         <Option<u64>>::sse_encode(self.reuse_notes_ms, serializer);
@@ -6920,101 +5729,56 @@ impl SseEncode for spr_mobile::WalletError {
                 <String>::sse_encode(signature, serializer);
                 <String>::sse_encode(message, serializer);
             }
-            spr_mobile::WalletError::RemoteProverMissing => {
+            spr_mobile::WalletError::ProverPolicyMissing => {
                 <i32>::sse_encode(26, serializer);
             }
-            spr_mobile::WalletError::ProverPolicyMissing => {
+            spr_mobile::WalletError::ProofMalformed => {
                 <i32>::sse_encode(27, serializer);
             }
-            spr_mobile::WalletError::ProofMalformed => {
+            spr_mobile::WalletError::ProofInvalid => {
                 <i32>::sse_encode(28, serializer);
             }
-            spr_mobile::WalletError::ProofInvalid => {
+            spr_mobile::WalletError::UnsupportedCircuit => {
                 <i32>::sse_encode(29, serializer);
             }
-            spr_mobile::WalletError::ProofFailed => {
-                <i32>::sse_encode(30, serializer);
-            }
-            spr_mobile::WalletError::ProverBusy => {
-                <i32>::sse_encode(31, serializer);
-            }
-            spr_mobile::WalletError::ProverClosed => {
-                <i32>::sse_encode(32, serializer);
-            }
-            spr_mobile::WalletError::ProverUnavailable => {
-                <i32>::sse_encode(33, serializer);
-            }
-            spr_mobile::WalletError::ProverLoadFailed => {
-                <i32>::sse_encode(34, serializer);
-            }
-            spr_mobile::WalletError::UnsupportedCircuit => {
-                <i32>::sse_encode(35, serializer);
-            }
             spr_mobile::WalletError::RpcUrlInsecure { url } => {
-                <i32>::sse_encode(36, serializer);
+                <i32>::sse_encode(30, serializer);
                 <String>::sse_encode(url, serializer);
             }
             spr_mobile::WalletError::IndexerUrlInsecure { url } => {
-                <i32>::sse_encode(37, serializer);
-                <String>::sse_encode(url, serializer);
-            }
-            spr_mobile::WalletError::ProvingKeyUrlInsecure { url } => {
-                <i32>::sse_encode(38, serializer);
+                <i32>::sse_encode(31, serializer);
                 <String>::sse_encode(url, serializer);
             }
             spr_mobile::WalletError::ProverUrlInsecure { url } => {
-                <i32>::sse_encode(39, serializer);
+                <i32>::sse_encode(32, serializer);
                 <String>::sse_encode(url, serializer);
             }
-            spr_mobile::WalletError::ProvingKeyUnknown { name } => {
-                <i32>::sse_encode(40, serializer);
-                <String>::sse_encode(name, serializer);
-            }
-            spr_mobile::WalletError::ProvingKeyCatalogInvalid => {
-                <i32>::sse_encode(41, serializer);
-            }
-            spr_mobile::WalletError::ProvingKeyMismatch { name } => {
-                <i32>::sse_encode(42, serializer);
-                <String>::sse_encode(name, serializer);
-            }
-            spr_mobile::WalletError::ProvingKeyDownloadFailed { name } => {
-                <i32>::sse_encode(43, serializer);
-                <String>::sse_encode(name, serializer);
-            }
-            spr_mobile::WalletError::ProvingKeyCorrupt { name } => {
-                <i32>::sse_encode(44, serializer);
-                <String>::sse_encode(name, serializer);
-            }
-            spr_mobile::WalletError::ProvingKeyStoreFailed { path } => {
-                <i32>::sse_encode(45, serializer);
-                <String>::sse_encode(path, serializer);
-            }
             spr_mobile::WalletError::PoseidonInputCountInvalid { count } => {
-                <i32>::sse_encode(46, serializer);
+                <i32>::sse_encode(33, serializer);
                 <u64>::sse_encode(count, serializer);
             }
             spr_mobile::WalletError::PoseidonInputLengthInvalid { index, length } => {
-                <i32>::sse_encode(47, serializer);
+                <i32>::sse_encode(34, serializer);
                 <u64>::sse_encode(index, serializer);
                 <u64>::sse_encode(length, serializer);
             }
             spr_mobile::WalletError::SignerMissing => {
-                <i32>::sse_encode(48, serializer);
+                <i32>::sse_encode(35, serializer);
             }
             spr_mobile::WalletError::SignerMismatch { wallet, signer } => {
-                <i32>::sse_encode(49, serializer);
+                <i32>::sse_encode(36, serializer);
                 <String>::sse_encode(wallet, serializer);
                 <String>::sse_encode(signer, serializer);
             }
             spr_mobile::WalletError::UnexpectedSigners { signers } => {
-                <i32>::sse_encode(50, serializer);
+                <i32>::sse_encode(37, serializer);
                 <Vec<String>>::sse_encode(signers, serializer);
             }
             spr_mobile::WalletError::WalletClosed => {
-                <i32>::sse_encode(51, serializer);
+                <i32>::sse_encode(38, serializer);
             }
             spr_mobile::WalletError::Client { message } => {
-                <i32>::sse_encode(52, serializer);
+                <i32>::sse_encode(39, serializer);
                 <String>::sse_encode(message, serializer);
             }
             _ => {
@@ -7077,20 +5841,6 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_spr_mobile_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-        ptr: *const std::ffi::c_void,
-    ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>>::increment_strong_count(ptr as _);
-    }
-
-    #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_spr_mobile_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-        ptr: *const std::ffi::c_void,
-    ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>>::decrement_strong_count(ptr as _);
-    }
-
-    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_spr_mobile_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
         ptr: *const std::ffi::c_void,
     ) {
@@ -7116,20 +5866,6 @@ mod io {
         ptr: *const std::ffi::c_void,
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PreparedTransaction>>::decrement_strong_count(ptr as _);
-    }
-
-    #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_spr_mobile_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-        ptr: *const std::ffi::c_void,
-    ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>>::increment_strong_count(ptr as _);
-    }
-
-    #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_spr_mobile_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-        ptr: *const std::ffi::c_void,
-    ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>>::decrement_strong_count(ptr as _);
     }
 
     #[unsafe(no_mangle)]
@@ -7186,20 +5922,6 @@ mod web {
     }
 
     #[wasm_bindgen]
-    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-        ptr: *const std::ffi::c_void,
-    ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>>::increment_strong_count(ptr as _);
-    }
-
-    #[wasm_bindgen]
-    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalProver(
-        ptr: *const std::ffi::c_void,
-    ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>>::decrement_strong_count(ptr as _);
-    }
-
-    #[wasm_bindgen]
     pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
         ptr: *const std::ffi::c_void,
     ) {
@@ -7225,20 +5947,6 @@ mod web {
         ptr: *const std::ffi::c_void,
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PreparedTransaction>>::decrement_strong_count(ptr as _);
-    }
-
-    #[wasm_bindgen]
-    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-        ptr: *const std::ffi::c_void,
-    ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>>::increment_strong_count(ptr as _);
-    }
-
-    #[wasm_bindgen]
-    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerProvingKeys(
-        ptr: *const std::ffi::c_void,
-    ) {
-        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>>::decrement_strong_count(ptr as _);
     }
 
     #[wasm_bindgen]

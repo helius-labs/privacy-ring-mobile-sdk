@@ -9,8 +9,6 @@ use spr_keypair::KeypairError;
 use spr_program::instruction::DepositBuildError;
 use spr_transaction::TransactionError;
 
-use crate::prover::DeviceProverFailure;
-
 /// Every failure a wallet call reports. Amounts are in base units, accounts
 /// and mints base58. No variant carries key material.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -90,26 +88,14 @@ pub enum WalletError {
     /// Keep the signature and check with `wait_for_transaction` again. An
     /// expired blockhash does not prove that the payment never succeeded.
     TransactionOutcomeUnknown { signature: String, message: String },
-    /// The spend asked for remote proving and `WalletConfig.prover_url` is
-    /// not set.
-    RemoteProverMissing,
-    /// Remote proving (or forced loopback attestation) needs an app-supplied policy.
+    /// `WalletConfig.prover_url` is not loopback and
+    /// `WalletConfig.prover_tee_network` names no network to attest it against.
     ProverPolicyMissing,
-    /// The remote prover's response is not a proof of the pinned proving key.
+    /// The prover's response is not a proof of the pinned proving key.
     ProofMalformed,
     /// The proof does not verify against the pinned verifying key.
     ProofInvalid,
-    /// The device prover could not prove the request.
-    ProofFailed,
-    /// Another proof is running, or a `LocalProver` holds the prepared slot.
-    ProverBusy,
-    /// The prepared prover was released.
-    ProverClosed,
-    /// The prover state of this process is unusable.
-    ProverUnavailable,
-    /// The proving key could not be loaded into gnark.
-    ProverLoadFailed,
-    /// The prepared circuit's shape is not one the wallet proves.
+    /// The merge's input count is not one a pinned key proves.
     UnsupportedCircuit,
     /// With the default transport, `open` refuses a plaintext Solana RPC URL
     /// off loopback unless `allowInsecureHttp` is set. `api-key` values in
@@ -117,23 +103,8 @@ pub enum WalletError {
     RpcUrlInsecure { url: String },
     /// As [`Self::RpcUrlInsecure`], for the indexer URL.
     IndexerUrlInsecure { url: String },
-    /// As [`Self::RpcUrlInsecure`], for the proving key host.
-    ProvingKeyUrlInsecure { url: String },
-    /// As [`Self::RpcUrlInsecure`], for the remote prover.
+    /// As [`Self::RpcUrlInsecure`], for the prover.
     ProverUrlInsecure { url: String },
-    /// The lockfile pins no key named `name`.
-    ProvingKeyUnknown { name: String },
-    /// The download catalog is malformed, ambiguous, or combined with a key URL override.
-    ProvingKeyCatalogInvalid,
-    /// The lockfile pins another sha256 for `name` than the verifying key
-    /// expects.
-    ProvingKeyMismatch { name: String },
-    /// The key `name` could not be downloaded.
-    ProvingKeyDownloadFailed { name: String },
-    /// The downloaded key `name` does not hash to the pinned value.
-    ProvingKeyCorrupt { name: String },
-    /// The key store could not read or write `path`.
-    ProvingKeyStoreFailed { path: String },
     /// Poseidon takes 1 to 12 inputs.
     PoseidonInputCountInvalid { count: u64 },
     /// Poseidon input `index` has `length` bytes; each input is 32.
@@ -155,9 +126,6 @@ pub enum WalletError {
 impl From<ClientError> for WalletError {
     fn from(failure: ClientError) -> Self {
         match failure {
-            ClientError::ProverFailed(source) if source.is::<DeviceProverFailure>() => source
-                .downcast::<DeviceProverFailure>()
-                .map_or(Self::ProofFailed, |failure| failure.0),
             ClientError::Transaction(failure) => failure.into(),
             ClientError::UserRegistryKeysMismatch { owner }
             | ClientError::MergeViewingKeyMismatch { owner } => Self::RegistrationConflict {

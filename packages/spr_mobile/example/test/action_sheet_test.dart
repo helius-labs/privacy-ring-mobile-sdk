@@ -5,7 +5,7 @@ import 'package:zolana_mobile_demo/demo_assets.dart';
 import 'package:zolana_mobile_demo/demo_keys.dart';
 
 void main() {
-  testWidgets('a payment plus its fee must fit the local proof limit', (
+  testWidgets('a payment plus its fee must fit the spend limit', (
     tester,
   ) async {
     await tester.pumpWidget(

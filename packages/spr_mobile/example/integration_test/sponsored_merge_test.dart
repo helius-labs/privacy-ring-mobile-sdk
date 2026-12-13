@@ -5,7 +5,6 @@ import 'package:spr_mobile/spr_mobile.dart';
 import 'package:zolana_mobile_demo/demo_assets.dart';
 import 'package:zolana_mobile_demo/demo_keys.dart';
 import 'package:zolana_mobile_demo/demo_signer.dart';
-import 'package:zolana_mobile_demo/prover_policy.dart';
 import 'package:zolana_mobile_demo/sponsored_merge.dart';
 import 'package:zolana_mobile_demo/spend_checks.dart';
 import 'package:zolana_mobile_demo/test_cluster_rpc.dart';
@@ -42,7 +41,7 @@ void main() {
 
   for (final asset in demoAssets) {
     testWidgets(
-      'sponsored ${asset.symbol}: TEE merges, recovery and local payment',
+      'sponsored ${asset.symbol}: merges, recovery and payment',
       (tester) async {
         expect(_auth, isNotEmpty);
         final backend = SponsoredBackend(Uri.parse(_backendUrl), _auth);
@@ -51,14 +50,18 @@ void main() {
           'sponsored-e2e-',
         );
         addTearDown(() => directory.delete(recursive: true));
-        var proofPosts = 0;
+        var mergeProofs = 0;
+        var paymentProofs = 0;
         var statusReads = 0;
         Future<TransportResponse> transport(TransportRequest request) {
           final uri = Uri.parse(request.url);
           if (request.url.startsWith('${backend.proverUrl}/prove/')) {
-            expect(uri.path, contains('/merge_'));
             if (request.method == 'POST') {
-              proofPosts++;
+              if (uri.path.contains('/merge_')) {
+                mergeProofs++;
+              } else {
+                paymentProofs++;
+              }
               // Request queued delivery; deployments without a queue may
               // return the proof inline. Headers are outside the TEE payload.
               final headers = {...request.headers}
@@ -71,7 +74,6 @@ void main() {
                 body: request.body,
                 timeoutMs: request.timeoutMs,
                 maxResponseBytes: request.maxResponseBytes,
-                downloadPath: request.downloadPath,
               );
             } else {
               expect(request.method, 'GET');
@@ -86,12 +88,8 @@ void main() {
         final config = WalletConfig(
           rpcUrl: Network.devnet.rpcUrl,
           indexerUrl: Network.devnet.indexerUrl,
-          provingKeyDir:
-              '${(await getApplicationSupportDirectory()).path}/proving-keys',
           proverUrl: backend.proverUrl,
-          requireProverTee: true,
-          proverTeePolicy: demoProverPolicy,
-          proverTeeNetwork: demoProverNetwork,
+          proverTeeNetwork: ProverTeeNetwork.devnet,
           mints: [for (final asset in demoAssets) ?asset.config],
         );
         Future<SprWallet> open() => SprWallet.open(
@@ -146,7 +144,7 @@ void main() {
           firstSignature,
         );
         expect(
-          proofPosts,
+          mergeProofs,
           2,
           reason: 'restoring must not reprove the first merge',
         );
@@ -185,7 +183,11 @@ void main() {
           return true;
         });
         expect(approvals, 1);
-        expect(proofPosts, 2, reason: 'final payment must be proved locally');
+        expect(
+          (mergeProofs, paymentProofs),
+          (2, 1),
+          reason: 'restoring must not reprove the payment',
+        );
         expect(run.complete, isTrue);
         expect((await store.read())!['phase'], 'complete');
         expect(
@@ -199,8 +201,8 @@ void main() {
         expect(lookup.entries, isNotEmpty);
         // ignore: avoid_print
         print(
-          '${asset.symbol}: $signature; $proofPosts TEE merge proofs, '
-          '$statusReads status requests, two wallet restarts, local final proof',
+          '${asset.symbol}: $signature; $mergeProofs merge proofs, '
+          '$statusReads status requests, two wallet restarts',
         );
       },
       skip: !_enabled,

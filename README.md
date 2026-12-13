@@ -2,31 +2,26 @@
 
 A Flutter SDK for private Zolana payments on Android and iOS. `SprWallet`
 registers, shields, sends privately and unshields, building every
-transaction with the Zolana Rust client and proving it on the device with
-zopro, a Groth16 prover in Rust for gnark's keys (on the GPU where there is
-one), or through the application's backend with the proof verified on the
-device. The Solana key stays with the application's signer.
+transaction with the Zolana Rust client and getting its proof from an
+attested prover, with the proof verified on the device. The Solana key stays
+with the application's signer.
 
 Targets the finalized ceremony keys and signed-policy protocol in
 [Zolana #521](https://github.com/helius-labs/zolana/pull/521).
 
 Pins Zolana commit `c5297afa13e8bfb6edadf6408304ef3fc2f8c676` and shielded-pool program
-`ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`. Applications supply indexer and
-remote prover URLs with a reviewed TEE policy.
-Remote configuration requires `proverTeeNetwork` (an SDK-pinned signed policy)
-or a reviewed static `proverTeePolicy`. Missing policy fails before HTTP.
+`ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`. Applications supply RPC, indexer
+and prover URLs and select `proverTeeNetwork`, the SDK-pinned signed policy of
+the prover's enclave. A missing policy fails before HTTP.
 Deployment endpoints are configured by the application.
 See [SDK configuration](packages/spr_mobile/README.md). Earlier programs'
 notes and pending transactions require their matching SDK and deployment.
 
 ## Layout
 
-- `packages/spr_mobile/native/spr-mobile`: the native wallet, the
-  on-device prover and the proving-key store.
+- `packages/spr_mobile/native/spr-mobile`: the native wallet.
 - `packages/spr_mobile`: the Flutter plugin, and an example devnet wallet.
-- `fixtures`: a 2→2 `/prove` request built with the Zolana prover's test
-  helpers, and the Helius prover's response to it.
-- `scripts`: asset staging.
+- `scripts`: packaging and platform checks.
 
 The generated native library keeps Mopro's internal
 `mopro_flutter_bindings` stem. Applications import the public Dart package as
@@ -39,8 +34,7 @@ A and B, so one phone can pay itself privately. Their keys are public in
 `example/lib/demo_keys.dart`: fund them with devnet SOL only, for example from
 faucet.solana.com. The wallet screen switches between SOL and TEST, a devnet
 SPL Token mint the demo accounts hold 1,000 of (`example/lib/demo_assets.dart`;
-account A is its mint authority). The first send downloads the proving key for
-its shape into app storage; later sends reuse it. Before signing a send or
+account A is its mint authority). Before signing a send or
 unshield, the example checks the message's output commitments and public
 transfers against the original payment request, using output openings from
 the SDK. This policy lives in `example/lib/spend_checks.dart`.
@@ -48,14 +42,13 @@ the SDK. This policy lives in `example/lib/spend_checks.dart`.
 Install Flutter and the platform toolchain. Then:
 
 ```sh
-./scripts/stage-demo-assets.sh   # the proof benchmark's 2→2 key
 cd packages/spr_mobile/example
 flutter pub get
 flutter run --release -d YOUR_DEVICE_ID --dart-define=ZOLANA_API_KEY=...
 ```
 
-To send privately from A to B on a device or simulator, proving there, merge
-B's notes, and shield, send and unshield the demo token:
+To send privately from A to B on a device or simulator, merge B's notes, and
+shield, send and unshield the demo token:
 
 ```sh
 flutter test integration_test/devnet_wallet_test.dart -d DEVICE \
@@ -76,9 +69,6 @@ export ANDROID_NDK_HOME="$HOME/Library/Android/sdk/ndk/28.2.13676358"
 export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
 ```
 
-`stage-demo-assets.sh` downloads the benchmark's checksum-locked zopro key.
-The wallet itself downloads the zopro key of each shape on demand.
-
 ## Validation
 
 ```sh
@@ -92,19 +82,10 @@ flutter pub get
 flutter analyze
 ```
 
-After staging assets, run the real proof test with:
-
-```sh
-cargo test -p spr-mobile proves_the_staged_request -- --ignored
-```
-
 ## Rust dependencies
 
 The Flutter-facing crate pins `mopro-ffi` to `sergeytimoshin/mopro` revision
-`c1071f96fa5a28dca8e567dd3944331047450a2b`. The prover is `zopro-prover`: the
-request to the circuit's inputs, the arithmetic, and the proof verified and
-encoded as gnark's verifier reads it; gnark itself runs only offline, where
-the circuits are compiled and the keys made. Protocol crates `spr-hasher`,
+`c1071f96fa5a28dca8e567dd3944331047450a2b`. Protocol crates `spr-hasher`,
 `spr-keypair`, and `spr-transaction` are pinned to one Zolana revision,
 which must be on Zolana `main`.
 
@@ -138,19 +119,18 @@ module-specific `tests.rs` files.
 
 Mobile resolves ordered note IDs, builds cached merges, verifies cache accounts,
 and reads activity for a single signature. These helpers stay private to the
-wallet modules. The SDK supplies the transaction, proving and decryption
+wallet modules. The SDK supplies the transaction, prover-client and decryption
 primitives.
 
 ## Current boundary
 
-`SprWallet` builds and proves transactions; the application signs them, and
-either the wallet or the application sends them. `LocalProver.prove`
-remains for callers that assemble their own `/prove` requests. The wallet holds
+`SprWallet` builds transactions and gets their proofs; the application signs
+them, and either the wallet or the application sends them. The wallet holds
 SOL and the SPL tokens the shielded pool has registered, keeps its state in
 memory, and merges notes on request.
 
-The end-to-end wallet tests register, deposit, prove a private transfer on this
-machine, check the recipient's balance, and unshield from a second, stale
+The end-to-end wallet tests register, deposit, send a private transfer, check
+the recipient's balance, and unshield from a second, stale
 session of the sender; merge notes; and deposit, transfer and withdraw an SPL
 token. Zolana's devnet-e deployment runs the pinned release; the demo accounts
 avoid devnet airdrop limits once funded. `ZOLANA_E2E_MINT` names the token: the
@@ -171,9 +151,8 @@ cargo test -p spr-mobile --release --test wallet_flow -- --ignored --nocapture -
 
 A local cluster started by `just` in the zolana repository works as well.
 
-See `packages/spr_mobile/README.md` for the ownership, lock/discard, completion,
-and prepared-key lifetime contract. Closing drains work; it does not promise
-instant native cancellation or secure erasure of all Dart copies.
+See `packages/spr_mobile/README.md` for the lock contract. Closing drains work;
+it does not promise secure erasure of all Dart copies.
 
 ## Distribution checks
 
@@ -184,6 +163,5 @@ ZOLANA_TEST_DEVICE=emulator-5554 bash scripts/test-consumer.sh device
 ```
 
 These build a separate extracted-package consumer with fresh Dart dependency
-resolution. The device check initializes the native bridge, generates a real
-proof, checks safe errors, and closes a prover during a warm proof. CI runs the
-device check on Android emulators and an iOS simulator.
+resolution. The device check loads the native library and calls it. CI runs
+it on Android emulators and an iOS simulator.

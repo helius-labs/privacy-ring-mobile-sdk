@@ -6,9 +6,9 @@
 //!
 //! 1. once, the Zolana derivation message from [`derivation_message`]. The
 //!    signature is the seed of the wallet's nullifier and viewing keys, which
-//!    stay in this process for reading notes and proving. An application that
-//!    saved them with [`MobileWallet::export_keys`] opens the wallet from them
-//!    instead, without a signature.
+//!    stay in this process for reading notes and building proof requests. An
+//!    application that saved them with [`MobileWallet::export_keys`] opens the
+//!    wallet from them instead, without a signature.
 //! 2. each [`PreparedTransaction::message_bytes`], the v1 Solana message this
 //!    library built, proved and returned unsigned.
 //!
@@ -17,21 +17,20 @@
 //! spend by another client, or by the last transaction, as soon as the
 //! indexer has it.
 //!
-//! Proofs are generated on the device with the pinned key for their shape, or,
-//! for a spend that asks for [`Proving::Remote`], by the prover at
-//! [`WalletConfig::prover_url`], which the Zolana SDK's prover client asks
-//! through the application's transport. The client verifies a remote proof
+//! Every proof comes from the prover at [`WalletConfig::prover_url`], which
+//! the Zolana SDK's prover client asks through the application's transport.
+//! The shielded pool takes a proof only with that prover's signature over
+//! it, so nothing is proved on the device. The client verifies each proof
 //! against the pinned verifying key before the wallet builds the message.
 
-use crate::{
-    asset::Assets,
-    keys::KeyStore,
-    prover::{NativeProver, Proving},
-};
+use crate::asset::Assets;
 use balance::RecentRead;
 use prepared::Reservations;
 use solana_pubkey::Pubkey;
-use spr_client::{IndexerPollConfig, ProverClient, SolanaRpc, SprClient};
+use spr_client::{
+    prover::{ProveRequest, ProvingKeySet},
+    ClientError, IndexerPollConfig, Proof, Prover, ProverClient, SolanaRpc, SprClient,
+};
 use spr_keypair::{NullifierKey, ShieldedAddress, ViewingKey};
 use spr_transaction::LocalShieldedKeys;
 use std::{
@@ -82,21 +81,27 @@ pub struct MobileWallet {
     /// Confirmed block timestamps, and the slots the RPC had none for,
     /// shared by activity and lookup.
     block_times: Mutex<HashMap<u64, history::BlockTime>>,
-    /// Where spends are proved unless a call says otherwise.
-    proving: Proving,
     /// How a send whose response was lost is looked up: [`submission::SEND_LOOKUP`].
     send_lookup: IndexerPollConfig,
     /// Default whole-transaction priority fee in lamports.
     priority_fee: Option<u64>,
     recovery_domain: String,
-    proving_keys: Arc<KeyStore>,
-    /// The device prover, the client's too: [`Self::proving_keys`] proves
-    /// with it so that a key stays loaded between the two.
-    native_prover: NativeProver,
-    /// The SDK's prover client of [`WalletConfig::prover_url`].
-    remote_prover: Option<Arc<ProverClient>>,
-    /// Proves nothing itself: each spend names its prover.
+    /// The SDK's prover client of [`WalletConfig::prover_url`], the client's too.
+    prover: Arc<ProverClient>,
     client: SprClient<SolanaRpc>,
+}
+
+/// The wallet's prover as the client's own, so both prove through one.
+struct SharedProver(Arc<ProverClient>);
+
+impl Prover for SharedProver {
+    fn prove(&self, request: &dyn ProveRequest) -> Result<Proof, ClientError> {
+        self.0.prove(request)
+    }
+
+    fn key_set(&self) -> Option<&ProvingKeySet> {
+        self.0.key_set()
+    }
 }
 
 #[cfg(test)]

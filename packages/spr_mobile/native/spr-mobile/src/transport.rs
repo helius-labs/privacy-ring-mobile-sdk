@@ -1,6 +1,6 @@
 //! The application's HTTP client, the wallet's only network path. Solana RPC
-//! and indexer calls, proving-key downloads and backend proofs all go through
-//! it; the wallet opens no connection of its own.
+//! and indexer calls and proof requests all go through it; the wallet opens
+//! no connection of its own.
 
 use std::{collections::HashMap, fmt, sync::Arc, time::Duration};
 
@@ -13,81 +13,41 @@ use solana_rpc_client::{
     rpc_client::{RpcClient, RpcClientConfig},
 };
 use spr_api::{ApiError, BlockingHttpClient, BlockingSprApi, HttpRequest, HttpResponse};
-use spr_client::{ProverClient, SolanaRpc, SprIndexer};
+use spr_client::{
+    prover::tee::{SignedTeePolicy, TeeNetwork},
+    ProverClient, SolanaRpc, SprIndexer,
+};
 
 use crate::error::WalletError;
 
-/// Select the network's signed prover policy and its SDK-pinned signers.
+/// The network whose signed prover policy, and SDK-pinned signers, apply.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProverTeeNetwork {
     Mainnet,
     Devnet,
 }
 
-/// The release keys and threshold the SDK pins for every network in its
-/// `tee/signers.json`, which also verify a policy downloaded from
-/// `prover_tee_policy_url`. The SDK keeps its copy private;
-/// `the_signers_of_a_policy_url_are_the_sdks` fails when they differ.
-const RELEASE_KEYS: [&str; 1] =
-    ["1fe5d29c79064ea17a16308452040b799df8aeaaae588d44a527a8da9ffa924a"];
-const RELEASE_THRESHOLD: usize = 1;
-
-/// The signed policy of `network`, downloaded from `url` instead of the URL
-/// the SDK pins when one is given.
-fn signed_policy(
-    network: ProverTeeNetwork,
-    url: Option<&str>,
-) -> Result<spr_client::prover::tee::SignedTeePolicy, WalletError> {
-    use spr_client::prover::tee::{PolicySigners, SignedTeePolicy, TeeNetwork};
-    let network = match network {
-        ProverTeeNetwork::Mainnet => TeeNetwork::Mainnet,
-        ProverTeeNetwork::Devnet => TeeNetwork::Devnet,
-    };
-    let Some(url) = url else {
-        return Ok(SignedTeePolicy::for_network(network));
-    };
-    let keys = RELEASE_KEYS
-        .iter()
-        .map(|key| {
-            hex::decode(key)
-                .ok()
-                .and_then(|key| key.try_into().ok())
-                .expect("a pinned release key")
-        })
-        .collect();
-    PolicySigners::new(network.as_str(), keys, RELEASE_THRESHOLD)
-        .and_then(|signers| SignedTeePolicy::new(url, signers))
-        .map_err(|error| WalletError::Client {
-            message: format!("proverTeePolicyUrl: {error}"),
-        })
-}
-
 /// One HTTP request of the wallet.
 pub struct TransportRequest {
     /// `POST` for Solana RPC and indexer calls and proof requests, `GET` for
-    /// proving keys and the status of a queued proof.
+    /// the prover's policy and attestation and the status of a queued proof.
     pub method: String,
     pub url: String,
-    /// The content type of a `POST`, `x-sync` or `x-async` on a proof
-    /// request, and `range` on a proving-key download; nothing else.
+    /// The content type of a `POST` and the prover client's own headers on a
+    /// proof request; nothing else.
     pub headers: HashMap<String, String>,
     /// Empty for a `GET`. A proof request's body is the transaction's
-    /// witness, the wallet's nullifier secret included.
+    /// witness, the wallet's nullifier secret included, encrypted to the
+    /// attested prover unless the prover is loopback.
     pub body: Vec<u8>,
-    /// The most bytes the response body may hold, for a proving-key download
-    /// (the size of the part it asks for). A transport stops reading and
-    /// fails past it; the wallet refuses a longer body either way.
+    /// The most bytes the response body may hold, when the caller bounds it.
+    /// A transport stops reading and fails past it; the wallet refuses a
+    /// longer body either way.
     pub max_response_bytes: Option<u32>,
     /// The caller's bound on the request, in milliseconds, when it has one
     /// (600 s for a proof request, 30 s for a status poll); otherwise the
     /// transport's own applies.
     pub timeout_ms: Option<u32>,
-    /// For a proving-key download: the file to write the body, a part of the
-    /// key, to as it arrives. The response then carries no body. The wallet
-    /// appends the part to the key and checks the key once it is complete. A
-    /// transport that returns the body instead still works, holding the part
-    /// in memory.
-    pub download_path: Option<String>,
 }
 
 /// The server's response, whatever its status.
@@ -179,50 +139,38 @@ impl Transport {
         SprIndexer::with_api(BlockingSprApi::with_client(url, Sender(self.clone())))
     }
 
-    /// The SDK's prover client of the prover at `url`, through this transport.
-    pub(crate) fn configured_prover(
+    /// The SDK's prover client of the prover at `url`, through this
+    /// transport. It attests the prover against the signed policy of
+    /// `network`; only a loopback prover may go without one.
+    pub(crate) fn prover(
         &self,
         url: String,
-        require_tee: bool,
-        policy_json: Option<&str>,
         network: Option<ProverTeeNetwork>,
-        policy_url: Option<&str>,
         sync_only: bool,
     ) -> Result<ProverClient, WalletError> {
-        if policy_json.is_some() && network.is_some() {
-            return Err(WalletError::Client {
-                message: "choose proverTeeNetwork or proverTeePolicy, not both".into(),
-            });
-        }
-        if policy_url.is_some() && network.is_none() {
-            return Err(WalletError::Client {
-                message: "proverTeePolicyUrl needs proverTeeNetwork, whose signers verify it"
-                    .into(),
-            });
-        }
-        let mut client = ProverClient::with_client(
+        let client = ProverClient::with_client(
             url,
             ProverSender {
                 sender: Sender(self.clone()),
                 sync_only,
             },
         );
-        if let Some(network) = network {
-            client = client.with_signed_tee(signed_policy(network, policy_url)?);
-        } else if require_tee || policy_json.is_some() || client.has_tee() {
-            use spr_client::prover::tee::TeePolicy;
-            let json = policy_json.ok_or(WalletError::ProverPolicyMissing)?;
-            let policy = TeePolicy::from_file_json(json).map_err(|error| WalletError::Client {
-                message: error.to_string(),
-            })?;
-            client = client.with_tee(policy);
+        match network {
+            Some(network) => {
+                Ok(client.with_signed_tee(SignedTeePolicy::for_network(network.into())))
+            }
+            None if client.has_tee() => Err(WalletError::ProverPolicyMissing),
+            None => Ok(client),
         }
-        Ok(client)
     }
+}
 
-    #[cfg(test)]
-    pub(crate) fn prover(&self, url: String) -> ProverClient {
-        ProverClient::with_client(url, Sender(self.clone()))
+impl From<ProverTeeNetwork> for TeeNetwork {
+    fn from(network: ProverTeeNetwork) -> Self {
+        match network {
+            ProverTeeNetwork::Mainnet => Self::Mainnet,
+            ProverTeeNetwork::Devnet => Self::Devnet,
+        }
     }
 }
 
@@ -302,7 +250,6 @@ impl Middleware for Sender {
                 body,
                 max_response_bytes: None,
                 timeout_ms: None,
-                download_path: None,
             })
             .await
             .map_err(reqwest_middleware::Error::middleware)?;
@@ -337,7 +284,6 @@ impl BlockingHttpClient for Sender {
             body: std::mem::take(&mut *body),
             max_response_bytes: body_limit.map(|limit| u32::try_from(limit).unwrap_or(u32::MAX)),
             timeout_ms: timeout.map(|timeout| millis(transport_deadline(timeout))),
-            download_path: None,
         };
         let response = self.0.send_blocking(request).map_err(|error| {
             if error.0.status.is_some() {
@@ -431,15 +377,8 @@ pub(crate) mod tests {
         let config = WalletConfig {
             rpc_url: RPC_URL.to_string(),
             indexer_url: INDEXER_URL.to_string(),
-            proving_key_dir: std::env::temp_dir().display().to_string(),
-            proving_key_url: None,
-            proving_key_catalog: None,
-            proving: None,
-            prover_url: None,
-            require_prover_tee: None,
-            prover_tee_policy: None,
+            prover_url: "http://localhost:1".to_string(),
             prover_tee_network: None,
-            prover_tee_policy_url: None,
             prover_sync_only: None,
             max_spend_inputs: None,
             reuse_notes_ms: None,
@@ -656,225 +595,13 @@ impl BlockingHttpClient for ProverSender {
 }
 
 #[cfg(test)]
-mod proxy_tests {
+mod prover_tests {
     use super::*;
-    use spr_client::prover::{ExpectedProvingKey, ProveRequest};
-    use spr_client::{prover::Delivery, Prover};
-    const POLICY: &str = include_str!("../tests/fixtures/tee-policy.json");
+    use spr_client::{
+        prover::{Delivery, ExpectedProvingKey, ProveRequest},
+        Prover,
+    };
 
-    #[test]
-    fn signed_policy_uses_the_selected_network_without_proxy_credentials() {
-        for (network, name) in [
-            (ProverTeeNetwork::Mainnet, "mainnet"),
-            (ProverTeeNetwork::Devnet, "devnet"),
-        ] {
-            let (transport, requests) = tests::fake(|_| {
-                Ok(TransportResponse {
-                    status: 200,
-                    headers: HashMap::new(),
-                    body: POLICY.as_bytes().to_vec(),
-                })
-            });
-            let prover = transport
-                .configured_prover(
-                    "https://proxy.example/v1/spr?api-key=secret".into(),
-                    true,
-                    None,
-                    Some(network),
-                    None,
-                    false,
-                )
-                .unwrap();
-            assert!(prover.has_tee());
-            // An unsigned policy must fail before attestation or a proof request.
-            assert!(prover.prove(&Merge).is_err());
-            let requests = requests.lock().unwrap();
-            assert_eq!(requests.len(), 1);
-            assert_eq!(requests[0].method, "GET");
-            assert_eq!(
-                requests[0].url,
-                format!("https://d3gbdb0egjwcw9.cloudfront.net/tee-policy/{name}.json")
-            );
-            assert!(requests[0].body.is_empty());
-        }
-    }
-
-    #[test]
-    fn the_signers_of_a_policy_url_are_the_sdks() {
-        use spr_client::prover::tee::{SignedTeePolicy, TeeNetwork};
-        for (network, pinned, name) in [
-            (ProverTeeNetwork::Mainnet, TeeNetwork::Mainnet, "mainnet"),
-            (ProverTeeNetwork::Devnet, TeeNetwork::Devnet, "devnet"),
-        ] {
-            let url = format!("https://d3gbdb0egjwcw9.cloudfront.net/tee-policy/{name}.json");
-            assert_eq!(
-                format!("{:?}", signed_policy(network, Some(&url)).unwrap()),
-                format!("{:?}", SignedTeePolicy::for_network(pinned)),
-            );
-        }
-    }
-
-    #[test]
-    fn a_policy_url_downloads_the_networks_policy_from_there() {
-        let url = "https://d3gbdb0egjwcw9.cloudfront.net/tee-policy/v2/devnet.json";
-        let (transport, requests) = tests::fake(|_| {
-            Ok(TransportResponse {
-                status: 200,
-                headers: HashMap::new(),
-                body: POLICY.as_bytes().to_vec(),
-            })
-        });
-        let prover = transport
-            .configured_prover(
-                "https://prover.example".into(),
-                true,
-                None,
-                Some(ProverTeeNetwork::Devnet),
-                Some(url),
-                false,
-            )
-            .unwrap();
-        assert!(prover.has_tee());
-        // An unsigned policy must fail before attestation or a proof request.
-        assert!(prover.prove(&Merge).is_err());
-        let requests = requests.lock().unwrap();
-        assert_eq!(requests.len(), 1);
-        assert_eq!(
-            (requests[0].method.as_str(), requests[0].url.as_str()),
-            ("GET", url)
-        );
-    }
-
-    #[test]
-    fn a_policy_url_needs_a_network_and_https() {
-        for (network, url) in [
-            (
-                None,
-                "https://d3gbdb0egjwcw9.cloudfront.net/tee-policy/v2/devnet.json",
-            ),
-            (
-                Some(ProverTeeNetwork::Devnet),
-                "http://policy.example/devnet.json",
-            ),
-            (Some(ProverTeeNetwork::Devnet), "not a url"),
-        ] {
-            let (transport, requests) = tests::fake(|_| panic!("a refused policy URL sent HTTP"));
-            assert!(matches!(
-                transport.configured_prover(
-                    "https://prover.example".into(),
-                    true,
-                    None,
-                    network,
-                    Some(url),
-                    false,
-                ),
-                Err(WalletError::Client { .. })
-            ));
-            assert!(requests.lock().unwrap().is_empty());
-        }
-    }
-
-    #[test]
-    fn conflicting_policies_fail_before_http() {
-        let (transport, requests) = tests::fake(|_| panic!("conflicting policies sent HTTP"));
-        assert!(transport
-            .configured_prover(
-                "https://proxy.example/v1/spr".into(),
-                true,
-                Some(POLICY),
-                Some(ProverTeeNetwork::Devnet),
-                None,
-                false,
-            )
-            .is_err());
-        assert!(requests.lock().unwrap().is_empty());
-    }
-
-    #[test]
-    fn a_missing_policy_fails_before_any_http() {
-        for url in [
-            "https://devnet.helius-rpc.com/v1/spr?api-key=secret",
-            "https://mainnet.helius-rpc.com/v1/spr?api-key=secret",
-            "https://api.example/v1/spr?api-key=secret",
-            "https://proxy.example/zolana",
-            "http://localhost:1234/v1/spr",
-        ] {
-            let (transport, requests) = tests::fake(|_| panic!("missing policy sent HTTP"));
-            assert!(matches!(
-                transport.configured_prover(url.into(), true, None, None, None, false),
-                Err(WalletError::ProverPolicyMissing)
-            ));
-            assert!(requests.lock().unwrap().is_empty());
-        }
-        // false only exempts loopback; it never permits an unpinned remote.
-        let (transport, requests) = tests::fake(|_| panic!("missing policy sent HTTP"));
-        assert!(matches!(
-            transport.configured_prover(
-                "https://prover.example".into(),
-                false,
-                None,
-                None,
-                None,
-                false
-            ),
-            Err(WalletError::ProverPolicyMissing)
-        ));
-        assert!(requests.lock().unwrap().is_empty());
-    }
-
-    #[test]
-    fn supplied_policy_attests_through_direct_unified_and_proxy_urls() {
-        for url in [
-            "https://prover.example",
-            "https://api.example/v1/spr?api-key=secret",
-            "https://proxy.example/zolana",
-            "http://localhost:1234/v1/spr",
-        ] {
-            let (transport, requests) = tests::fake(|_| {
-                Ok(TransportResponse {
-                    status: 404,
-                    headers: HashMap::new(),
-                    body: b"no attestation".to_vec(),
-                })
-            });
-            let prover = transport
-                .configured_prover(url.into(), false, Some(POLICY), None, None, false)
-                .unwrap();
-            assert!(prover.prove(&Merge).is_err());
-            let requests = requests.lock().unwrap();
-            assert_eq!(requests.len(), 1);
-            let sent = reqwest::Url::parse(&requests[0].url).unwrap();
-            let base = reqwest::Url::parse(url).unwrap();
-            assert_eq!(sent.origin(), base.origin());
-            assert_eq!(
-                sent.path(),
-                format!("{}/attestation", base.path().trim_end_matches('/'))
-            );
-            assert_eq!(
-                sent.query_pairs().find(|(key, _)| key == "api-key"),
-                base.query_pairs().find(|(key, _)| key == "api-key")
-            );
-            assert!(requests[0].body.is_empty());
-        }
-    }
-
-    #[test]
-    fn a_malformed_supplied_policy_fails_before_http() {
-        let (transport, requests) = tests::fake(|_| panic!("bad policy sent HTTP"));
-        for policy in ["{}", "null", r#"{"deployment":null}"#] {
-            assert!(transport
-                .configured_prover(
-                    "https://prover.example".into(),
-                    false,
-                    Some(policy),
-                    None,
-                    None,
-                    false
-                )
-                .is_err());
-        }
-        assert!(requests.lock().unwrap().is_empty());
-    }
     struct Merge;
     impl ProveRequest for Merge {
         fn body(&self) -> Result<zeroize::Zeroizing<String>, spr_client::ClientError> {
@@ -890,8 +617,63 @@ mod proxy_tests {
             Delivery::InResponse
         }
     }
+
     #[test]
-    fn queued_result_never_reaches_status_route_in_sync_only_mode() {
+    fn a_network_downloads_its_signed_policy_without_the_provers_credentials() {
+        for (network, name) in [
+            (ProverTeeNetwork::Mainnet, "mainnet"),
+            (ProverTeeNetwork::Devnet, "devnet"),
+        ] {
+            let (transport, requests) = tests::fake(|_| {
+                Ok(TransportResponse {
+                    status: 200,
+                    headers: HashMap::new(),
+                    body: include_bytes!("../tests/fixtures/tee-policy.json").to_vec(),
+                })
+            });
+            let prover = transport
+                .prover(
+                    "https://proxy.example/v1/spr?api-key=secret".into(),
+                    Some(network),
+                    false,
+                )
+                .unwrap();
+            assert!(prover.has_tee());
+            // An unsigned policy fails before attestation or a proof request.
+            assert!(prover.prove(&Merge).is_err());
+            let requests = requests.lock().unwrap();
+            assert_eq!(requests.len(), 1);
+            assert_eq!(requests[0].method, "GET");
+            assert_eq!(
+                requests[0].url,
+                format!("https://d3gbdb0egjwcw9.cloudfront.net/tee-policy/{name}.json")
+            );
+            assert!(requests[0].body.is_empty());
+        }
+    }
+
+    #[test]
+    fn only_a_loopback_prover_goes_without_a_policy() {
+        let (transport, requests) = tests::fake(|_| panic!("a missing policy sent HTTP"));
+        for url in [
+            "https://devnet.helius-rpc.com/v1/spr?api-key=secret",
+            "https://proxy.example/zolana",
+            "http://prover.example",
+        ] {
+            assert!(matches!(
+                transport.prover(url.into(), None, false),
+                Err(WalletError::ProverPolicyMissing)
+            ));
+        }
+        let local = transport
+            .prover("http://localhost:1234/v1/spr".into(), None, false)
+            .unwrap();
+        assert!(!local.has_tee());
+        assert!(requests.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_queued_proof_is_not_polled_in_sync_only_mode() {
         for status in [200, 202] {
             let (transport, requests) = tests::fake(move |_| {
                 Ok(TransportResponse {
@@ -900,46 +682,14 @@ mod proxy_tests {
                     body: br#"{"jobId":"queued"}"#.to_vec(),
                 })
             });
-            let client = transport
-                .configured_prover(
-                    "http://localhost:1234/v1/spr".into(),
-                    false,
-                    None,
-                    None,
-                    None,
-                    true,
-                )
+            let prover = transport
+                .prover("http://localhost:1234/v1/spr".into(), None, true)
                 .unwrap();
-            assert!(client.prove(&Merge).is_err());
+            assert!(prover.prove(&Merge).is_err());
             let requests = requests.lock().unwrap();
             assert_eq!(requests.len(), 1);
             assert_eq!(requests[0].method, "POST");
             assert!(requests[0].url.ends_with("/v1/spr/prove/merge_8_1"));
         }
-    }
-    #[test]
-    fn localhost_proxy_can_require_pinned_attestation() {
-        let (transport, requests) = tests::fake(|_| {
-            Ok(TransportResponse {
-                status: 404,
-                headers: HashMap::new(),
-                body: b"missing".to_vec(),
-            })
-        });
-        let client = transport
-            .configured_prover(
-                "http://localhost:1234/v1/spr".into(),
-                true,
-                Some(POLICY),
-                None,
-                None,
-                true,
-            )
-            .unwrap();
-        assert!(client.has_tee());
-        assert!(client.prove(&Merge).is_err());
-        let requests = requests.lock().unwrap();
-        assert_eq!(requests.len(), 1);
-        assert!(requests[0].url.contains("/attestation?nonce="));
     }
 }

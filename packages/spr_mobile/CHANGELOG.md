@@ -2,11 +2,6 @@
 
 Unreleased.
 
-* Add `WalletConfig.proverTeePolicyUrl`: download the signed policy of
-  `proverTeeNetwork` from another HTTPS URL, such as a staging deployment's,
-  verified by the same pinned signers. It needs `proverTeeNetwork`; a plain
-  HTTP URL or one without a network fails before any request.
-
 * Add `transaction(signature, prepared: payment)` to authenticate dummy padding
   from saved output openings. Exact-balance payment details can be read after
   restoring the prepared transaction without scanning wallet history. Signature-only
@@ -36,14 +31,11 @@ Unreleased.
 * Pin Zolana #537, whose history reads use paginated indexer responses; the
   indexer must run the Photon release that serves them.
 * Expose `proverTeeNetwork` for SDK-verified signed mainnet/devnet policies.
-  The Rust client owns policy refresh, expiry and re-attestation. Custom static
-  `proverTeePolicy` remains supported; supplying both options is rejected.
+  The Rust client owns policy refresh, expiry and re-attestation.
 * Use the signed devnet policy in both examples instead of bundled measurements.
 
-* Use the finalized core ceremony keys for local transfer and merge proofs;
-  upgrade the matching prover and on-chain verifier with this SDK.
-* Refresh the converted-key catalog and the proof fixtures for the final keys.
-* Fix local proving of transfers with 22 or more inputs.
+* Use the finalized core ceremony keys; upgrade the matching prover and
+  on-chain verifier with this SDK.
 
 * Target Zolana v0.6.0-alpha and its new shielded-pool program. Add
   `Deployment.devnet()` (devnet-e) and `Deployment.mainnet()` with their Photon,
@@ -57,17 +49,15 @@ Unreleased.
 
 * Add sponsored cache merges: `prepareMerge(cacheTarget: ...)` builds unsigned
   CreateCache + MergeTransact; `prepareSpend(cachedInputs: ...)` consumes verified
-  cache slots with a local proof. The sponsor signs merges and the user signs
+  cache slots. The sponsor signs merges and the user signs
   the final payment. Both paths enforce the supplied priority fee cap.
 * Add wallet-authenticated prepared-transaction export/restore, retaining cache
   descriptors, output openings and pending reservations across restarts.
-* Add explicit TEE enforcement/custom trusted policy and synchronous-only remote
-  proving. The example also supports encrypted queued-proof status polling.
+* Add synchronous-only proving (`proverSyncOnly`). The example also supports encrypted queued-proof status polling.
   Include an `x-sf-auth` proxy, validating sponsor relayer, persistent
   run journal and Flutter sponsored-flow example for the pinned v0.5 protocol.
 * Recognize cached spends in cold transaction lookup and the example's independent
-  output checks. Validate SOL and SPL cache rounds and locally proved final
-  send/withdrawal against devnet.
+  output checks.
 
 
 * Fix historical transaction recovery in `waitForTransaction`, `confirm` and
@@ -90,14 +80,15 @@ Unreleased.
   `spp3CfN2Y7se74A27bBpnAkmjXyEb2YmmZafhFrC9xt`, user registry
   `regy3WAeRXMYuMYxr5iK3Bf9Arr3PcxGxyzAddbiqDQ`. The viewing key is an X25519
   key.
-* Remote proof requests go only to a prover that attests to the enclave the
+* Proof requests go only to a prover that attests to the enclave the
   Zolana SDK pins, encrypted to it, the Helius gateway included; only a
   loopback prover gets plaintext.
 * On Android the package requests `android.permission.INTERNET`, which
   Flutter's template grants only to debug and profile builds: a release
-  app without it could not download a proving key.
+  app without it could not reach the network.
 * `SprWallet`: registration, deposit and spends of SOL and SPL Token /
-  Token-2022 assets, proving on the device. The Solana key stays with the
+  Token-2022 assets, proved by the attested prover at
+  `WalletConfig.proverUrl`. The Solana key stays with the
   application's `SolanaSigner`.
 * The wallet keeps no chain state: `balances()`, `privateBalance()`,
   `activity()` and every spend read the indexer when they run.
@@ -112,7 +103,7 @@ Unreleased.
   SDK selects them, and fails with `WalletError.mergeRequired` or
   `WalletError.tooManyInputTrees` beyond that and with
   `WalletError.amountZero` for a zero amount.
-* `WalletConfig.maxSpendInputs` caps the notes a spend takes on the device
+* `WalletConfig.maxSpendInputs` caps the notes a spend takes
   (40 when unset); a spend that needs more fails with
   `WalletError.mergeRequired` before proving.
 * `TokenBalance` reports `amount`, `reserved` included; `notes`, how many
@@ -155,7 +146,7 @@ Unreleased.
   header before signing; `refresh` preserves it.
 * Merges: `setMerging` / `prepareMerging` and `mergingEnabled()` for the
   account's opt-in, and `merge` / `prepareMerge` to combine up to 52 notes of
-  one asset on one tree into one, proved on the device or by `proverUrl`.
+  one asset on one tree into one.
   A merge needs only the fee payer's signature and expires ten minutes after
   it is prepared.
 * `submit` looks the signature up after a send error that is not the chain's
@@ -167,29 +158,6 @@ Unreleased.
 * Balances, activity and every spend wait for the indexer to reach the RPC's
   confirmed slot, and fail with `WalletError.indexerBehind` when it does not
   within about ten seconds.
-* Proving keys download in ranged parts of 8 MB, each written to
-  `TransportRequest.downloadPath` as it arrives, so a key never sits in
-  memory and an interrupted download resumes where it stopped. One key
-  downloads once however many calls need it. A checked key is recorded beside
-  it and not hashed again until its file changes. The keys of one lockfile
-  live in a directory of their own under `provingKeyDir`; opening a wallet
-  removes those of other lockfiles.
-* `prefetchProvingKeys(maxInputs, outputs, maxMergeInputs)` downloads the
-  keys of those spends and merges ahead of time with a progress stream, and
-  stops when its subscription is cancelled; `provingKeys()` lists the keys
-  and how much of each is on the device; `clearProvingKeys()` removes them.
-* Proving keys load once per device: the first load writes the key's
-  image beside it (`<key>.zopro.zopro-raw-3.solver2`: its points in the
-  device's memory layout and its solver), and later loads map that file
-  instead of decompressing the key, so a restart costs no key preparation
-  and the system may drop the points' pages under memory pressure rather
-  than the app holding them.
-* `proveRequest(keyName, requestJson)` proves a Zolana `/prove` request
-  with a pinned key through the wallet's key store and reports where the
-  time went: the key's download, its load, the witness, the proof and
-  its verification. The example's `proof_timing_test.dart` times the
-  fixture requests of 1 to 24 notes and a merge of 24 with it, on CI and
-  on phones, and `scripts/proof-timing-report.py` writes the report.
 * `close()` aborts the default transport's requests in flight instead of
   waiting for them; the step they held fails with `WalletError.walletClosed`.
 * `registrationStatus()`: `notRegistered`, `registered` or `conflict`.
@@ -214,17 +182,15 @@ Unreleased.
 * `exportKeys()` and `SprWallet.openWithKeys()`: open the wallet from its
   saved derived keys, without a derivation signature; the signer is optional.
 * `close()` for lock and account switch: it rejects queued operations and a
-  `prepare` call that is proving at the time, never signs or submits after the
+  `prepare` call that is running at the time, never signs or submits after the
   call, and releases the native wallet once the running step ends.
-* Backend proving: `Proving.remote` proves a spend with the Zolana SDK's
-  prover client at `WalletConfig.proverUrl` (the application's backend, which
-  proxies the prover's `/prove/<key>` routes, or a Zolana prover), through the
+* Proving: every spend and merge is proved with the Zolana SDK's prover
+  client at `WalletConfig.proverUrl` (a Zolana prover, or the application's
+  backend, which proxies the prover's `/prove/<key>` routes), through the
   wallet's transport. The device verifies the returned proof against the
-  pinned verifying key before it builds the message. `WalletConfig.proving`
-  sets the default; `proving` on `prepareSpend` and `spend` chooses per
-  call.
+  pinned verifying key before it builds the message.
 * The wallet never opens a connection: every request (Solana RPC, indexer,
-  proving-key downloads, remote proofs) goes through a transport in Dart, the
+  proofs) goes through a transport in Dart, the
   package's own on `package:http` by default, or the application's networking
   passed as `transport` to `SprWallet.open` and
   `SprWallet.openWithKeys`. With the default transport, `open` refuses
@@ -232,19 +198,14 @@ Unreleased.
   transport returns each response with its headers, and throws
   `TransportResponseLost` when a body fails after its status arrived, so a
   proof request is not sent twice.
-* Proving keys download on first use, pinned by the Zolana proving-key
-  lockfile. With the default transport, a part that receives no data for
-  30 s fails with `WalletError.provingKeyDownloadFailed`.
 * Errors are `WalletError`s with the data of what happened: amounts,
   accounts, mints. They carry no key material, and `api-key` values in them
   are masked.
-* `LocalProver`: load a circuit once and prove structured Zolana requests
-  repeatedly, one at a time; `close()` fails a proof in progress with
-  `WalletError.proverClosed`. `poseidonHash`.
+* `poseidonHash`: the Rust Poseidon primitive.
 * `initSprMobile()` loads the native library on every platform.
 * Android native libraries are aligned for 16 KB memory pages.
 * Signed precompiled native libraries for Android (API 24+) and iOS (15+);
-  building from source with Rust and Go is the fallback.
+  building from source with Rust is the fallback.
 * iOS: a build hook bundles the native library as
   `mopro_flutter_bindings.framework`, so apps build with Swift Package
   Manager or CocoaPods.

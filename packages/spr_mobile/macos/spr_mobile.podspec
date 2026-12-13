@@ -5,9 +5,9 @@
 Pod::Spec.new do |s|
   s.name             = 'spr_mobile'
   s.version          = '0.1.0'
-  s.summary          = 'Zolana transaction and local prover bindings.'
+  s.summary          = 'Private wallet bindings.'
   s.description      = <<-DESC
-Flutter bindings for Zolana transaction construction and local Groth16 proving.
+Flutter bindings for the private wallet's native library.
                        DESC
   s.homepage         = 'https://github.com/helius-labs/zolana-mobile-sdk'
   s.license          = { :file => '../LICENSE' }

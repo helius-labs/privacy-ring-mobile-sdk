@@ -393,33 +393,34 @@ async fn proxy(
         .strip_prefix("/v1/spr")
         .ok_or_else(|| bad("invalid proxy route"))?;
     let attestation = method == Method::GET && route == "/attestation";
-    let merge_route = |path: &str| {
-        matches!(
-            path,
-            "/prove/merge_8_1" | "/prove/merge_24_1" | "/prove/merge_52_1"
-        )
+    let prove_route = |path: &str| {
+        path.strip_prefix("/prove/").is_some_and(|key| {
+            !key.is_empty() && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        })
     };
-    let merge = method == Method::POST && merge_route(route);
-    let status = method == Method::GET && route.strip_suffix("/status").is_some_and(merge_route);
-    if !attestation && !merge && !status {
+    let prove = method == Method::POST && prove_route(route);
+    let status = method == Method::GET && route.strip_suffix("/status").is_some_and(prove_route);
+    if !attestation && !prove && !status {
         return Err(Failure(
             StatusCode::NOT_FOUND,
-            "only attestation, merge proof and merge status routes are exposed",
+            "only attestation, proof and proof status routes are exposed",
         ));
     }
     let header_true = |name| headers.get(name).and_then(|v| v.to_str().ok()) == Some("true");
-    if merge || status {
+    if prove || status {
         if !headers.contains_key("spr-tee") || !headers.contains_key("spr-tee-enc") {
             return Err(bad("encrypted TEE request required"));
         }
-        if merge
+        if prove
             && (headers.get("content-type").and_then(|v| v.to_str().ok())
                 != Some("application/octet-stream")
                 || body.is_empty()
                 || !(header_true("x-sync") ^ header_true("x-async"))
                 || (headers.contains_key("x-sync") && headers.contains_key("x-async")))
         {
-            return Err(bad("encrypted merge requires exactly one delivery mode"));
+            return Err(bad(
+                "encrypted proof request requires exactly one delivery mode",
+            ));
         }
         if status {
             // Inspect without rebuilding the original query: TEE binds its
@@ -930,9 +931,7 @@ mod http_tests {
                 State(app),
                 headers,
                 Method::GET,
-                "/v1/spr/prove/transfer_confidential_2_2/status"
-                    .parse()
-                    .unwrap(),
+                "/v1/spr/prove/../keys".parse().unwrap(),
                 Bytes::new()
             )
             .await,

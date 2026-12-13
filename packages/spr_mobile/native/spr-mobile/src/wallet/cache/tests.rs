@@ -23,15 +23,15 @@ fn cache_terms_fail_before_network_or_proof() {
     let mut terms = target();
     terms.slot = CACHE_CAPACITY as u8;
     assert!(wallet
-        .prepare_cached_merge(terms, None, None, None, None, None)
+        .prepare_cached_merge(terms, None, None, None, None)
         .is_err());
     let mut terms = target();
     terms.expires_at = now() - 1;
     assert!(wallet
-        .prepare_cached_merge(terms, None, None, None, None, None)
+        .prepare_cached_merge(terms, None, None, None, None)
         .is_err());
     assert!(wallet
-        .prepare_cached_merge(target(), None, None, None, Some(5_001), None)
+        .prepare_cached_merge(target(), None, None, Some(5_001), None)
         .is_err());
     let ids = Some(vec![hex::encode([1; 32]), hex::encode([2; 32])]);
     for (mint, max_inputs) in [
@@ -39,18 +39,11 @@ fn cache_terms_fail_before_network_or_proof() {
         (None, Some(2)),
     ] {
         assert!(wallet
-            .prepare_cached_merge(target(), mint, max_inputs, None, None, ids.clone())
+            .prepare_cached_merge(target(), mint, max_inputs, None, ids.clone())
             .is_err());
     }
     assert!(wallet
-        .prepare_cached_merge(
-            target(),
-            None,
-            None,
-            None,
-            None,
-            Some(vec![hex::encode([1; 32])])
-        )
+        .prepare_cached_merge(target(), None, None, None, Some(vec![hex::encode([1; 32])]))
         .is_err());
 }
 

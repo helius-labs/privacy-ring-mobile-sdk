@@ -9,7 +9,6 @@ export 'src/rust/frb_generated.dart' show RustLib;
 export 'src/rust/third_party/spr_mobile.dart'
     hide
         MobileWallet,
-        ProvingKeys,
         Transport,
         TransportFailure,
         TransportOutcome,

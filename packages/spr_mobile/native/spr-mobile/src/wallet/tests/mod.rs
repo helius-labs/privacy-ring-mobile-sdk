@@ -20,7 +20,6 @@ use super::{
 use crate::{
     asset::{Asset, MintConfig},
     error::{settles_the_send, WalletError},
-    prover::Proving,
     transport::tests::unreachable,
 };
 use solana_instruction::{AccountMeta, Instruction};
@@ -58,15 +57,8 @@ pub(super) fn config() -> WalletConfig {
     WalletConfig {
         rpc_url: "https://rpc.example".to_string(),
         indexer_url: "https://indexer.example/v1/spr".to_string(),
-        proving_key_dir: std::env::temp_dir().display().to_string(),
-        proving_key_url: None,
-        proving_key_catalog: None,
-        proving: None,
-        prover_url: None,
-        require_prover_tee: None,
-        prover_tee_policy: None,
+        prover_url: "http://localhost:1".to_string(),
         prover_tee_network: None,
-        prover_tee_policy_url: None,
         prover_sync_only: None,
         max_spend_inputs: None,
         reuse_notes_ms: None,

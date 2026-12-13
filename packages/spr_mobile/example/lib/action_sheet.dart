@@ -96,18 +96,17 @@ class _ActionSheetState extends State<ActionSheet> {
 
   String get _privacy => switch (widget.action) {
     WalletAction.send =>
-      'Amounts stay private; the chain shows the receiving accounts. '
-          'Proved on this device.',
+      'Amounts stay private; the chain shows the receiving accounts.',
     WalletAction.shield => 'Shielding is public: this account and the amount.',
     WalletAction.unshield =>
       'Unshielding is public: the recipient and the amount. The privacy fee '
-          'is a private note, its amount hidden. Proved on this device.',
+          'is a private note, its amount hidden.',
   };
 
   String get _working => switch (widget.action) {
-    WalletAction.send => 'Proving on device and sending…',
+    WalletAction.send => 'Proving and sending…',
     WalletAction.shield => 'Shielding…',
-    WalletAction.unshield => 'Proving on device and unshielding…',
+    WalletAction.unshield => 'Proving and unshielding…',
   };
 
   BigInt? get _units => widget.asset.parse(_amount.text);

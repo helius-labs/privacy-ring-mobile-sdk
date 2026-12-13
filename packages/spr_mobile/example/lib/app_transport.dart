@@ -1,6 +1,3 @@
-import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:http/http.dart' as http;
 import 'package:spr_mobile/spr_mobile.dart';
 
@@ -33,23 +30,11 @@ class AppTransport {
         )
         .timeout(timeout);
     try {
-      final stream = response.stream.timeout(timeout);
-      final path = request.downloadPath;
-      if (path != null) {
-        // A proving key goes to the file the wallet names, never into memory.
-        await stream.pipe(File(path).openWrite());
-        return TransportResponse(
-          status: response.statusCode,
-          headers: response.headers,
-          body: Uint8List(0),
-        );
-      }
-      final body = http.ByteStream(stream).toBytes();
+      final body = http.ByteStream(response.stream.timeout(timeout)).toBytes();
       return TransportResponse(
         status: response.statusCode,
         headers: response.headers,
-        // The wallet's bound covers the whole request, body included. A
-        // proving key is several MB and has none: bound each wait instead.
+        // The wallet's bound covers the whole request, body included.
         body: await (request.timeoutMs == null
             ? body
             : body.timeout(timeout - clock.elapsed)),

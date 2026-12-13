@@ -77,11 +77,8 @@ String friendlyError(Object error, {DemoAsset asset = sol}) {
       'Merging is off for this account. Turn it on first.',
     WalletError_NotesReserved() =>
       'Another payment is waiting to be sent. Finish or cancel it first.',
-    WalletError_ProverBusy() =>
-      'Another proof is running. Try again in a moment.',
-    WalletError_ProvingKeyDownloadFailed() =>
-      "Couldn't download the proving key. Check your connection.",
-    WalletError_ProofFailed() => "Couldn't prove this transaction.",
+    WalletError_ProofMalformed() ||
+    WalletError_ProofInvalid() => "Couldn't prove this transaction.",
     WalletError_TransactionExpired() =>
       "This payment didn't go through in time. Nothing was sent; try again.",
     WalletError_TransactionOutcomeUnknown() => "Couldn't tell whether this payment went through. Check activity before trying again.",

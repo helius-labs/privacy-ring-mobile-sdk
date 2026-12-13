@@ -106,7 +106,7 @@ fn a_spend_checks_its_outputs_before_the_network() {
     let recipient = Keypair::new().pubkey().to_string();
     let spend = |wallet: &mut MobileWallet, outputs| {
         wallet
-            .prepare_spend(outputs, None, None, None, None)
+            .prepare_spend(outputs, None, None, None)
             .err()
             .expect("fails before the network")
     };

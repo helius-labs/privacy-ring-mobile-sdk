@@ -9,9 +9,6 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'spr_mobile.freezed.dart';
 
-// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `Loaded`, `ProverState`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `drop`, `eq`, `fmt`, `fmt`
-
 /// The Zolana derivation message the wallet's signer signs once to open it.
 Future<Uint8List> derivationMessage({required String solanaPubkey}) =>
     RustLib.instance.api.sprMobileDerivationMessage(solanaPubkey: solanaPubkey);
@@ -33,27 +30,6 @@ abstract class CachedOutput implements RustOpaqueInterface {
   String? get mint;
 
   CacheTarget get target;
-}
-
-// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalProver>>
-abstract class LocalProver implements RustOpaqueInterface {
-  /// Release the key, after the proof in progress, which then fails with
-  /// `prover_closed`. Later proofs fail the same way.
-  Future<void> close();
-
-  /// Load the zopro key at `key_path`. Fails with `prover_busy` while
-  /// another key is loaded or proving.
-  static Future<LocalProver> load({required String keyPath}) =>
-      RustLib.instance.api.sprMobileLocalProverLoad(keyPath: keyPath);
-
-  /// How long loading the key took.
-  BigInt get loadMs;
-
-  /// Prove `request_json`, a Zolana `/prove` request; the proof is
-  /// verified. One proof at a time: another fails with `prover_busy`.
-  /// Fails with `prover_closed` after `close`, also when the close came
-  /// while this proof ran.
-  Future<LocalProofResult> prove({required String requestJson});
 }
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MobileWallet>>
@@ -149,7 +125,6 @@ abstract class MobileWallet implements RustOpaqueInterface {
     required CacheTarget target,
     String? mint,
     int? maxInputs,
-    Proving? proving,
     BigInt? priorityFeeLamports,
     List<String>? inputIds,
   });
@@ -189,24 +164,22 @@ abstract class MobileWallet implements RustOpaqueInterface {
   /// merging on.
   ///
   /// The merge needs no signature of this account: `fee_payer` pays and
-  /// signs alone, this account when `None`. `proving` works as in
-  /// [`Self::prepare_spend`]; a merge is proved with this wallet's
-  /// nullifier secret, which a remote prover receives. The proof expires
+  /// signs alone, this account when `None`. A merge is proved with this
+  /// wallet's nullifier secret, which the prover receives. The proof expires
   /// after ten minutes, so a merge cannot be sent later by whoever holds it;
   /// [`Self::refresh`] does not extend it.
   Future<PreparedTransaction> prepareMerge({
     String? mint,
     int? maxInputs,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   });
 
   /// Turn merges of this account's notes on or off; this account signs.
   /// `None` when the record already says so. While merging is on, a merge
   /// proved with this wallet's nullifier secret is valid without this
-  /// account's signature: whoever holds the secret and the notes, such as a
-  /// prover that proved its spends, can merge them. It cannot move funds.
+  /// account's signature: whoever holds the secret and the notes, such as
+  /// the prover of its spends, can merge them. It cannot move funds.
   Future<PreparedTransaction?> prepareMerging({
     required bool enabled,
     BigInt? priorityFeeLamports,
@@ -255,28 +228,22 @@ abstract class MobileWallet implements RustOpaqueInterface {
   /// binds it, so it cannot change after this call. Another fee payer signs
   /// first, before this account.
   ///
-  /// `proving` says where it is proved, [`WalletConfig::proving`] when
-  /// `None`. Remote proving without [`WalletConfig::prover_url`] fails with
-  /// [`WalletError::RemoteProverMissing`]. The client verifies a remote
-  /// proof against the pinned verifying key and the public input it computed
-  /// itself before the message is built: a response that is not a proof of
-  /// the pinned key fails with [`WalletError::ProofMalformed`], a proof that
-  /// does not verify with [`WalletError::ProofInvalid`].
+  /// The prover at [`WalletConfig::prover_url`] proves it. The client
+  /// verifies the proof against the pinned verifying key and the public
+  /// input it computed itself before the message is built: a response that
+  /// is not a proof of the pinned key fails with
+  /// [`WalletError::ProofMalformed`], a proof that does not verify with
+  /// [`WalletError::ProofInvalid`].
   Future<PreparedTransaction> prepareSpend({
     required List<Output> outputs,
     String? mint,
     String? feePayer,
-    Proving? proving,
     BigInt? priorityFeeLamports,
   });
 
   /// Spendable private balance of SOL (`mint` `None`) or `mint`, read from
   /// the indexer now.
   Future<BigInt> privateBalance({String? mint});
-
-  /// The proving keys this wallet proves with on the device. Their calls
-  /// run beside the wallet's own and outlive it.
-  Future<ProvingKeys> provingKeys();
 
   /// `pending` with a new blockhash and the same proof, for an approval that
   /// outlived [`PreparedTransaction::last_valid_block_height`]. Signatures
@@ -413,48 +380,6 @@ abstract class PreparedTransaction implements RustOpaqueInterface {
   List<String> get signers;
 }
 
-// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ProvingKeys>>
-abstract class ProvingKeys implements RustOpaqueInterface {
-  /// Remove the keys and partial downloads from the device. A prefetch or
-  /// proof that is downloading a key finishes its part first.
-  Future<void> clear();
-
-  /// The keys spends of up to `max_inputs` notes with `outputs` outputs,
-  /// and merges of up to `max_merge_inputs` notes, prove with, smallest
-  /// first. A transfer has two outputs, the payment and the change; a
-  /// withdrawal pads its change to two.
-  Future<List<String>> needed({
-    required int maxInputs,
-    required List<int> outputs,
-    required int maxMergeInputs,
-  });
-
-  /// Download `names` (see [`Self::needed`]) that are not on the device,
-  /// each checked against the lockfile. `progress` hears of every part, and
-  /// stops the prefetch by answering `false`; what it downloaded stays, and
-  /// the next download of that key resumes from it. Returns whether every
-  /// key is on the device.
-  Future<bool> prefetch({
-    required List<String> names,
-    required FutureOr<bool> Function(ProvingKeyProgress) progress,
-  });
-
-  /// Prove `request_json`, a Zolana `/prove` request, with the pinned key
-  /// `key_name` (such as `transfer_confidential_1_2.key`), as the wallet
-  /// proves a spend: the key downloads when it is not on the device, loads
-  /// when it is not the loaded one, and the proof is verified. The result
-  /// says where the time went, so an application can time proofs on a
-  /// device with a fixed request. One proof at a time with the wallet's
-  /// own; a `LocalProver` loaded meanwhile fails it with `prover_busy`.
-  Future<ProvedRequest> prove({
-    required String keyName,
-    required String requestJson,
-  });
-
-  /// Every key the wallet can prove with on the device, smallest first.
-  Future<List<ProvingKeyStatus>> status();
-}
-
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Transport>>
 abstract class Transport implements RustOpaqueInterface {
   // HINT: Make it `#[frb(sync)]` to let it become the default constructor of Dart class.
@@ -555,56 +480,6 @@ class CacheTarget {
           slot == other.slot &&
           maxPriorityFeeLamports == other.maxPriorityFeeLamports &&
           computeUnitLimit == other.computeUnitLimit;
-}
-
-/// A proof by a [`LocalProver`] and where its time went, in milliseconds.
-class LocalProofResult {
-  final String proofJson;
-
-  /// Every proof is verified before it is returned.
-  final bool verified;
-  final int inputs;
-  final int outputs;
-  final BigInt proofMs;
-  final BigInt witnessMs;
-  final BigInt verifyMs;
-  final BigInt totalMs;
-
-  const LocalProofResult({
-    required this.proofJson,
-    required this.verified,
-    required this.inputs,
-    required this.outputs,
-    required this.proofMs,
-    required this.witnessMs,
-    required this.verifyMs,
-    required this.totalMs,
-  });
-
-  @override
-  int get hashCode =>
-      proofJson.hashCode ^
-      verified.hashCode ^
-      inputs.hashCode ^
-      outputs.hashCode ^
-      proofMs.hashCode ^
-      witnessMs.hashCode ^
-      verifyMs.hashCode ^
-      totalMs.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is LocalProofResult &&
-          runtimeType == other.runtimeType &&
-          proofJson == other.proofJson &&
-          verified == other.verified &&
-          inputs == other.inputs &&
-          outputs == other.outputs &&
-          proofMs == other.proofMs &&
-          witnessMs == other.witnessMs &&
-          verifyMs == other.verifyMs &&
-          totalMs == other.totalMs;
 }
 
 /// An SPL mint the wallet holds, and the token program that owns it: SPL
@@ -767,163 +642,8 @@ class OutputOpening {
           compact == other.compact;
 }
 
-/// A proof of a `/prove` request through the wallet's key store, by
-/// [`ProvingKeys::prove`], and where its time went. Milliseconds; the
-/// stages add up to about `total_ms`.
-class ProvedRequest {
-  final String proofJson;
-
-  /// The key it was proved with.
-  final String key;
-
-  /// Bytes of the key downloaded for this proof: its size when it was not
-  /// on the device, what a partial download lacked, or none.
-  final BigInt downloadedBytes;
-
-  /// Fetching and checking the key, download included.
-  final BigInt downloadMs;
-
-  /// Loading the key into the prover; none when it was the loaded one.
-  final BigInt loadMs;
-  final BigInt witnessMs;
-  final BigInt proveMs;
-  final BigInt verifyMs;
-  final BigInt totalMs;
-
-  const ProvedRequest({
-    required this.proofJson,
-    required this.key,
-    required this.downloadedBytes,
-    required this.downloadMs,
-    required this.loadMs,
-    required this.witnessMs,
-    required this.proveMs,
-    required this.verifyMs,
-    required this.totalMs,
-  });
-
-  @override
-  int get hashCode =>
-      proofJson.hashCode ^
-      key.hashCode ^
-      downloadedBytes.hashCode ^
-      downloadMs.hashCode ^
-      loadMs.hashCode ^
-      witnessMs.hashCode ^
-      proveMs.hashCode ^
-      verifyMs.hashCode ^
-      totalMs.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ProvedRequest &&
-          runtimeType == other.runtimeType &&
-          proofJson == other.proofJson &&
-          key == other.key &&
-          downloadedBytes == other.downloadedBytes &&
-          downloadMs == other.downloadMs &&
-          loadMs == other.loadMs &&
-          witnessMs == other.witnessMs &&
-          proveMs == other.proveMs &&
-          verifyMs == other.verifyMs &&
-          totalMs == other.totalMs;
-}
-
-/// Select the network's signed prover policy and its SDK-pinned signers.
+/// The network whose signed prover policy, and SDK-pinned signers, apply.
 enum ProverTeeNetwork { mainnet, devnet }
-
-/// Where a spend is proved.
-enum Proving {
-  /// On the device, with the pinned proving key for its shape. The witness
-  /// stays in this process.
-  local,
-
-  /// By the prover at [`WalletConfig::prover_url`](crate::WalletConfig::prover_url),
-  /// through the application's transport. The prover receives the witness,
-  /// the wallet's nullifier secret included.
-  remote,
-}
-
-/// Where a [`ProvingKeys::prefetch`] is.
-class ProvingKeyProgress {
-  /// The key downloading now.
-  final String name;
-  final BigInt keyDownloaded;
-  final BigInt keySize;
-
-  /// Keys complete so far, of `keys_total` that were not on the device
-  /// when the prefetch started.
-  final int keysDone;
-  final int keysTotal;
-
-  /// Bytes on the device of those keys, of `total`.
-  final BigInt downloaded;
-  final BigInt total;
-
-  const ProvingKeyProgress({
-    required this.name,
-    required this.keyDownloaded,
-    required this.keySize,
-    required this.keysDone,
-    required this.keysTotal,
-    required this.downloaded,
-    required this.total,
-  });
-
-  @override
-  int get hashCode =>
-      name.hashCode ^
-      keyDownloaded.hashCode ^
-      keySize.hashCode ^
-      keysDone.hashCode ^
-      keysTotal.hashCode ^
-      downloaded.hashCode ^
-      total.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ProvingKeyProgress &&
-          runtimeType == other.runtimeType &&
-          name == other.name &&
-          keyDownloaded == other.keyDownloaded &&
-          keySize == other.keySize &&
-          keysDone == other.keysDone &&
-          keysTotal == other.keysTotal &&
-          downloaded == other.downloaded &&
-          total == other.total;
-}
-
-/// A proving key of the wallet and how much of it is on the device.
-class ProvingKeyStatus {
-  final String name;
-
-  /// The key's size in the lockfile.
-  final BigInt size;
-
-  /// Bytes on the device: `size` once it downloaded, what an interrupted
-  /// download left otherwise.
-  final BigInt downloaded;
-
-  const ProvingKeyStatus({
-    required this.name,
-    required this.size,
-    required this.downloaded,
-  });
-
-  @override
-  int get hashCode => name.hashCode ^ size.hashCode ^ downloaded.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ProvingKeyStatus &&
-          runtimeType == other.runtimeType &&
-          name == other.name &&
-          size == other.size &&
-          downloaded == other.downloaded;
-}
 
 /// Whether the user registry publishes this wallet's shielded address.
 enum RegistrationStatus {
@@ -1178,34 +898,28 @@ class TransportOutcome {
 /// One HTTP request of the wallet.
 class TransportRequest {
   /// `POST` for Solana RPC and indexer calls and proof requests, `GET` for
-  /// proving keys and the status of a queued proof.
+  /// the prover's policy and attestation and the status of a queued proof.
   final String method;
   final String url;
 
-  /// The content type of a `POST`, `x-sync` or `x-async` on a proof
-  /// request, and `range` on a proving-key download; nothing else.
+  /// The content type of a `POST` and the prover client's own headers on a
+  /// proof request; nothing else.
   final Map<String, String> headers;
 
   /// Empty for a `GET`. A proof request's body is the transaction's
-  /// witness, the wallet's nullifier secret included.
+  /// witness, the wallet's nullifier secret included, encrypted to the
+  /// attested prover unless the prover is loopback.
   final Uint8List body;
 
-  /// The most bytes the response body may hold, for a proving-key download
-  /// (the size of the part it asks for). A transport stops reading and
-  /// fails past it; the wallet refuses a longer body either way.
+  /// The most bytes the response body may hold, when the caller bounds it.
+  /// A transport stops reading and fails past it; the wallet refuses a
+  /// longer body either way.
   final int? maxResponseBytes;
 
   /// The caller's bound on the request, in milliseconds, when it has one
   /// (600 s for a proof request, 30 s for a status poll); otherwise the
   /// transport's own applies.
   final int? timeoutMs;
-
-  /// For a proving-key download: the file to write the body, a part of the
-  /// key, to as it arrives. The response then carries no body. The wallet
-  /// appends the part to the key and checks the key once it is complete. A
-  /// transport that returns the body instead still works, holding the part
-  /// in memory.
-  final String? downloadPath;
 
   const TransportRequest({
     required this.method,
@@ -1214,7 +928,6 @@ class TransportRequest {
     required this.body,
     this.maxResponseBytes,
     this.timeoutMs,
-    this.downloadPath,
   });
 
   @override
@@ -1224,8 +937,7 @@ class TransportRequest {
       headers.hashCode ^
       body.hashCode ^
       maxResponseBytes.hashCode ^
-      timeoutMs.hashCode ^
-      downloadPath.hashCode;
+      timeoutMs.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1237,8 +949,7 @@ class TransportRequest {
           headers == other.headers &&
           body == other.body &&
           maxResponseBytes == other.maxResponseBytes &&
-          timeoutMs == other.timeoutMs &&
-          downloadPath == other.downloadPath;
+          timeoutMs == other.timeoutMs;
 }
 
 /// The server's response, whatever its status.
@@ -1294,58 +1005,31 @@ class UnresolvedAssets {
           mints == other.mints;
 }
 
-/// Where the wallet reads chain state and stores proving keys.
+/// Where the wallet reads chain state and has its transactions proved.
 class WalletConfig {
   final String rpcUrl;
   final String indexerUrl;
 
-  /// Directory for downloaded proving keys; keep it across launches.
-  final String provingKeyDir;
+  /// The prover of every spend and merge, asked through the transport: the
+  /// network's prover, or the application's backend as a proxy of its
+  /// routes. It receives each witness, the wallet's nullifier secret
+  /// included, encrypted to the enclave the network's signed policy pins
+  /// once the prover attests to it; only a loopback prover gets it in
+  /// plaintext.
+  final String proverUrl;
 
-  /// Overrides [`crate::DEFAULT_PROVING_KEYS_URL`].
-  final String? provingKeyUrl;
-
-  /// Optional /proving-keys JSON catalog. Uses its complete zopro URLs only
-  /// when source and artifact digests match the bundled pins. Never fetched
-  /// automatically; mutually exclusive with proving_key_url.
-  final String? provingKeyCatalog;
-
-  /// Where spends are proved unless a call says otherwise: on the device
-  /// when `None`. [`Proving::Remote`] needs [`Self::prover_url`].
-  final Proving? proving;
-
-  /// The prover [`Proving::Remote`] asks, through the transport: the
-  /// application's backend as a proxy of the prover's routes, or a Zolana
-  /// prover. It receives each spend's witness, the wallet's nullifier
-  /// secret included, encrypted to the enclave the supplied policy pins once the
-  /// prover attests to it; only a loopback prover gets it in plaintext.
-  final String? proverUrl;
-
-  /// Require attestation even for a loopback proxy. Remote URLs always attest.
-  final bool? requireProverTee;
-
-  /// Trusted static policy JSON. Mutually exclusive with prover_tee_network.
-  /// Remote proving requires one of these policy options, even through a proxy.
-  final String? proverTeePolicy;
-
-  /// Fetch and verify the network's signed policy using the SDK's pinned
-  /// signers. The Rust client owns policy refresh, expiry and re-attestation.
-  /// Selection is explicit and independent of the prover URL.
+  /// The network whose signed prover policy the wallet fetches and verifies
+  /// with the SDK's pinned signers. The Rust client owns policy refresh,
+  /// expiry and re-attestation. Required unless `prover_url` is loopback:
+  /// opening fails with [`WalletError::ProverPolicyMissing`] without it.
   final ProverTeeNetwork? proverTeeNetwork;
 
-  /// Download the signed policy of `prover_tee_network` from this HTTPS URL
-  /// instead of the one the SDK pins, such as a staging deployment's. The
-  /// network's pinned signers still verify it. Needs `prover_tee_network`.
-  final String? proverTeePolicyUrl;
-
-  /// Refuse queue fallback and status polling for remote proofs.
+  /// Refuse queue fallback and status polling for proofs.
   final bool? proverSyncOnly;
 
-  /// The most notes a spend takes on the device, 1 to 40; 40 when `None`.
-  /// A spend that needs more fails with [`WalletError::MergeRequired`]
-  /// naming this cap, before proving. Proof time and memory grow with the
-  /// notes a spend takes: a low cap, with merges that keep the notes few,
-  /// keeps spends fast.
+  /// The most notes a spend takes, 1 to 40; 40 when `None`. A spend that
+  /// needs more fails with [`WalletError::MergeRequired`] naming this cap,
+  /// before proving.
   final int? maxSpendInputs;
 
   /// For how many milliseconds a spend may take its notes from the last
@@ -1373,15 +1057,8 @@ class WalletConfig {
   const WalletConfig({
     required this.rpcUrl,
     required this.indexerUrl,
-    required this.provingKeyDir,
-    this.provingKeyUrl,
-    this.provingKeyCatalog,
-    this.proving,
-    this.proverUrl,
-    this.requireProverTee,
-    this.proverTeePolicy,
+    required this.proverUrl,
     this.proverTeeNetwork,
-    this.proverTeePolicyUrl,
     this.proverSyncOnly,
     this.maxSpendInputs,
     this.reuseNotesMs,
@@ -1393,15 +1070,8 @@ class WalletConfig {
   int get hashCode =>
       rpcUrl.hashCode ^
       indexerUrl.hashCode ^
-      provingKeyDir.hashCode ^
-      provingKeyUrl.hashCode ^
-      provingKeyCatalog.hashCode ^
-      proving.hashCode ^
       proverUrl.hashCode ^
-      requireProverTee.hashCode ^
-      proverTeePolicy.hashCode ^
       proverTeeNetwork.hashCode ^
-      proverTeePolicyUrl.hashCode ^
       proverSyncOnly.hashCode ^
       maxSpendInputs.hashCode ^
       reuseNotesMs.hashCode ^
@@ -1415,15 +1085,8 @@ class WalletConfig {
           runtimeType == other.runtimeType &&
           rpcUrl == other.rpcUrl &&
           indexerUrl == other.indexerUrl &&
-          provingKeyDir == other.provingKeyDir &&
-          provingKeyUrl == other.provingKeyUrl &&
-          provingKeyCatalog == other.provingKeyCatalog &&
-          proving == other.proving &&
           proverUrl == other.proverUrl &&
-          requireProverTee == other.requireProverTee &&
-          proverTeePolicy == other.proverTeePolicy &&
           proverTeeNetwork == other.proverTeeNetwork &&
-          proverTeePolicyUrl == other.proverTeePolicyUrl &&
           proverSyncOnly == other.proverSyncOnly &&
           maxSpendInputs == other.maxSpendInputs &&
           reuseNotesMs == other.reuseNotesMs &&
@@ -1573,37 +1236,18 @@ sealed class WalletError with _$WalletError implements FrbException {
     required String message,
   }) = WalletError_TransactionOutcomeUnknown;
 
-  /// The spend asked for remote proving and `WalletConfig.prover_url` is
-  /// not set.
-  const factory WalletError.remoteProverMissing() =
-      WalletError_RemoteProverMissing;
-
-  /// Remote proving (or forced loopback attestation) needs an app-supplied policy.
+  /// `WalletConfig.prover_url` is not loopback and
+  /// `WalletConfig.prover_tee_network` names no network to attest it against.
   const factory WalletError.proverPolicyMissing() =
       WalletError_ProverPolicyMissing;
 
-  /// The remote prover's response is not a proof of the pinned proving key.
+  /// The prover's response is not a proof of the pinned proving key.
   const factory WalletError.proofMalformed() = WalletError_ProofMalformed;
 
   /// The proof does not verify against the pinned verifying key.
   const factory WalletError.proofInvalid() = WalletError_ProofInvalid;
 
-  /// The device prover could not prove the request.
-  const factory WalletError.proofFailed() = WalletError_ProofFailed;
-
-  /// Another proof is running, or a `LocalProver` holds the prepared slot.
-  const factory WalletError.proverBusy() = WalletError_ProverBusy;
-
-  /// The prepared prover was released.
-  const factory WalletError.proverClosed() = WalletError_ProverClosed;
-
-  /// The prover state of this process is unusable.
-  const factory WalletError.proverUnavailable() = WalletError_ProverUnavailable;
-
-  /// The proving key could not be loaded into gnark.
-  const factory WalletError.proverLoadFailed() = WalletError_ProverLoadFailed;
-
-  /// The prepared circuit's shape is not one the wallet proves.
+  /// The merge's input count is not one a pinned key proves.
   const factory WalletError.unsupportedCircuit() =
       WalletError_UnsupportedCircuit;
 
@@ -1617,38 +1261,9 @@ sealed class WalletError with _$WalletError implements FrbException {
   const factory WalletError.indexerUrlInsecure({required String url}) =
       WalletError_IndexerUrlInsecure;
 
-  /// As [`Self::RpcUrlInsecure`], for the proving key host.
-  const factory WalletError.provingKeyUrlInsecure({required String url}) =
-      WalletError_ProvingKeyUrlInsecure;
-
-  /// As [`Self::RpcUrlInsecure`], for the remote prover.
+  /// As [`Self::RpcUrlInsecure`], for the prover.
   const factory WalletError.proverUrlInsecure({required String url}) =
       WalletError_ProverUrlInsecure;
-
-  /// The lockfile pins no key named `name`.
-  const factory WalletError.provingKeyUnknown({required String name}) =
-      WalletError_ProvingKeyUnknown;
-
-  /// The download catalog is malformed, ambiguous, or combined with a key URL override.
-  const factory WalletError.provingKeyCatalogInvalid() =
-      WalletError_ProvingKeyCatalogInvalid;
-
-  /// The lockfile pins another sha256 for `name` than the verifying key
-  /// expects.
-  const factory WalletError.provingKeyMismatch({required String name}) =
-      WalletError_ProvingKeyMismatch;
-
-  /// The key `name` could not be downloaded.
-  const factory WalletError.provingKeyDownloadFailed({required String name}) =
-      WalletError_ProvingKeyDownloadFailed;
-
-  /// The downloaded key `name` does not hash to the pinned value.
-  const factory WalletError.provingKeyCorrupt({required String name}) =
-      WalletError_ProvingKeyCorrupt;
-
-  /// The key store could not read or write `path`.
-  const factory WalletError.provingKeyStoreFailed({required String path}) =
-      WalletError_ProvingKeyStoreFailed;
 
   /// Poseidon takes 1 to 12 inputs.
   const factory WalletError.poseidonInputCountInvalid({required BigInt count}) =

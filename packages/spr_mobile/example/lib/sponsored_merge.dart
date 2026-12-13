@@ -54,7 +54,6 @@ class SponsoredBackend {
         body: request.body,
         timeoutMs: request.timeoutMs,
         maxResponseBytes: request.maxResponseBytes,
-        downloadPath: request.downloadPath,
       ),
     );
   }
@@ -274,7 +273,6 @@ class SponsoredFlow {
         final prepared = await wallet.prepareMerge(
           cacheTarget: _target(slot),
           inputIds: List<String>.from(plan[slot] as List),
-          proving: Proving.remote,
           priorityFeeLamports: BigInt.from(5000),
         );
         final snapshot = await wallet.exportPreparedTransaction(prepared);
@@ -309,7 +307,6 @@ class SponsoredFlow {
       outputs: outputs,
       mint: state!['mint'] as String?,
       cachedInputs: cached,
-      proving: Proving.local,
       priorityFeeLamports: BigInt.from(5000),
     );
     final snapshot = await wallet.exportPreparedTransaction(prepared);
