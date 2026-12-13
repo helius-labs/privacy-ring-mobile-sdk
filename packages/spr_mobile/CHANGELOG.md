@@ -26,8 +26,15 @@ Unreleased.
   tags need no extra RPC reads. The existing per-asset rows and their
   identities are preserved.
 
-* Pin merged Zolana #521 (SDK 0.8.0-alpha). Gateways now use `/v1/spr`,
+* Pin privacy-rings `2453804` (SDK 0.10.0). Transact and merge instructions
+  carry the prover's attestation of the proof, which the shielded pool
+  requires once a network ends its `unattested-proofs` window. The signed
+  policy is read from `tee-policy/v2/<network>.json`, then
+  `tee-policy/<network>.json`. Gateways use `/v1/spr`,
   `/attestation` and `Spr-Tee*` headers; update backend proxies together.
+  A read leaves out an output that does not hash to its commitment, reads the
+  asset registry again when a later page brings an unknown asset, and reads a
+  funded but unallocated user-record address as unregistered.
 * Pin Zolana #537, whose history reads use paginated indexer responses; the
   indexer must run the Photon release that serves them.
 * Expose `proverTeeNetwork` for SDK-verified signed mainnet/devnet policies.

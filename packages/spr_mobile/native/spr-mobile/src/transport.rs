@@ -156,9 +156,7 @@ impl Transport {
             },
         );
         match network {
-            Some(network) => {
-                Ok(client.with_signed_tee(SignedTeePolicy::for_network(network.into())))
-            }
+            Some(network) => Ok(client.with_tee(SignedTeePolicy::for_network(network.into()))),
             None if client.has_tee() => Err(WalletError::ProverPolicyMissing),
             None => Ok(client),
         }
@@ -646,7 +644,7 @@ mod prover_tests {
             assert_eq!(requests[0].method, "GET");
             assert_eq!(
                 requests[0].url,
-                format!("https://d3gbdb0egjwcw9.cloudfront.net/tee-policy/{name}.json")
+                format!("https://d3gbdb0egjwcw9.cloudfront.net/tee-policy/v2/{name}.json")
             );
             assert!(requests[0].body.is_empty());
         }

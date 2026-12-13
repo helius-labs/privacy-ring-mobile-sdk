@@ -5,8 +5,8 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins Zolana source `c5297afa13e8bfb6edadf6408304ef3fc2f8c676`
-([#521](https://github.com/helius-labs/zolana/pull/521), SDK 0.8.0-alpha) and
+This SDK pins privacy-rings source `245380492c9958b83f491d3d068fc6864785de97`
+(SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
 
@@ -697,7 +697,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`c5297afa13e8bfb6edadf6408304ef3fc2f8c676` and the artifacts in
+`245380492c9958b83f491d3d068fc6864785de97` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.
@@ -735,6 +735,10 @@ one.
   automatically and fail closed on invalid signatures, expiry or rollback.
   Verification checks vendor evidence, freshness, nonce/key binding and the
   policy's deployment measurements and key/GPU constraints.
+- **Attested proofs**: a prover of wire version 2 signs each proof, and the
+  wallet puts that attestation into the transact or merge instruction. The
+  shielded pool requires it once a network's program ends the
+  `unattested-proofs` window; a version 1 prover's proofs carry none.
 - **The application's backend** serves these routes, the attestation
   included, as a proxy of an attested Zolana prover: it forwards the body
   and the `X-Sync` / `X-Async` and `Spr-Tee*` headers to the same route

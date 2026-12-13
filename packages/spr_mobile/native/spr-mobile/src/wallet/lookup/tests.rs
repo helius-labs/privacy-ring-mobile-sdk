@@ -205,6 +205,7 @@ impl Fixture {
         // Read back only wire-visible data, just as the indexer does.
         let data = TransactIxData {
             expiry_unix_ts: u64::MAX,
+            attestation: None,
             tx_viewing_pk: inputs.external_data.tx_viewing_pk,
             salt: inputs.external_data.salt,
             interface_transfers: inputs
