@@ -488,6 +488,11 @@ class _Transact {
     final inputTrees = r.u8();
     _require(inputTrees > 0 && inputTrees <= 5, 'Unexpected input trees');
     r.take(inputTrees * 4);
+    // The prover's signature over the proof, verified by SPP.
+    if (r.offset < bytes.length) {
+      _require(r.u8() == 0, 'Unknown proof attestation');
+      r.take(65);
+    }
     r.end();
     return _Transact(
       commitments,

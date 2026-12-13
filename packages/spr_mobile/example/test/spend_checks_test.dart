@@ -557,6 +557,34 @@ void main() {
   );
 
   test('checks public amounts and recipients in the instruction', () async {
+  test('accepts an attested proof and no other trailing bytes', () async {
+    for (final c in cases) {
+      Uint8List ending(List<int> tail) {
+        final original = bytes(c['message']);
+        final ix = instructionOffsets(original).last;
+        final end = ix.data + ix.length;
+        final message = Uint8List.fromList([
+          ...original.sublist(0, end),
+          ...tail,
+          ...original.sublist(end),
+        ]);
+        ByteData.sublistView(message)
+            .setUint16(ix.header + 2, ix.length + tail.length, Endian.little);
+        return message;
+      }
+
+      final signature = List.filled(65, 7);
+      await verify(c, message: ending([0, ...signature]));
+      for (final tail in [
+        [1, ...signature],
+        [0, ...signature, 0],
+        [0],
+      ]) {
+        await expectLater(verify(c, message: ending(tail)), throwsStateError);
+      }
+    }
+  });
+
     for (final c in cases.where((c) => c['withdraw'] as bool)) {
       await expectLater(
         verify(c, wanted: request(c, amount: 101)),
