@@ -35,6 +35,9 @@ Unreleased.
   A read leaves out an output that does not hash to its commitment, reads the
   asset registry again when a later page brings an unknown asset, and reads a
   funded but unallocated user-record address as unregistered.
+* Transaction lookup leaves out an output whose asset is not in the registry
+  and returns the other rows and outputs with status `incomplete`, as
+  `activity()` lists them.
 * Pin Zolana #537, whose history reads use paginated indexer responses; the
   indexer must run the Photon release that serves them.
 * Expose `proverTeeNetwork` for SDK-verified signed mainnet/devnet policies.

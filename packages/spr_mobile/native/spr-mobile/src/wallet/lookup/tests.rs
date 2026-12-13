@@ -1289,6 +1289,44 @@ fn a_padding_opening_for_another_tree_cannot_hide_an_unreadable_slot() {
 }
 
 #[test]
+fn an_unlisted_asset_is_left_out_and_the_other_rows_are_returned_as_incomplete() {
+    let sender = Keypair::new();
+    let receiver = Keypair::new();
+    let token = Mint::new(Pubkey::new_unique(), 7);
+    let spend = || {
+        let mut fixture = Fixture::spend(
+            &identity(&sender),
+            &identity(&receiver),
+            10,
+            20,
+            &[Mint::SOL, token],
+        );
+        // The registry listing has no entry for the token.
+        fixture
+            .notes
+            .retain(|note| note.utxo.asset.asset == SOL_MINT);
+        fixture
+    };
+    for (signer, amount, outputs) in [(&sender, 30, 2), (&receiver, 10, 0)] {
+        let fixture = spend();
+        let signature = fixture.signature.to_string();
+        let (wallet, _) = fixture.open_with_registry(signer, false);
+        let result = wallet.transaction(signature).unwrap();
+        assert_eq!(result.status, Status::Incomplete);
+        assert_eq!(
+            result
+                .entries
+                .iter()
+                .map(|row| (row.mint.clone(), row.amount))
+                .collect::<Vec<_>>(),
+            vec![(None, amount)]
+        );
+        assert_eq!(result.outputs.len(), outputs);
+        assert!(result.outputs.iter().all(|output| output.mint.is_none()));
+    }
+}
+
+#[test]
 fn a_cold_token_lookup_discovers_only_asset_metadata_and_keeps_existing_mappings() {
     let sender = Keypair::new();
     let receiver = Keypair::new();

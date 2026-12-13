@@ -780,7 +780,8 @@ class TokenBalance {
 }
 
 /// A signature-scoped read. Network failures throw; they are never empty
-/// wallet results. Only `ready` may carry entries and outputs. Chain metadata
+/// wallet results. `ready` carries entries and outputs, and so does
+/// `incomplete` when it leaves out only unregistered assets. Chain metadata
 /// may be available in other statuses too.
 @freezed
 sealed class TransactionLookup with _$TransactionLookup {
@@ -809,7 +810,9 @@ enum TransactionLookupStatus {
 
   /// The transaction was found, but this SDK cannot reconstruct every
   /// wallet row from its format, ciphertexts or available RPC metadata.
-  /// No partial entries are returned and no history scan is attempted.
+  /// No history scan is attempted. Entries and outputs are returned only
+  /// when an output's asset is not in the registry: they cover the other
+  /// outputs, as activity reports them.
   incomplete,
 }
 

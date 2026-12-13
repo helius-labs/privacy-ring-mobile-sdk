@@ -195,7 +195,8 @@ await wallet.spend(
   Own change and padding are excluded, and payments to the same recipient
   are not combined. Public SPL recipients are the actual settlement token
   accounts, not their wallet owners. Incoming payments and self transfers
-  return an empty outgoing list. Only `ready` carries rows or outputs.
+  return an empty outgoing list. `ready` carries rows and outputs; `incomplete`
+  does only when it leaves out an unregistered asset.
 
   ```dart
   final result = await wallet.transaction(signature);
@@ -207,7 +208,7 @@ await wallet.spend(
     case TransactionLookupStatus.notFound:
       showUnavailable(); // Neither indexer nor confirmed RPC found it.
     case TransactionLookupStatus.incomplete:
-      showDetailsUnavailable(); // Never a partial or guessed amount.
+      showDetailsUnavailable(); // Never a guessed amount.
   }
   ```
 
@@ -218,7 +219,12 @@ await wallet.spend(
   notes. Missing settlement metadata, unsupported spend formats, and
   recipient-tagged dummy padding without an opening return `incomplete`. The
   last case can occur on an exact-balance private send with no change: a cold
-  reader cannot tell that padding from an unreadable recipient note.
+  reader cannot tell that padding from an unreadable recipient note. These
+  return no rows.
+
+  A wallet that discovers assets also returns `incomplete` when an output's
+  asset is not in the registry, with the rows and outputs of the other assets,
+  the same rows `activity()` lists for the signature.
 
   For a payment the app prepared, retain its exported snapshot and pass the
   prepared transaction (or its restored instance) to authenticate the padding:
