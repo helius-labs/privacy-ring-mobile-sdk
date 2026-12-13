@@ -51,12 +51,13 @@ typedef SprTransport = Future<native.TransportResponse> Function(
 );
 
 /// A [SprTransport] as the native wallet calls it: a failure is a message,
-/// never a throw.
+/// never a throw. Exported by `testing.dart`.
 typedef NativeTransport = Future<native.TransportOutcome> Function(
   native.TransportRequest request,
 );
 
-/// The native calls that open a [SprWallet]; replaced in tests.
+/// The native calls that open a [SprWallet]; a test passes a fake as the
+/// `backend` of [SprWallet.open]. Exported by `testing.dart`.
 abstract interface class WalletBackend {
   Future<Uint8List> derivationMessage(String solanaPubkey);
   Future<native.Wallet> open(

@@ -7,11 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:spr_mobile/src/http_transport.dart';
-import 'package:spr_mobile/src/rust/third_party/spr_mobile.dart'
-    show TransportOutcome, TransportOutcome_Failure, TransportOutcome_Response;
-import 'package:spr_mobile/src/rust/third_party/spr_wallet.dart'
-    show Wallet, PreparedTransaction, TransportFailure;
 import 'package:spr_mobile/spr_mobile.dart';
+import 'package:spr_mobile/testing.dart';
 
 const owner = 'Owner1111111111111111111111111111111111111';
 const config = WalletConfig(

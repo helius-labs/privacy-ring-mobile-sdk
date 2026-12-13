@@ -4,10 +4,11 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cryptography/cryptography.dart';
-import 'package:spr_mobile/src/rust/third_party/spr_wallet.dart' as native;
 import 'package:zolana_mobile_demo/demo_signer.dart';
 import 'package:zolana_mobile_demo/encoding.dart';
 import 'package:spr_mobile/spr_mobile.dart';
+import 'package:spr_mobile/testing.dart' as native show Wallet;
+import 'package:spr_mobile/testing.dart' show NativeTransport, WalletBackend;
 import 'package:zolana_mobile_demo/spend_checks.dart';
 import 'package:zolana_mobile_demo/test_cluster_rpc.dart';
 
@@ -556,7 +557,6 @@ void main() {
     },
   );
 
-  test('checks public amounts and recipients in the instruction', () async {
   test('accepts an attested proof and no other trailing bytes', () async {
     for (final c in cases) {
       Uint8List ending(List<int> tail) {
@@ -585,6 +585,7 @@ void main() {
     }
   });
 
+  test('checks public amounts and recipients in the instruction', () async {
     for (final c in cases.where((c) => c['withdraw'] as bool)) {
       await expectLater(
         verify(c, wanted: request(c, amount: 101)),
