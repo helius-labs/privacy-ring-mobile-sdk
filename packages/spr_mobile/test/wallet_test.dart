@@ -48,6 +48,10 @@ class DecliningSigner extends RecordingSigner {
 class RecordingSigner implements SolanaSigner {
   final requests = <(Uint8List, PreparedTransaction?)>[];
 
+  /// What the signer does before it signs, as an approval sheet reads the
+  /// wallet.
+  Future<void> Function()? whenAsked;
+
   @override
   String get publicKey => owner;
 
@@ -57,6 +61,7 @@ class RecordingSigner implements SolanaSigner {
     PreparedTransaction? transaction,
   }) async {
     requests.add((message, transaction));
+    await whenAsked?.call();
     return Uint8List.fromList([...message.reversed]);
   }
 }
@@ -189,7 +194,9 @@ class FakeWallet implements Wallet {
   WalletError? balancesError;
   Completer<void>? holdSpend;
   Completer<void>? holdRegistration;
+  Completer<void>? holdSubmit;
   Object? spendError;
+  WalletError? submitError;
   Object? shieldedAddressError;
   Object? disposeError;
   bool disposed = false;
@@ -378,6 +385,8 @@ class FakeWallet implements Wallet {
     required List<Uint8List> signatures,
   }) async {
     submitted.add((pending, signatures));
+    await holdSubmit?.future;
+    if (submitError case final error?) throw error;
     return 'signature';
   }
 
@@ -1067,6 +1076,7 @@ void main() {
       throwsStateError,
     );
     expect(native.submitted, isEmpty);
+    expect(native.events, ['spend SOL'], reason: 'nothing was proved for it');
   });
 
   test('signs with the signer passed with the saved keys', () async {
@@ -1540,6 +1550,61 @@ void main() {
       throwsWalletError(const WalletError.walletClosed()),
     );
     expect(identical(wallet.close(), closed), isTrue);
+  });
+
+  test('the signer may call the wallet while it is asked', () async {
+    final (wallet, native, signer, _) = await openWallet();
+    signer.whenAsked = wallet.balances;
+
+    final sent = wallet.spend(
+      payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
+    );
+
+    expect(await sent.timeout(const Duration(seconds: 5)), 'signature');
+    expect(native.events, ['spend SOL', 'balances start', 'balances end']);
+  });
+
+  test('a send that close interrupts keeps the outcome naming it', () async {
+    const unknown = WalletError.transactionOutcomeUnknown(
+      signature: 'sent',
+      message: 'the response was lost',
+    );
+    final (wallet, native, _, _) = await openWallet();
+    native
+      ..holdSubmit = Completer()
+      ..submitError = unknown;
+
+    final spend = wallet.spend(
+      payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
+    );
+    while (native.submitted.isEmpty) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    final closed = wallet.close();
+    native.holdSubmit!.complete();
+
+    await expectLater(spend, throwsWalletError(unknown));
+    await closed;
+  });
+
+  test('a queued spend pays what it was called with', () async {
+    final (wallet, native, _, _) = await openWallet();
+    native.holdBalances = Completer();
+    final balances = wallet.balances();
+    final payments = [Payment.private(recipient: 'R', amount: BigInt.one)];
+
+    final prepared = wallet.prepareSpend(payments: payments);
+    payments.clear();
+    native.holdBalances!.complete();
+    await balances;
+
+    expect(
+      (await prepared).operation,
+      Operation.spend(
+        payments: [Payment.private(recipient: 'R', amount: BigInt.one)],
+        createdTokenAccounts: const [],
+      ),
+    );
   });
 
   test('runs operations one at a time and survives a failure', () async {
