@@ -575,6 +575,11 @@ class SprWallet {
   /// spent a UTXO the chain already had. An unknown outcome
   /// ([WalletError.transactionOutcomeUnknown]) does not release them; an
   /// ordinary preparation's still expire at its last valid block height.
+  ///
+  /// UTXOs released since [transaction] was prepared, as by the chain's
+  /// refusal of an earlier send of it, are held again before it is sent.
+  /// When another prepared transaction holds one by now, it fails with
+  /// nothing sent, unless it may have gone out before.
   Future<String> submit(
     PreparedTransaction transaction,
     List<Uint8List> signatures,
@@ -587,8 +592,9 @@ class SprWallet {
   /// indexer has it, so the next balance or spend reads the UTXOs it created
   /// and not the ones it spent; the chain's error when the chain refused it;
   /// [WalletError.transactionOutcomeUnknown] when history cannot establish
-  /// its outcome, even after blockhash expiry. A
-  /// spend's UTXOs are released with every outcome but the unknown one.
+  /// its outcome, even after blockhash expiry. A spend's UTXOs are held
+  /// again if they were released, and released with every outcome but the
+  /// unknown one.
   /// Fails with [WalletError.signatureInvalid] unless [signature] is the fee
   /// payer's signature over [PreparedTransaction.message].
   Future<void> confirm(PreparedTransaction transaction, String signature) =>

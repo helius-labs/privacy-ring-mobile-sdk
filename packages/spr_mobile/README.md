@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `92fe064dd640d687dcdf440c032c054bd4d7f3eb`
+This SDK pins privacy-rings source `7090c22c34ce45d3aa57059ace062aef8ab959ee`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -558,6 +558,9 @@ sends through the wallet's RPC instead.
   reserved UTXOs hold. `register`, `deposit` and `spend` release the UTXOs
   themselves when signing fails. A send with a verdict releases them at
   once: the chain refused it or it spent a UTXO the chain already had.
+  A later `submit` or `confirm` of the spend holds them again; `submit`
+  fails with nothing sent when another prepared transaction holds one by
+  now, unless the spend may have gone out before.
   An unknown outcome leaves reservations unchanged; their block height
   still limits their lifetime. Reservations do not replace the application's
   pending-payment tracking.
@@ -724,7 +727,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`92fe064dd640d687dcdf440c032c054bd4d7f3eb` and the artifacts in
+`7090c22c34ce45d3aa57059ace062aef8ab959ee` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.

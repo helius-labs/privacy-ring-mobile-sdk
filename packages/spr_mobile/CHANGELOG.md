@@ -66,6 +66,10 @@ Unreleased.
   first.
 * A send the chain ran and refused fails `submit` with the chain's error at
   once: history is not read for it.
+* `submit` and `confirm` hold a spend's UTXOs again when they were released
+  since it was prepared, as by the chain's refusal of an earlier send.
+  `submit` fails with nothing sent when another prepared transaction holds
+  one by now, unless the transaction may have gone out before.
 * Only the RPC's confirmed status settles a transaction in `submit`,
   `confirm` and `waitForTransaction`; an indexed event alone does not. The
   indexer has the transaction once it has its event in the confirmed slot.
@@ -79,7 +83,7 @@ Unreleased.
 * The sponsored example abandons a run whose cache expired before its
   payment was signed: the backend closes the cache once no relayed merge can
   still land, and the app releases the run's UTXOs.
-* Pin privacy-rings `92fe064` (SDK 0.10.0). Transact and merge instructions
+* Pin privacy-rings `7090c22` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, or from

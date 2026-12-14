@@ -96,7 +96,8 @@ abstract class Wallet implements RustOpaqueInterface {
   /// ones it spent; the chain's error when the chain refused it;
   /// [`WalletError::TransactionOutcomeUnknown`] when history cannot
   /// establish its outcome, even after blockhash expiry. A spend's UTXOs
-  /// are released with every outcome but the unknown one.
+  /// are held again if they were released, and released with every outcome
+  /// but the unknown one.
   ///
   /// `signature` is the transaction signature, the fee payer's; it is
   /// checked against `pending` before anything is asked.
@@ -319,7 +320,8 @@ abstract class Wallet implements RustOpaqueInterface {
   /// declined. [`Self::submit`] and [`Self::confirm`] do this once the
   /// outcome is known. A transaction, the ones refreshed from it and the
   /// ones restored from its snapshots hold the same UTXOs: releasing one
-  /// releases them for all, sent or not.
+  /// releases them for all, sent or not. A later [`Self::submit`] or
+  /// [`Self::confirm`] of one holds them again.
   Future<void> release({required PreparedTransaction pending});
 
   /// Restore before allowing new spends. Restored reservations stay until
@@ -359,6 +361,11 @@ abstract class Wallet implements RustOpaqueInterface {
   /// One call sends a transaction at a time: another waits for that send.
   /// While it is sent it may land: no refusal of the same spend with
   /// another blockhash frees its UTXOs.
+  ///
+  /// UTXOs released since `pending` was prepared, as by the chain's
+  /// refusal of an earlier send of it, are held again before it is sent.
+  /// When another prepared transaction holds one by now, it fails with
+  /// nothing sent, unless it may have gone out before.
   ///
   /// [`WalletError::TransactionNotIndexed`] means it landed and the indexer
   /// did not have it in time: it must not be sent again.
