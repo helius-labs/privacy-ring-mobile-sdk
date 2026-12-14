@@ -575,12 +575,21 @@ void main() {
 
       final signature = List.filled(65, 7);
       await verify(c, message: ending([0, ...signature]));
-      for (final tail in [
-        [1, ...signature],
-        [0, ...signature, 0],
-        [0],
+      for (final (tail, reason) in [
+        ([1, ...signature], 'Unknown proof attestation'),
+        ([0, ...signature, 0], 'Trailing transaction data'),
+        ([0], 'Truncated transaction'),
       ]) {
-        await expectLater(verify(c, message: ending(tail)), throwsStateError);
+        await expectLater(
+          verify(c, message: ending(tail)),
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              endsWith(reason),
+            ),
+          ),
+        );
       }
     }
   });
