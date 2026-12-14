@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `b8ee16f7fa833b4e4e1fc975197358863257d4a8`
+This SDK pins privacy-rings source `c9bda2bc74fceafaa7ee2002d7587653f1cdb219`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -225,8 +225,8 @@ await wallet.spend(
   never existed: an RPC may prune old transactions. A fresh wallet can read
   deposits, received UTXOs, merges, default-ring sends with authenticatable
   recipient outputs, and public withdrawals without first scanning its input
-  UTXOs. A missing confirmed transaction, an event it did not emit, missing
-  settlement metadata, unsupported spend formats, and recipient-tagged dummy
+  UTXOs. A missing confirmed transaction, indexed events that are not exactly
+  the events it emitted, missing settlement metadata, unsupported spend formats, and recipient-tagged dummy
   padding without an opening return `incomplete`. The
   last case can occur on an exact-balance private send with no change: a cold
   reader cannot tell that padding from an unreadable recipient UTXO. These
@@ -559,9 +559,10 @@ sends through the wallet's RPC instead.
   pending-payment tracking.
 - After a restart, call
   `wallet.waitForTransaction(signature, lastValidBlockHeight: height)` with
-  the signature saved before sending. It searches RPC history and matching
-  indexed events, returns a confirmed chain error when available, and waits
-  for indexing on success. Missing history remains
+  the signature saved before sending. It searches RPC history, returns a
+  confirmed chain error when available, and waits for indexing on success.
+  Only the RPC's confirmed status settles a transaction; an indexed event
+  alone does not. Missing history remains
   `WalletError.transactionOutcomeUnknown`, including after blockhash expiry.
   The optional height stops waiting early; it does not establish non-inclusion.
 - A send can fail after the transaction went out, for example when the RPC
@@ -617,8 +618,7 @@ try {
 ```
 
 `waitForTransaction` searches RPC history, including transactions no longer
-in the recent status cache, and can recover from matching indexed events
-when RPC history is unavailable. If neither source establishes an outcome,
+in the recent status cache. If it does not establish an outcome,
 it returns `transactionOutcomeUnknown`, even after `lastValidBlockHeight`.
 That height stops waiting early; it does not prove the payment never landed.
 The application keeps the pending signature and decides when to check again.
@@ -719,7 +719,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`b8ee16f7fa833b4e4e1fc975197358863257d4a8` and the artifacts in
+`c9bda2bc74fceafaa7ee2002d7587653f1cdb219` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.

@@ -57,10 +57,22 @@ Unreleased.
 * A Solana RPC or indexer read that the transport fails without a response in
   the first half of its bound is sent once more, within the same bound. The
   send of a transaction is not.
-* A send refused for its blockhash fails with `transactionOutcomeUnknown`,
-  its UTXOs still held, when the RPC could not say whether an earlier send
-  landed.
-* Pin privacy-rings `b8ee16f` (SDK 0.10.0). Transact and merge instructions
+* A transaction that may have gone out before, sent again after
+  `transactionOutcomeUnknown` or restored, has the outcome RPC history shows
+  when the chain refuses the new send, and `transactionOutcomeUnknown`, its
+  UTXOs still held, when history has none.
+* Only the RPC's confirmed status settles a transaction in `submit`,
+  `confirm` and `waitForTransaction`; an indexed event alone does not.
+* A prepared transaction is used only by the wallet that prepared it: the
+  same account over the same RPC and indexer. `refresh`, `submit`, `confirm`
+  and `exportPreparedTransaction` fail for another wallet's.
+* `refresh` fails for a merge whose proof expired, cached or not.
+* A wallet of configured mints reads a transaction that also moves another
+  asset as `ready`, with the rows of its own assets.
+* The sponsored example abandons a run whose cache expired before its
+  payment was signed: the backend closes the cache once no relayed merge can
+  still land, and the app releases the run's UTXOs.
+* Pin privacy-rings `c9bda2b` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, or from

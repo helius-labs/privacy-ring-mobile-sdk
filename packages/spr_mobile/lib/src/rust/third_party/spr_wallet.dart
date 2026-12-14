@@ -336,6 +336,11 @@ abstract class Wallet implements RustOpaqueInterface {
   /// outcome does not release them. Ordinary preparation reservations expire
   /// at the last valid block height; cached and restored ones remain held.
   ///
+  /// A transaction that may have gone out before, such as one sent again
+  /// after [`WalletError::TransactionOutcomeUnknown`] or restored, has the
+  /// outcome its history shows: the chain's refusal of the new send says
+  /// nothing of the earlier one.
+  ///
   /// [`WalletError::TransactionNotIndexed`] means it landed and the indexer
   /// did not have it in time: it must not be sent again.
   Future<String> submit({
@@ -358,9 +363,10 @@ abstract class Wallet implements RustOpaqueInterface {
   /// there are no activity rows for this wallet's configured assets.
   ///
   /// The RPC's transaction must verify under `signature`, or the call
-  /// fails. Rows are read only from events that transaction emitted, and
-  /// public payments only from an instruction its signers signed; without
-  /// the RPC's transaction the events have no evidence and the result is
+  /// fails. Rows are read only when the indexer's events are the ones that
+  /// transaction emitted, each with its kind and none left out, and public
+  /// payments only from an instruction its signers signed; without the
+  /// RPC's transaction the events have no evidence and the result is
   /// `Incomplete`.
   ///
   /// `openings` are [`PreparedTransaction::output_openings`] of the spend
@@ -383,10 +389,10 @@ abstract class Wallet implements RustOpaqueInterface {
   Future<void> verifyCachedOutputs({required List<CachedOutput> outputs});
 
   /// Recover a shielded-pool transaction by its signature, including after
-  /// an application restart. Searches RPC history and accepts a matching
-  /// indexed event when RPC history is unavailable. Success waits for the
-  /// indexer so balances include the transaction; confirmed chain errors
-  /// are returned immediately.
+  /// an application restart. Only the RPC's confirmed status settles it:
+  /// an indexer's event alone does not. Success waits for the indexer so
+  /// balances include the transaction; confirmed chain errors are returned
+  /// immediately.
   ///
   /// Missing history returns [`WalletError::TransactionOutcomeUnknown`],
   /// even after blockhash expiry: absence does not prove it never landed.
@@ -520,7 +526,7 @@ enum LookupStatus {
 
   /// The transaction was found, but this SDK cannot reconstruct every
   /// wallet row from its format, ciphertexts or available RPC metadata, or
-  /// the RPC's transaction does not show an event the indexer returned.
+  /// the indexer's events are not the ones the RPC's transaction emitted.
   /// No history scan is attempted. Entries and payments are returned only
   /// when an output's asset is not in the registry: they cover the other
   /// outputs, as activity reports them.
@@ -1258,7 +1264,7 @@ sealed class WalletError with _$WalletError implements FrbException {
     required BigInt got,
   }) = WalletError_SignatureCountMismatch;
 
-  /// RPC history and the indexer could not establish a confirmed outcome.
+  /// RPC history could not establish a confirmed outcome.
   /// Keep the signature and check with
   /// [`Wallet::wait_for_transaction`](crate::Wallet::wait_for_transaction)
   /// again. An expired blockhash does not prove that the payment never
