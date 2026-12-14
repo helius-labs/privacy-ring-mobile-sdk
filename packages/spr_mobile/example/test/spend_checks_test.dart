@@ -4,10 +4,11 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cryptography/cryptography.dart';
-import 'package:spr_mobile/src/rust/third_party/spr_mobile.dart' as native;
 import 'package:zolana_mobile_demo/demo_signer.dart';
 import 'package:zolana_mobile_demo/encoding.dart';
 import 'package:spr_mobile/spr_mobile.dart';
+import 'package:spr_mobile/testing.dart' as native show Wallet;
+import 'package:spr_mobile/testing.dart' show NativeTransport, WalletBackend;
 import 'package:zolana_mobile_demo/spend_checks.dart';
 import 'package:zolana_mobile_demo/test_cluster_rpc.dart';
 
@@ -85,18 +86,18 @@ SpendRequest request(Map example, {int amount = 100, String? recipient}) =>
       mint: example['mint'] as String?,
       cacheAddress: example['cacheAddress'] as String?,
       cacheSlots: (example['cacheSlots'] as List?)?.cast<int>() ?? const [],
-      outputs: [
+      payments: [
         if (example['withdraw'] as bool)
-          Output.public(
+          Payment.public(
             recipient: recipient ?? fixture['recipient'] as String,
             amount: BigInt.from(amount),
           )
         else
-          Output.private(
+          Payment.private(
             recipient: recipient ?? fixture['recipient'] as String,
             amount: BigInt.from(amount),
           ),
-        Output.private(
+        Payment.private(
           recipient: fixture['collector'] as String,
           amount: BigInt.from(5),
         ),
@@ -182,7 +183,7 @@ class Pending implements PreparedTransaction {
   @override
   Uint8List get message => bytes(example['message']);
   @override
-  List<OutputOpening> get outputs => openings(example);
+  List<OutputOpening> get outputOpenings => openings(example);
   @override
   List<String> get signers => [fixture['sender'] as String];
   @override
@@ -193,14 +194,14 @@ class Pending implements PreparedTransaction {
   BigInt get priorityFeeLamports => BigInt.zero;
   // Deliberately misleading: checked approvals must come from the UI request.
   @override
-  Operation get operation => const Operation.custom(programs: []);
+  Operation get operation => const Operation.registration();
   @override
   bool get isDisposed => false;
   @override
   void dispose() {}
 }
 
-class Backend implements WalletBackend, native.MobileWallet {
+class Backend implements WalletBackend, native.Wallet {
   Backend(this.pending);
   final Pending pending;
   Uint8List? signature;
@@ -208,7 +209,7 @@ class Backend implements WalletBackend, native.MobileWallet {
   @override
   Future<Uint8List> derivationMessage(String key) async => Uint8List(1);
   @override
-  Future<native.MobileWallet> open(
+  Future<native.Wallet> open(
     WalletConfig config,
     String key,
     Uint8List signature,
@@ -218,7 +219,7 @@ class Backend implements WalletBackend, native.MobileWallet {
   Future<String> shieldedAddress() async => 'unused';
   @override
   Future<PreparedTransaction> prepareSpend({
-    required List<Output> outputs,
+    required List<Payment> payments,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
@@ -254,15 +255,15 @@ void main() {
     final c = cases.firstWhere((c) => c['cacheAddress'] != null);
     final wanted = request(c);
     for (final altered in [
-      SpendRequest(outputs: wanted.outputs, mint: wanted.mint),
+      SpendRequest(payments: wanted.payments, mint: wanted.mint),
       SpendRequest(
-        outputs: wanted.outputs,
+        payments: wanted.payments,
         mint: wanted.mint,
         cacheAddress: fixture['sender'] as String,
         cacheSlots: wanted.cacheSlots,
       ),
       SpendRequest(
-        outputs: wanted.outputs,
+        payments: wanted.payments,
         mint: wanted.mint,
         cacheAddress: wanted.cacheAddress,
         cacheSlots: [0, 1],
@@ -294,7 +295,10 @@ void main() {
       );
       addTearDown(wallet.close);
       final wanted = request(example);
-      expect(await signer.spend(wallet, outputs: wanted.outputs), 'submitted');
+      expect(
+        await signer.spend(wallet, payments: wanted.payments),
+        'submitted',
+      );
       expect(
         await Ed25519().verify(
           bytes(example['message']),
@@ -314,7 +318,7 @@ void main() {
   );
 
   test(
-    'failed app checks release notes without submitting a signature',
+    'failed app checks release UTXOs without submitting a signature',
     () async {
       final signer = await DemoSigner.fromSeedHex(
         '01' * 32,
@@ -332,14 +336,14 @@ void main() {
       );
       addTearDown(wallet.close);
       await expectLater(
-        signer.spend(wallet, outputs: request(example, amount: 101).outputs),
+        signer.spend(wallet, payments: request(example, amount: 101).payments),
         throwsStateError,
       );
       expect(backend.signature, isNull);
       expect(backend.released, isTrue);
       // The failed request is cleared: the next approved request may proceed.
       expect(
-        await signer.spend(wallet, outputs: request(example).outputs),
+        await signer.spend(wallet, payments: request(example).payments),
         'submitted',
       );
     },
@@ -493,7 +497,7 @@ void main() {
       ),
       throwsStateError,
     );
-    final noFee = SpendRequest(outputs: [request(example).outputs.first]);
+    final noFee = SpendRequest(payments: [request(example).payments.first]);
     await expectLater(verify(example, wanted: noFee), throwsStateError);
   });
 
@@ -552,6 +556,43 @@ void main() {
       await expectLater(verify(example, message: message), throwsStateError);
     },
   );
+
+  test('accepts an attested proof and no other trailing bytes', () async {
+    for (final c in cases) {
+      Uint8List ending(List<int> tail) {
+        final original = bytes(c['message']);
+        final ix = instructionOffsets(original).last;
+        final end = ix.data + ix.length;
+        final message = Uint8List.fromList([
+          ...original.sublist(0, end),
+          ...tail,
+          ...original.sublist(end),
+        ]);
+        ByteData.sublistView(message)
+            .setUint16(ix.header + 2, ix.length + tail.length, Endian.little);
+        return message;
+      }
+
+      final signature = List.filled(65, 7);
+      await verify(c, message: ending([0, ...signature]));
+      for (final (tail, reason) in [
+        ([1, ...signature], 'Unknown proof attestation'),
+        ([0, ...signature, 0], 'Trailing transaction data'),
+        ([0], 'Truncated transaction'),
+      ]) {
+        await expectLater(
+          verify(c, message: ending(tail)),
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              endsWith(reason),
+            ),
+          ),
+        );
+      }
+    }
+  });
 
   test('checks public amounts and recipients in the instruction', () async {
     for (final c in cases.where((c) => c['withdraw'] as bool)) {

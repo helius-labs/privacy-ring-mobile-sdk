@@ -135,6 +135,107 @@ void main() {
     expect(store.data!['phase'], 'ready');
   });
 
+  test(
+    'a merge that cannot land is refreshed once; a refused one is kept',
+    () async {
+      Future<(SponsoredFlow, _Backend, _Wallet, _Store)> started() async {
+        final (store, backend, wallet) = (_Store(), _Backend(), _Wallet());
+        final flow = SponsoredFlow(
+          wallet,
+          _UnusedSigner(),
+          backend,
+          store,
+          _UnusedChecks(),
+        );
+        await flow.start(rounds: 1, treeId: 0);
+        return (flow, backend, wallet, store);
+      }
+
+      for (final dead in ['expired', 'failed']) {
+        final (flow, backend, wallet, store) = await started();
+        backend.outcomes.add(dead);
+        await flow.mergeRounds();
+        expect(wallet.refreshes, 1);
+        expect(backend.messages, [
+          [1, 2, 3],
+          [4, 5, 6],
+        ]);
+        expect((store.data!['merges'] as List).single['snapshot'], 'refreshed');
+        expect(flow.phase, 'ready');
+      }
+
+      for (final kept in [
+        ['rejected'],
+        ['expired', 'expired'],
+      ]) {
+        final (flow, backend, wallet, _) = await started();
+        backend.outcomes.addAll(kept);
+        await expectLater(
+          flow.mergeRounds(),
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              contains('Merge ${kept.last}; run retained for retry.'),
+            ),
+          ),
+        );
+        expect(wallet.refreshes, kept.length - 1);
+        expect(flow.phase, 'merging');
+        // The retry sends the bytes the run holds, and prepares nothing.
+        await flow.mergeRounds();
+        expect(wallet.prepares, 1);
+        expect(backend.messages.last, backend.messages[kept.length - 1]);
+        expect(flow.phase, 'ready');
+      }
+    },
+  );
+
+  test('an expired run is abandoned; a live or paid one is kept', () async {
+    Future<(SponsoredFlow, _Backend, _Wallet, _Store)> merged(
+      int expiresAt,
+    ) async {
+      final (store, wallet) = (_Store(), _Wallet());
+      final backend = _Backend()..expiresAt = expiresAt;
+      final flow = SponsoredFlow(
+        wallet,
+        _UnusedSigner(),
+        backend,
+        store,
+        _UnusedChecks(),
+      );
+      await flow.start(rounds: 1, treeId: 0);
+      await flow.mergeRounds();
+      return (flow, backend, wallet, store);
+    }
+
+    final (flow, backend, wallet, store) = await merged(1);
+    await flow.abandon();
+    expect(backend.closed, ['run']);
+    expect(wallet.released, 1);
+    expect(store.data, isNull);
+    expect(flow.phase, 'No active run');
+    // The next run starts where the abandoned one stood.
+    await flow.start(rounds: 1, treeId: 0);
+    expect(backend.runs, 2);
+
+    final (live, liveBackend, liveWallet, liveStore) = await merged(2000000000);
+    await expectLater(live.abandon(), throwsStateError);
+    liveStore.data!['paymentSignature'] = 'signature';
+    final paid = SponsoredFlow(
+      liveWallet,
+      _UnusedSigner(),
+      liveBackend..expiresAt = 1,
+      liveStore,
+      _UnusedChecks(),
+    );
+    await paid.restore();
+    await expectLater(paid.abandon(), throwsStateError);
+    expect(liveBackend.closed, isEmpty);
+    expect(liveWallet.released, 0);
+    expect(liveStore.data!['phase'], 'ready');
+  });
+
   test('recovery resends saved bytes and retains state until completion is durable', () async {
     for (final replayFails in [false, true]) {
       final store = _Store()
@@ -211,10 +312,10 @@ void main() {
         store,
         _UnusedChecks(),
       );
-      wallet.notes = [
+      wallet.utxos = [
         for (var i = 0; i < 4; i++)
-          SpendableNote(
-            id: 'note-$i',
+          SpendableUtxo(
+            id: 'utxo-$i',
             mint: null,
             amount: BigInt.from(10),
             treeId: i ~/ 2,
@@ -223,30 +324,30 @@ void main() {
       ];
       await expectLater(flow.start(rounds: 2, treeId: 0), throwsStateError);
       expect(backend.runs, 0);
-      wallet.notes = [
+      wallet.utxos = [
         for (var i = 0; i < 5; i++)
-          SpendableNote(
-            id: 'note-$i',
+          SpendableUtxo(
+            id: 'utxo-$i',
             mint: null,
             amount: BigInt.from(10),
             treeId: 0,
             mergeable: true,
           ),
-        SpendableNote(
+        SpendableUtxo(
           id: 'data',
           mint: null,
           amount: BigInt.one,
           treeId: 0,
           mergeable: false,
         ),
-        SpendableNote(
+        SpendableUtxo(
           id: 'other-mint',
           mint: 'token',
           amount: BigInt.one,
           treeId: 0,
           mergeable: true,
         ),
-        SpendableNote(
+        SpendableUtxo(
           id: 'other-tree',
           mint: null,
           amount: BigInt.one,
@@ -256,8 +357,8 @@ void main() {
       ];
       await flow.start(rounds: 2, treeId: 0, maxInputs: 4);
       expect(store.data!['inputIds'], [
-        ['note-0', 'note-1', 'note-2'],
-        ['note-3', 'note-4'],
+        ['utxo-0', 'utxo-1', 'utxo-2'],
+        ['utxo-3', 'utxo-4'],
       ]);
     },
   );
@@ -275,10 +376,10 @@ void main() {
     );
     await flow.start(rounds: 2, treeId: 0, maxInputs: 2);
     final plan = jsonDecode(jsonEncode(store.data!['inputIds']));
-    wallet.notes.insert(
+    wallet.utxos.insert(
       0,
-      SpendableNote(
-        id: 'new-small-note',
+      SpendableUtxo(
+        id: 'new-small-utxo',
         mint: null,
         amount: BigInt.one,
         treeId: 0,
@@ -330,12 +431,23 @@ class _Store implements SponsoredStore {
   }
 
   @override
+  Future<void> clear() async => data = null;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Backend implements SponsoredBackend {
   int relays = 0, runs = 0;
+  int expiresAt = 2000000000;
   bool failSecondRelay = false;
+
+  /// The runs whose caches were closed.
+  final closed = <String>[];
+
+  /// What the next relays answer; `submitted` once empty.
+  final outcomes = <String>[];
+  final messages = <List<int>>[];
   @override
   Uri get base => Uri.parse('https://backend.example/');
   @override
@@ -352,18 +464,27 @@ class _Backend implements SponsoredBackend {
           'sponsor': 'sponsor',
           'nonce': 1,
           'treeId': body['treeId'],
-          'expiresAt': 2000000000,
+          'expiresAt': expiresAt,
           'maxPriorityFeeLamports': 10000,
           'computeUnitLimit': 400000,
         },
       };
+    }
+    if (path == 'runs/run/close') {
+      closed.add('run');
+      return {'signature': null};
     }
     expect(path, 'runs/run/merges');
     if (failSecondRelay && body!['slot'] == 1) {
       throw StateError('lost response');
     }
     relays++;
-    return {'signature': 'merge-signature'};
+    messages.add(base64Decode(body!['message'] as String));
+    return {
+      'signature': 'merge-signature',
+      'outcome': outcomes.isEmpty ? 'submitted' : outcomes.removeAt(0),
+      'reason': 'Blockhash not found',
+    };
   }
 
   @override
@@ -371,14 +492,14 @@ class _Backend implements SponsoredBackend {
 }
 
 class _Wallet implements SprWallet {
-  int prepares = 0;
+  int prepares = 0, refreshes = 0, released = 0;
   bool unknown = false, replayFails = false;
   final submissions = <List<int>>[];
   final selections = <List<String>>[];
-  List<SpendableNote> notes = [
+  List<SpendableUtxo> utxos = [
     for (var i = 0; i < 4; i++)
-      SpendableNote(
-        id: 'note-$i',
+      SpendableUtxo(
+        id: 'utxo-$i',
         mint: null,
         amount: BigInt.from(10 + i),
         treeId: 0,
@@ -386,35 +507,38 @@ class _Wallet implements SprWallet {
       ),
   ];
   @override
-  Future<List<SpendableNote>> spendableNotes() async => notes;
+  Future<List<SpendableUtxo>> spendableUtxos() async => utxos;
   @override
   String get solanaPublicKey => 'owner';
   @override
-  Future<PreparedTransaction> prepareMerge({
-    String? mint,
-    int? maxInputs,
-    String? feePayer,
+  Future<PreparedTransaction> prepareCachedMerge({
+    required CacheTarget target,
+    required MergeInputs inputs,
     BigInt? priorityFeeLamports,
-    CacheTarget? cacheTarget,
-    List<String>? inputIds,
   }) async {
     prepares++;
-    expect(mint, isNull);
-    expect(maxInputs, isNull);
-    selections.add(List.of(inputIds!));
+    selections.add(List.of((inputs as MergeInputs_Exact).ids));
     return _Transaction();
+  }
+
+  @override
+  Future<PreparedTransaction> refresh(PreparedTransaction transaction) async {
+    refreshes++;
+    return _Transaction([4, 5, 6]);
   }
 
   @override
   Future<String> exportPreparedTransaction(
     PreparedTransaction transaction,
-  ) async => 'snapshot';
+  ) async => transaction.message.first == 4 ? 'refreshed' : 'snapshot';
   @override
   Future<PreparedTransaction> restorePreparedTransaction(
     String snapshot,
   ) async => _Transaction();
   @override
   Future<void> verifyCachedOutputs(List<CachedOutput> outputs) async {}
+  @override
+  Future<void> release(PreparedTransaction transaction) async => released++;
   @override
   Future<void> confirm(
     PreparedTransaction transaction,
@@ -436,7 +560,7 @@ class _Wallet implements SprWallet {
   ) async {
     expect(transaction.message, [1, 2, 3]);
     submissions.add(signatures.single);
-    if (replayFails) throw const WalletError.notesAlreadySpent();
+    if (replayFails) throw const WalletError.utxosAlreadySpent();
     return base58Encode(signatures.single);
   }
 
@@ -445,8 +569,10 @@ class _Wallet implements SprWallet {
 }
 
 class _Transaction implements PreparedTransaction {
+  _Transaction([this.bytes = const [1, 2, 3]]);
+  final List<int> bytes;
   @override
-  Uint8List get message => Uint8List.fromList([1, 2, 3]);
+  Uint8List get message => Uint8List.fromList(bytes);
   @override
   CachedOutput get cachedOutput => _CachedOutput();
   @override

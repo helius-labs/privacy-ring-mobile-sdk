@@ -133,13 +133,13 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
     }
     await _wallet!.register();
     await _wallet!.setMerging(true);
-    _status = 'Merging enabled. Shield enough notes for the requested rounds.';
+    _status = 'Merging enabled. Shield enough UTXOs for the requested rounds.';
   });
 
   Future<void> _deposit() => _run(() async {
     if (!await _approve(
-      'Create demo notes',
-      'Shield ${_rounds * 2} notes of 1,000,000 base units each. Account A pays for each deposit.',
+      'Create demo UTXOs',
+      'Shield ${_rounds * 2} UTXOs of 1,000,000 base units each. Account A pays for each deposit.',
     )) {
       return;
     }
@@ -149,7 +149,7 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
         mint: _mint.isEmpty ? null : _mint,
       );
     }
-    _status = 'Notes shielded.';
+    _status = 'Utxos shielded.';
   });
 
   Future<void> _merge() => _run(() async {
@@ -169,8 +169,8 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
   Future<void> _prepare() => _run(() async {
     final amount = BigInt.parse(_amount.text);
     final output = _withdraw
-        ? Output.public(recipient: _recipient.text.trim(), amount: amount)
-        : Output.private(recipient: _recipient.text.trim(), amount: amount);
+        ? Payment.public(recipient: _recipient.text.trim(), amount: amount)
+        : Payment.private(recipient: _recipient.text.trim(), amount: amount);
     await _flow!.preparePayment([output]);
     _status = 'Payment proved and saved. Review and sign to submit.';
   });
@@ -187,6 +187,17 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
 
   Future<void> _reconcile() => _run(() async {
     _status = 'Confirmed: ${await _flow!.reconcilePayment()}';
+  });
+
+  Future<void> _abandon() => _run(() async {
+    if (!await _approve(
+      'Abandon run',
+      'Close the expired cache and release the UTXOs this run holds. Merges that landed stay in the tree.',
+    )) {
+      return;
+    }
+    await _flow!.abandon();
+    _status = 'Run abandoned. Start a new one.';
   });
 
   @override
@@ -224,7 +235,7 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
         ),
         OutlinedButton(
           onPressed: _busy || _wallet == null ? null : _deposit,
-          child: const Text('Shield demo notes'),
+          child: const Text('Shield demo UTXOs'),
         ),
         FilledButton(
           onPressed:
@@ -274,6 +285,16 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
         OutlinedButton(
           onPressed: _busy || _flow?.phase != 'submitted' ? null : _reconcile,
           child: const Text('Recover submitted payment'),
+        ),
+        OutlinedButton(
+          onPressed:
+              _busy ||
+                  _flow?.state == null ||
+                  _flow!.complete ||
+                  _flow!.paymentSignature != null
+              ? null
+              : _abandon,
+          child: const Text('Abandon expired run'),
         ),
       ],
     ),

@@ -13,6 +13,7 @@ import 'frb_generated.io.dart'
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'third_party/spr_mobile.dart';
+import 'third_party/spr_wallet.dart';
 
 /// Main entrypoint of the Rust API
 class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
@@ -69,7 +70,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => 712889362;
+  int get rustContentHash => 1833433882;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -80,219 +81,201 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
-  BigInt sprMobileCachedOutputAmount({required CachedOutput that});
+  BigInt sprWalletCachedOutputAmount({required CachedOutput that});
 
-  Uint8List sprMobileCachedOutputCommitment({required CachedOutput that});
+  Uint8List sprWalletCachedOutputCommitment({required CachedOutput that});
 
-  CachedOutput sprMobileCachedOutputCopy({required CachedOutput that});
+  CachedOutput sprWalletCachedOutputCopy({required CachedOutput that});
 
-  String? sprMobileCachedOutputMint({required CachedOutput that});
+  String? sprWalletCachedOutputMint({required CachedOutput that});
 
-  CacheTarget sprMobileCachedOutputTarget({required CachedOutput that});
+  CacheTarget sprWalletCachedOutputTarget({required CachedOutput that});
 
-  Future<List<ActivityEntry>> sprMobileMobileWalletActivity({
-    required MobileWallet that,
+  CachedOutput? sprWalletPreparedTransactionCachedOutput({
+    required PreparedTransaction that,
   });
 
-  Future<List<TokenBalance>> sprMobileMobileWalletBalances({
-    required MobileWallet that,
+  String sprWalletPreparedTransactionFeePayer({
+    required PreparedTransaction that,
   });
 
-  Future<void> sprMobileMobileWalletConfirm({
-    required MobileWallet that,
+  BigInt sprWalletPreparedTransactionLastValidBlockHeight({
+    required PreparedTransaction that,
+  });
+
+  Uint8List sprWalletPreparedTransactionMessage({
+    required PreparedTransaction that,
+  });
+
+  Operation sprWalletPreparedTransactionOperation({
+    required PreparedTransaction that,
+  });
+
+  List<OutputOpening> sprWalletPreparedTransactionOutputOpenings({
+    required PreparedTransaction that,
+  });
+
+  BigInt sprWalletPreparedTransactionPriorityFeeLamports({
+    required PreparedTransaction that,
+  });
+
+  List<String> sprWalletPreparedTransactionSigners({
+    required PreparedTransaction that,
+  });
+
+  Future<List<ActivityEntry>> sprWalletWalletActivity({required Wallet that});
+
+  Future<List<TokenBalance>> sprWalletWalletBalances({required Wallet that});
+
+  Future<void> sprWalletWalletConfirm({
+    required Wallet that,
     required PreparedTransaction pending,
     required String signature,
   });
 
-  Future<WalletKeys> sprMobileMobileWalletExportKeys({
-    required MobileWallet that,
-  });
+  Future<WalletKeys> sprWalletWalletExportKeys({required Wallet that});
 
-  Future<String> sprMobileMobileWalletExportPreparedTransaction({
-    required MobileWallet that,
+  Future<String> sprWalletWalletExportPreparedTransaction({
+    required Wallet that,
     required PreparedTransaction pending,
   });
 
-  Future<bool> sprMobileMobileWalletMergingEnabled({
-    required MobileWallet that,
-  });
+  Future<bool> sprWalletWalletMergingEnabled({required Wallet that});
 
-  Future<MobileWallet> sprMobileMobileWalletOpen({
+  Future<Wallet> sprWalletWalletOpen({
     required WalletConfig config,
     required String solanaPubkey,
     required List<int> derivationSignature,
     required Transport transport,
   });
 
-  Future<MobileWallet> sprMobileMobileWalletOpenWithKeys({
+  Future<Wallet> sprWalletWalletOpenWithKeys({
     required WalletConfig config,
     required String solanaPubkey,
     required WalletKeys keys,
     required Transport transport,
   });
 
-  Future<WalletOverview> sprMobileMobileWalletOverview({
-    required MobileWallet that,
-  });
+  Future<WalletOverview> sprWalletWalletOverview({required Wallet that});
 
-  Future<PreparedTransaction> sprMobileMobileWalletPrepareCachedMerge({
-    required MobileWallet that,
+  Future<PreparedTransaction> sprWalletWalletPrepareCachedMerge({
+    required Wallet that,
     required CacheTarget target,
-    String? mint,
-    int? maxInputs,
+    required MergeInputs inputs,
     BigInt? priorityFeeLamports,
-    List<String>? inputIds,
   });
 
-  Future<PreparedTransaction> sprMobileMobileWalletPrepareCachedSpend({
-    required MobileWallet that,
-    required List<Output> outputs,
+  Future<PreparedTransaction> sprWalletWalletPrepareCachedSpend({
+    required Wallet that,
+    required List<Payment> payments,
     required List<CachedOutput> cachedInputs,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
   });
 
-  Future<PreparedTransaction> sprMobileMobileWalletPrepareDeposit({
-    required MobileWallet that,
+  Future<PreparedTransaction> sprWalletWalletPrepareDeposit({
+    required Wallet that,
     String? mint,
     required BigInt amount,
     BigInt? priorityFeeLamports,
   });
 
-  Future<PreparedTransaction> sprMobileMobileWalletPrepareMerge({
-    required MobileWallet that,
+  Future<PreparedTransaction> sprWalletWalletPrepareMerge({
+    required Wallet that,
     String? mint,
     int? maxInputs,
     String? feePayer,
     BigInt? priorityFeeLamports,
   });
 
-  Future<PreparedTransaction?> sprMobileMobileWalletPrepareMerging({
-    required MobileWallet that,
+  Future<PreparedTransaction?> sprWalletWalletPrepareMerging({
+    required Wallet that,
     required bool enabled,
     BigInt? priorityFeeLamports,
   });
 
-  Future<PreparedTransaction?> sprMobileMobileWalletPrepareRegistration({
-    required MobileWallet that,
+  Future<PreparedTransaction?> sprWalletWalletPrepareRegistration({
+    required Wallet that,
+    required bool enableMerging,
+    String? feePayer,
     BigInt? priorityFeeLamports,
-    bool? enableMerging,
   });
 
-  Future<PreparedTransaction> sprMobileMobileWalletPrepareSpend({
-    required MobileWallet that,
-    required List<Output> outputs,
+  Future<PreparedTransaction> sprWalletWalletPrepareSpend({
+    required Wallet that,
+    required List<Payment> payments,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
   });
 
-  Future<BigInt> sprMobileMobileWalletPrivateBalance({
-    required MobileWallet that,
+  Future<BigInt> sprWalletWalletPrivateBalance({
+    required Wallet that,
     String? mint,
   });
 
-  Future<PreparedTransaction> sprMobileMobileWalletRefresh({
-    required MobileWallet that,
+  Future<PreparedTransaction> sprWalletWalletRefresh({
+    required Wallet that,
     required PreparedTransaction pending,
   });
 
-  Future<RegistrationStatus> sprMobileMobileWalletRegistrationStatus({
-    required MobileWallet that,
+  Future<RegistrationStatus> sprWalletWalletRegistrationStatus({
+    required Wallet that,
   });
 
-  Future<void> sprMobileMobileWalletRelease({
-    required MobileWallet that,
+  Future<void> sprWalletWalletRelease({
+    required Wallet that,
     required PreparedTransaction pending,
   });
 
-  Future<PreparedTransaction> sprMobileMobileWalletRestorePreparedTransaction({
-    required MobileWallet that,
+  Future<PreparedTransaction> sprWalletWalletRestorePreparedTransaction({
+    required Wallet that,
     required String snapshot,
   });
 
-  Future<String> sprMobileMobileWalletShieldedAddress({
-    required MobileWallet that,
+  Future<String> sprWalletWalletShieldedAddress({required Wallet that});
+
+  Future<List<SpendableUtxo>> sprWalletWalletSpendableUtxos({
+    required Wallet that,
   });
 
-  Future<List<SpendableNote>> sprMobileMobileWalletSpendableNotes({
-    required MobileWallet that,
-  });
-
-  Future<String> sprMobileMobileWalletSubmit({
-    required MobileWallet that,
+  Future<String> sprWalletWalletSubmit({
+    required Wallet that,
     required PreparedTransaction pending,
     required List<Uint8List> signatures,
   });
 
-  Future<TransactionLookup> sprMobileMobileWalletTransaction({
-    required MobileWallet that,
+  Future<TransactionLookup> sprWalletWalletTransaction({
+    required Wallet that,
     required String signature,
+    required List<OutputOpening> openings,
   });
 
-  Future<TransactionLookup> sprMobileMobileWalletTransactionWithPrepared({
-    required MobileWallet that,
-    required String signature,
-    required PreparedTransaction pending,
-  });
-
-  Future<void> sprMobileMobileWalletVerifyCachedOutputs({
-    required MobileWallet that,
+  Future<void> sprWalletWalletVerifyCachedOutputs({
+    required Wallet that,
     required List<CachedOutput> outputs,
   });
 
-  Future<void> sprMobileMobileWalletWaitForTransaction({
-    required MobileWallet that,
+  Future<void> sprWalletWalletWaitForTransaction({
+    required Wallet that,
     required String signature,
     BigInt? lastValidBlockHeight,
   });
 
-  CachedOutput? sprMobilePreparedTransactionCachedOutput({
-    required PreparedTransaction that,
-  });
+  Future<String> sprWalletCacheTargetCacheAddress({required CacheTarget that});
 
-  String sprMobilePreparedTransactionFeePayer({
-    required PreparedTransaction that,
-  });
-
-  BigInt sprMobilePreparedTransactionLastValidBlockHeight({
-    required PreparedTransaction that,
-  });
-
-  Uint8List sprMobilePreparedTransactionMessage({
-    required PreparedTransaction that,
-  });
-
-  Operation sprMobilePreparedTransactionOperation({
-    required PreparedTransaction that,
-  });
-
-  List<OutputOpening> sprMobilePreparedTransactionOutputs({
-    required PreparedTransaction that,
-  });
-
-  BigInt sprMobilePreparedTransactionPriorityFeeLamports({
-    required PreparedTransaction that,
-  });
-
-  List<String> sprMobilePreparedTransactionSigners({
-    required PreparedTransaction that,
-  });
-
-  Future<Transport> sprMobileTransportNew({
-    required FutureOr<TransportOutcome> Function(TransportRequest) send,
-  });
-
-  Future<String> sprMobileCacheTargetCacheAddress({required CacheTarget that});
-
-  Future<Uint8List> sprMobileDerivationMessage({required String solanaPubkey});
+  Future<Uint8List> sprWalletDerivationMessage({required String solanaPubkey});
 
   Future<void> crateApiSimpleInitApp();
 
-  Future<Uint8List> sprMobilePoseidonHash({required List<Uint8List> inputs});
+  Future<Uint8List> sprWalletPoseidonHash({required List<Uint8List> inputs});
 
-  Future<String> sprMobileSdkVersion();
+  Future<String> sprWalletSdkVersion();
+
+  Future<Transport> sprMobileTransport({
+    required FutureOr<TransportOutcome> Function(TransportRequest) send,
+  });
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_CachedOutput;
@@ -301,14 +284,6 @@ abstract class RustLibApi extends BaseApi {
   get rust_arc_decrement_strong_count_CachedOutput;
 
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_CachedOutputPtr;
-
-  RustArcIncrementStrongCountFnType
-  get rust_arc_increment_strong_count_MobileWallet;
-
-  RustArcDecrementStrongCountFnType
-  get rust_arc_decrement_strong_count_MobileWallet;
-
-  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_MobileWalletPtr;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_PreparedTransaction;
@@ -326,6 +301,12 @@ abstract class RustLibApi extends BaseApi {
   get rust_arc_decrement_strong_count_Transport;
 
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_TransportPtr;
+
+  RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_Wallet;
+
+  RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_Wallet;
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_WalletPtr;
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -337,7 +318,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
-  BigInt sprMobileCachedOutputAmount({required CachedOutput that}) {
+  BigInt sprWalletCachedOutputAmount({required CachedOutput that}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
@@ -352,18 +333,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_u_64,
           decodeErrorData: null,
         ),
-        constMeta: kSprMobileCachedOutputAmountConstMeta,
+        constMeta: kSprWalletCachedOutputAmountConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileCachedOutputAmountConstMeta =>
+  TaskConstMeta get kSprWalletCachedOutputAmountConstMeta =>
       const TaskConstMeta(debugName: "CachedOutput_amount", argNames: ["that"]);
 
   @override
-  Uint8List sprMobileCachedOutputCommitment({required CachedOutput that}) {
+  Uint8List sprWalletCachedOutputCommitment({required CachedOutput that}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
@@ -378,21 +359,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
           decodeErrorData: null,
         ),
-        constMeta: kSprMobileCachedOutputCommitmentConstMeta,
+        constMeta: kSprWalletCachedOutputCommitmentConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileCachedOutputCommitmentConstMeta =>
+  TaskConstMeta get kSprWalletCachedOutputCommitmentConstMeta =>
       const TaskConstMeta(
         debugName: "CachedOutput_commitment",
         argNames: ["that"],
       );
 
   @override
-  CachedOutput sprMobileCachedOutputCopy({required CachedOutput that}) {
+  CachedOutput sprWalletCachedOutputCopy({required CachedOutput that}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
@@ -408,18 +389,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput,
           decodeErrorData: null,
         ),
-        constMeta: kSprMobileCachedOutputCopyConstMeta,
+        constMeta: kSprWalletCachedOutputCopyConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileCachedOutputCopyConstMeta =>
+  TaskConstMeta get kSprWalletCachedOutputCopyConstMeta =>
       const TaskConstMeta(debugName: "CachedOutput_copy", argNames: ["that"]);
 
   @override
-  String? sprMobileCachedOutputMint({required CachedOutput that}) {
+  String? sprWalletCachedOutputMint({required CachedOutput that}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
@@ -434,18 +415,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_opt_String,
           decodeErrorData: null,
         ),
-        constMeta: kSprMobileCachedOutputMintConstMeta,
+        constMeta: kSprWalletCachedOutputMintConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileCachedOutputMintConstMeta =>
+  TaskConstMeta get kSprWalletCachedOutputMintConstMeta =>
       const TaskConstMeta(debugName: "CachedOutput_mint", argNames: ["that"]);
 
   @override
-  CacheTarget sprMobileCachedOutputTarget({required CachedOutput that}) {
+  CacheTarget sprWalletCachedOutputTarget({required CachedOutput that}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
@@ -460,32 +441,280 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_cache_target,
           decodeErrorData: null,
         ),
-        constMeta: kSprMobileCachedOutputTargetConstMeta,
+        constMeta: kSprWalletCachedOutputTargetConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileCachedOutputTargetConstMeta =>
+  TaskConstMeta get kSprWalletCachedOutputTargetConstMeta =>
       const TaskConstMeta(debugName: "CachedOutput_target", argNames: ["that"]);
 
   @override
-  Future<List<ActivityEntry>> sprMobileMobileWalletActivity({
-    required MobileWallet that,
+  CachedOutput? sprWalletPreparedTransactionCachedOutput({
+    required PreparedTransaction that,
   }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprWalletPreparedTransactionCachedOutputConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletPreparedTransactionCachedOutputConstMeta =>
+      const TaskConstMeta(
+        debugName: "PreparedTransaction_cached_output",
+        argNames: ["that"],
+      );
+
+  @override
+  String sprWalletPreparedTransactionFeePayer({
+    required PreparedTransaction that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprWalletPreparedTransactionFeePayerConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletPreparedTransactionFeePayerConstMeta =>
+      const TaskConstMeta(
+        debugName: "PreparedTransaction_fee_payer",
+        argNames: ["that"],
+      );
+
+  @override
+  BigInt sprWalletPreparedTransactionLastValidBlockHeight({
+    required PreparedTransaction that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_64,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprWalletPreparedTransactionLastValidBlockHeightConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kSprWalletPreparedTransactionLastValidBlockHeightConstMeta =>
+      const TaskConstMeta(
+        debugName: "PreparedTransaction_last_valid_block_height",
+        argNames: ["that"],
+      );
+
+  @override
+  Uint8List sprWalletPreparedTransactionMessage({
+    required PreparedTransaction that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprWalletPreparedTransactionMessageConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletPreparedTransactionMessageConstMeta =>
+      const TaskConstMeta(
+        debugName: "PreparedTransaction_message",
+        argNames: ["that"],
+      );
+
+  @override
+  Operation sprWalletPreparedTransactionOperation({
+    required PreparedTransaction that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_operation,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprWalletPreparedTransactionOperationConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletPreparedTransactionOperationConstMeta =>
+      const TaskConstMeta(
+        debugName: "PreparedTransaction_operation",
+        argNames: ["that"],
+      );
+
+  @override
+  List<OutputOpening> sprWalletPreparedTransactionOutputOpenings({
+    required PreparedTransaction that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_output_opening,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprWalletPreparedTransactionOutputOpeningsConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletPreparedTransactionOutputOpeningsConstMeta =>
+      const TaskConstMeta(
+        debugName: "PreparedTransaction_output_openings",
+        argNames: ["that"],
+      );
+
+  @override
+  BigInt sprWalletPreparedTransactionPriorityFeeLamports({
+    required PreparedTransaction that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_64,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprWalletPreparedTransactionPriorityFeeLamportsConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletPreparedTransactionPriorityFeeLamportsConstMeta =>
+      const TaskConstMeta(
+        debugName: "PreparedTransaction_priority_fee_lamports",
+        argNames: ["that"],
+      );
+
+  @override
+  List<String> sprWalletPreparedTransactionSigners({
+    required PreparedTransaction that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprWalletPreparedTransactionSignersConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletPreparedTransactionSignersConstMeta =>
+      const TaskConstMeta(
+        debugName: "PreparedTransaction_signers",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<List<ActivityEntry>> sprWalletWalletActivity({required Wallet that}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 14,
             port: port_,
           );
         },
@@ -493,35 +722,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_list_activity_entry,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletActivityConstMeta,
+        constMeta: kSprWalletWalletActivityConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletActivityConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_activity",
-        argNames: ["that"],
-      );
+  TaskConstMeta get kSprWalletWalletActivityConstMeta =>
+      const TaskConstMeta(debugName: "Wallet_activity", argNames: ["that"]);
 
   @override
-  Future<List<TokenBalance>> sprMobileMobileWalletBalances({
-    required MobileWallet that,
-  }) {
+  Future<List<TokenBalance>> sprWalletWalletBalances({required Wallet that}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 15,
             port: port_,
           );
         },
@@ -529,22 +753,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_list_token_balance,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletBalancesConstMeta,
+        constMeta: kSprWalletWalletBalancesConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletBalancesConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_balances",
-        argNames: ["that"],
-      );
+  TaskConstMeta get kSprWalletWalletBalancesConstMeta =>
+      const TaskConstMeta(debugName: "Wallet_balances", argNames: ["that"]);
 
   @override
-  Future<void> sprMobileMobileWalletConfirm({
-    required MobileWallet that,
+  Future<void> sprWalletWalletConfirm({
+    required Wallet that,
     required PreparedTransaction pending,
     required String signature,
   }) {
@@ -552,7 +773,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
@@ -564,7 +785,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 16,
             port: port_,
           );
         },
@@ -572,35 +793,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletConfirmConstMeta,
+        constMeta: kSprWalletWalletConfirmConstMeta,
         argValues: [that, pending, signature],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletConfirmConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_confirm",
-        argNames: ["that", "pending", "signature"],
-      );
+  TaskConstMeta get kSprWalletWalletConfirmConstMeta => const TaskConstMeta(
+    debugName: "Wallet_confirm",
+    argNames: ["that", "pending", "signature"],
+  );
 
   @override
-  Future<WalletKeys> sprMobileMobileWalletExportKeys({
-    required MobileWallet that,
-  }) {
+  Future<WalletKeys> sprWalletWalletExportKeys({required Wallet that}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 17,
             port: port_,
           );
         },
@@ -608,29 +826,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_wallet_keys,
           decodeErrorData: null,
         ),
-        constMeta: kSprMobileMobileWalletExportKeysConstMeta,
+        constMeta: kSprWalletWalletExportKeysConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletExportKeysConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_export_keys",
-        argNames: ["that"],
-      );
+  TaskConstMeta get kSprWalletWalletExportKeysConstMeta =>
+      const TaskConstMeta(debugName: "Wallet_export_keys", argNames: ["that"]);
 
   @override
-  Future<String> sprMobileMobileWalletExportPreparedTransaction({
-    required MobileWallet that,
+  Future<String> sprWalletWalletExportPreparedTransaction({
+    required Wallet that,
     required PreparedTransaction pending,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
@@ -641,7 +856,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 18,
             port: port_,
           );
         },
@@ -649,35 +864,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_String,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletExportPreparedTransactionConstMeta,
+        constMeta: kSprWalletWalletExportPreparedTransactionConstMeta,
         argValues: [that, pending],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletExportPreparedTransactionConstMeta =>
+  TaskConstMeta get kSprWalletWalletExportPreparedTransactionConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_export_prepared_transaction",
+        debugName: "Wallet_export_prepared_transaction",
         argNames: ["that", "pending"],
       );
 
   @override
-  Future<bool> sprMobileMobileWalletMergingEnabled({
-    required MobileWallet that,
-  }) {
+  Future<bool> sprWalletWalletMergingEnabled({required Wallet that}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 19,
             port: port_,
           );
         },
@@ -685,21 +898,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_bool,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletMergingEnabledConstMeta,
+        constMeta: kSprWalletWalletMergingEnabledConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletMergingEnabledConstMeta =>
+  TaskConstMeta get kSprWalletWalletMergingEnabledConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_merging_enabled",
+        debugName: "Wallet_merging_enabled",
         argNames: ["that"],
       );
 
   @override
-  Future<MobileWallet> sprMobileMobileWalletOpen({
+  Future<Wallet> sprWalletWalletOpen({
     required WalletConfig config,
     required String solanaPubkey,
     required List<int> derivationSignature,
@@ -719,29 +932,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 20,
             port: port_,
           );
         },
         codec: SseCodec(
           decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet,
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletOpenConstMeta,
+        constMeta: kSprWalletWalletOpenConstMeta,
         argValues: [config, solanaPubkey, derivationSignature, transport],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletOpenConstMeta => const TaskConstMeta(
-    debugName: "MobileWallet_open",
+  TaskConstMeta get kSprWalletWalletOpenConstMeta => const TaskConstMeta(
+    debugName: "Wallet_open",
     argNames: ["config", "solanaPubkey", "derivationSignature", "transport"],
   );
 
   @override
-  Future<MobileWallet> sprMobileMobileWalletOpenWithKeys({
+  Future<Wallet> sprWalletWalletOpenWithKeys({
     required WalletConfig config,
     required String solanaPubkey,
     required WalletKeys keys,
@@ -761,430 +974,38 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileMobileWalletOpenWithKeysConstMeta,
-        argValues: [config, solanaPubkey, keys, transport],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileMobileWalletOpenWithKeysConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_open_with_keys",
-        argNames: ["config", "solanaPubkey", "keys", "transport"],
-      );
-
-  @override
-  Future<WalletOverview> sprMobileMobileWalletOverview({
-    required MobileWallet that,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-            that,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 14,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_wallet_overview,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileMobileWalletOverviewConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileMobileWalletOverviewConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_overview",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<PreparedTransaction> sprMobileMobileWalletPrepareCachedMerge({
-    required MobileWallet that,
-    required CacheTarget target,
-    String? mint,
-    int? maxInputs,
-    BigInt? priorityFeeLamports,
-    List<String>? inputIds,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-            that,
-            serializer,
-          );
-          sse_encode_box_autoadd_cache_target(target, serializer);
-          sse_encode_opt_String(mint, serializer);
-          sse_encode_opt_box_autoadd_u_32(maxInputs, serializer);
-          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
-          sse_encode_opt_list_String(inputIds, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 15,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileMobileWalletPrepareCachedMergeConstMeta,
-        argValues: [
-          that,
-          target,
-          mint,
-          maxInputs,
-          priorityFeeLamports,
-          inputIds,
-        ],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileMobileWalletPrepareCachedMergeConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_prepare_cached_merge",
-        argNames: [
-          "that",
-          "target",
-          "mint",
-          "maxInputs",
-          "priorityFeeLamports",
-          "inputIds",
-        ],
-      );
-
-  @override
-  Future<PreparedTransaction> sprMobileMobileWalletPrepareCachedSpend({
-    required MobileWallet that,
-    required List<Output> outputs,
-    required List<CachedOutput> cachedInputs,
-    String? mint,
-    String? feePayer,
-    BigInt? priorityFeeLamports,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-            that,
-            serializer,
-          );
-          sse_encode_list_output(outputs, serializer);
-          sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput(
-            cachedInputs,
-            serializer,
-          );
-          sse_encode_opt_String(mint, serializer);
-          sse_encode_opt_String(feePayer, serializer);
-          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 16,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileMobileWalletPrepareCachedSpendConstMeta,
-        argValues: [
-          that,
-          outputs,
-          cachedInputs,
-          mint,
-          feePayer,
-          priorityFeeLamports,
-        ],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileMobileWalletPrepareCachedSpendConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_prepare_cached_spend",
-        argNames: [
-          "that",
-          "outputs",
-          "cachedInputs",
-          "mint",
-          "feePayer",
-          "priorityFeeLamports",
-        ],
-      );
-
-  @override
-  Future<PreparedTransaction> sprMobileMobileWalletPrepareDeposit({
-    required MobileWallet that,
-    String? mint,
-    required BigInt amount,
-    BigInt? priorityFeeLamports,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-            that,
-            serializer,
-          );
-          sse_encode_opt_String(mint, serializer);
-          sse_encode_u_64(amount, serializer);
-          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 17,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileMobileWalletPrepareDepositConstMeta,
-        argValues: [that, mint, amount, priorityFeeLamports],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileMobileWalletPrepareDepositConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_prepare_deposit",
-        argNames: ["that", "mint", "amount", "priorityFeeLamports"],
-      );
-
-  @override
-  Future<PreparedTransaction> sprMobileMobileWalletPrepareMerge({
-    required MobileWallet that,
-    String? mint,
-    int? maxInputs,
-    String? feePayer,
-    BigInt? priorityFeeLamports,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-            that,
-            serializer,
-          );
-          sse_encode_opt_String(mint, serializer);
-          sse_encode_opt_box_autoadd_u_32(maxInputs, serializer);
-          sse_encode_opt_String(feePayer, serializer);
-          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 18,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileMobileWalletPrepareMergeConstMeta,
-        argValues: [that, mint, maxInputs, feePayer, priorityFeeLamports],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileMobileWalletPrepareMergeConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_prepare_merge",
-        argNames: [
-          "that",
-          "mint",
-          "maxInputs",
-          "feePayer",
-          "priorityFeeLamports",
-        ],
-      );
-
-  @override
-  Future<PreparedTransaction?> sprMobileMobileWalletPrepareMerging({
-    required MobileWallet that,
-    required bool enabled,
-    BigInt? priorityFeeLamports,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-            that,
-            serializer,
-          );
-          sse_encode_bool(enabled, serializer);
-          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 19,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileMobileWalletPrepareMergingConstMeta,
-        argValues: [that, enabled, priorityFeeLamports],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileMobileWalletPrepareMergingConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_prepare_merging",
-        argNames: ["that", "enabled", "priorityFeeLamports"],
-      );
-
-  @override
-  Future<PreparedTransaction?> sprMobileMobileWalletPrepareRegistration({
-    required MobileWallet that,
-    BigInt? priorityFeeLamports,
-    bool? enableMerging,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-            that,
-            serializer,
-          );
-          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
-          sse_encode_opt_box_autoadd_bool(enableMerging, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 20,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
-          decodeErrorData: sse_decode_wallet_error,
-        ),
-        constMeta: kSprMobileMobileWalletPrepareRegistrationConstMeta,
-        argValues: [that, priorityFeeLamports, enableMerging],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileMobileWalletPrepareRegistrationConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_prepare_registration",
-        argNames: ["that", "priorityFeeLamports", "enableMerging"],
-      );
-
-  @override
-  Future<PreparedTransaction> sprMobileMobileWalletPrepareSpend({
-    required MobileWallet that,
-    required List<Output> outputs,
-    String? mint,
-    String? feePayer,
-    BigInt? priorityFeeLamports,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-            that,
-            serializer,
-          );
-          sse_encode_list_output(outputs, serializer);
-          sse_encode_opt_String(mint, serializer);
-          sse_encode_opt_String(feePayer, serializer);
-          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
             funcId: 21,
             port: port_,
           );
         },
         codec: SseCodec(
           decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletPrepareSpendConstMeta,
-        argValues: [that, outputs, mint, feePayer, priorityFeeLamports],
+        constMeta: kSprWalletWalletOpenWithKeysConstMeta,
+        argValues: [config, solanaPubkey, keys, transport],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletPrepareSpendConstMeta =>
+  TaskConstMeta get kSprWalletWalletOpenWithKeysConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_prepare_spend",
-        argNames: [
-          "that",
-          "outputs",
-          "mint",
-          "feePayer",
-          "priorityFeeLamports",
-        ],
+        debugName: "Wallet_open_with_keys",
+        argNames: ["config", "solanaPubkey", "keys", "transport"],
       );
 
   @override
-  Future<BigInt> sprMobileMobileWalletPrivateBalance({
-    required MobileWallet that,
-    String? mint,
-  }) {
+  Future<WalletOverview> sprWalletWalletOverview({required Wallet that}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
-          sse_encode_opt_String(mint, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1193,39 +1014,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_u_64,
+          decodeSuccessData: sse_decode_wallet_overview,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletPrivateBalanceConstMeta,
-        argValues: [that, mint],
+        constMeta: kSprWalletWalletOverviewConstMeta,
+        argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletPrivateBalanceConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_private_balance",
-        argNames: ["that", "mint"],
-      );
+  TaskConstMeta get kSprWalletWalletOverviewConstMeta =>
+      const TaskConstMeta(debugName: "Wallet_overview", argNames: ["that"]);
 
   @override
-  Future<PreparedTransaction> sprMobileMobileWalletRefresh({
-    required MobileWallet that,
-    required PreparedTransaction pending,
+  Future<PreparedTransaction> sprWalletWalletPrepareCachedMerge({
+    required Wallet that,
+    required CacheTarget target,
+    required MergeInputs inputs,
+    BigInt? priorityFeeLamports,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            pending,
-            serializer,
-          );
+          sse_encode_box_autoadd_cache_target(target, serializer);
+          sse_encode_box_autoadd_merge_inputs(inputs, serializer);
+          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1238,31 +1057,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletRefreshConstMeta,
-        argValues: [that, pending],
+        constMeta: kSprWalletWalletPrepareCachedMergeConstMeta,
+        argValues: [that, target, inputs, priorityFeeLamports],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletRefreshConstMeta =>
+  TaskConstMeta get kSprWalletWalletPrepareCachedMergeConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_refresh",
-        argNames: ["that", "pending"],
+        debugName: "Wallet_prepare_cached_merge",
+        argNames: ["that", "target", "inputs", "priorityFeeLamports"],
       );
 
   @override
-  Future<RegistrationStatus> sprMobileMobileWalletRegistrationStatus({
-    required MobileWallet that,
+  Future<PreparedTransaction> sprWalletWalletPrepareCachedSpend({
+    required Wallet that,
+    required List<Payment> payments,
+    required List<CachedOutput> cachedInputs,
+    String? mint,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
+          sse_encode_list_payment(payments, serializer);
+          sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput(
+            cachedInputs,
+            serializer,
+          );
+          sse_encode_opt_String(mint, serializer);
+          sse_encode_opt_String(feePayer, serializer);
+          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1271,39 +1103,55 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_registration_status,
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletRegistrationStatusConstMeta,
-        argValues: [that],
+        constMeta: kSprWalletWalletPrepareCachedSpendConstMeta,
+        argValues: [
+          that,
+          payments,
+          cachedInputs,
+          mint,
+          feePayer,
+          priorityFeeLamports,
+        ],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletRegistrationStatusConstMeta =>
+  TaskConstMeta get kSprWalletWalletPrepareCachedSpendConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_registration_status",
-        argNames: ["that"],
+        debugName: "Wallet_prepare_cached_spend",
+        argNames: [
+          "that",
+          "payments",
+          "cachedInputs",
+          "mint",
+          "feePayer",
+          "priorityFeeLamports",
+        ],
       );
 
   @override
-  Future<void> sprMobileMobileWalletRelease({
-    required MobileWallet that,
-    required PreparedTransaction pending,
+  Future<PreparedTransaction> sprWalletWalletPrepareDeposit({
+    required Wallet that,
+    String? mint,
+    required BigInt amount,
+    BigInt? priorityFeeLamports,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            pending,
-            serializer,
-          );
+          sse_encode_opt_String(mint, serializer);
+          sse_encode_u_64(amount, serializer);
+          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1312,36 +1160,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
-          decodeErrorData: null,
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
+          decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletReleaseConstMeta,
-        argValues: [that, pending],
+        constMeta: kSprWalletWalletPrepareDepositConstMeta,
+        argValues: [that, mint, amount, priorityFeeLamports],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletReleaseConstMeta =>
+  TaskConstMeta get kSprWalletWalletPrepareDepositConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_release",
-        argNames: ["that", "pending"],
+        debugName: "Wallet_prepare_deposit",
+        argNames: ["that", "mint", "amount", "priorityFeeLamports"],
       );
 
   @override
-  Future<PreparedTransaction> sprMobileMobileWalletRestorePreparedTransaction({
-    required MobileWallet that,
-    required String snapshot,
+  Future<PreparedTransaction> sprWalletWalletPrepareMerge({
+    required Wallet that,
+    String? mint,
+    int? maxInputs,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
-          sse_encode_String(snapshot, serializer);
+          sse_encode_opt_String(mint, serializer);
+          sse_encode_opt_box_autoadd_u_32(maxInputs, serializer);
+          sse_encode_opt_String(feePayer, serializer);
+          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1354,31 +1209,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
               sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletRestorePreparedTransactionConstMeta,
-        argValues: [that, snapshot],
+        constMeta: kSprWalletWalletPrepareMergeConstMeta,
+        argValues: [that, mint, maxInputs, feePayer, priorityFeeLamports],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletRestorePreparedTransactionConstMeta =>
+  TaskConstMeta get kSprWalletWalletPrepareMergeConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_restore_prepared_transaction",
-        argNames: ["that", "snapshot"],
+        debugName: "Wallet_prepare_merge",
+        argNames: [
+          "that",
+          "mint",
+          "maxInputs",
+          "feePayer",
+          "priorityFeeLamports",
+        ],
       );
 
   @override
-  Future<String> sprMobileMobileWalletShieldedAddress({
-    required MobileWallet that,
+  Future<PreparedTransaction?> sprWalletWalletPrepareMerging({
+    required Wallet that,
+    required bool enabled,
+    BigInt? priorityFeeLamports,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
+          sse_encode_bool(enabled, serializer);
+          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1387,34 +1252,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: null,
+          decodeSuccessData:
+              sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
+          decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletShieldedAddressConstMeta,
-        argValues: [that],
+        constMeta: kSprWalletWalletPrepareMergingConstMeta,
+        argValues: [that, enabled, priorityFeeLamports],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletShieldedAddressConstMeta =>
+  TaskConstMeta get kSprWalletWalletPrepareMergingConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_shielded_address",
-        argNames: ["that"],
+        debugName: "Wallet_prepare_merging",
+        argNames: ["that", "enabled", "priorityFeeLamports"],
       );
 
   @override
-  Future<List<SpendableNote>> sprMobileMobileWalletSpendableNotes({
-    required MobileWallet that,
+  Future<PreparedTransaction?> sprWalletWalletPrepareRegistration({
+    required Wallet that,
+    required bool enableMerging,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
+          sse_encode_bool(enableMerging, serializer);
+          sse_encode_opt_String(feePayer, serializer);
+          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1423,41 +1295,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_list_spendable_note,
+          decodeSuccessData:
+              sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletSpendableNotesConstMeta,
-        argValues: [that],
+        constMeta: kSprWalletWalletPrepareRegistrationConstMeta,
+        argValues: [that, enableMerging, feePayer, priorityFeeLamports],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletSpendableNotesConstMeta =>
+  TaskConstMeta get kSprWalletWalletPrepareRegistrationConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_spendable_notes",
-        argNames: ["that"],
+        debugName: "Wallet_prepare_registration",
+        argNames: ["that", "enableMerging", "feePayer", "priorityFeeLamports"],
       );
 
   @override
-  Future<String> sprMobileMobileWalletSubmit({
-    required MobileWallet that,
-    required PreparedTransaction pending,
-    required List<Uint8List> signatures,
+  Future<PreparedTransaction> sprWalletWalletPrepareSpend({
+    required Wallet that,
+    required List<Payment> payments,
+    String? mint,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            pending,
-            serializer,
-          );
-          sse_encode_list_list_prim_u_8_strict(signatures, serializer);
+          sse_encode_list_payment(payments, serializer);
+          sse_encode_opt_String(mint, serializer);
+          sse_encode_opt_String(feePayer, serializer);
+          sse_encode_opt_box_autoadd_u_64(priorityFeeLamports, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1466,36 +1340,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletSubmitConstMeta,
-        argValues: [that, pending, signatures],
+        constMeta: kSprWalletWalletPrepareSpendConstMeta,
+        argValues: [that, payments, mint, feePayer, priorityFeeLamports],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletSubmitConstMeta =>
+  TaskConstMeta get kSprWalletWalletPrepareSpendConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_submit",
-        argNames: ["that", "pending", "signatures"],
+        debugName: "Wallet_prepare_spend",
+        argNames: [
+          "that",
+          "payments",
+          "mint",
+          "feePayer",
+          "priorityFeeLamports",
+        ],
       );
 
   @override
-  Future<TransactionLookup> sprMobileMobileWalletTransaction({
-    required MobileWallet that,
-    required String signature,
+  Future<BigInt> sprWalletWalletPrivateBalance({
+    required Wallet that,
+    String? mint,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
-          sse_encode_String(signature, serializer);
+          sse_encode_opt_String(mint, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1504,37 +1385,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_transaction_lookup,
+          decodeSuccessData: sse_decode_u_64,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletTransactionConstMeta,
-        argValues: [that, signature],
+        constMeta: kSprWalletWalletPrivateBalanceConstMeta,
+        argValues: [that, mint],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletTransactionConstMeta =>
+  TaskConstMeta get kSprWalletWalletPrivateBalanceConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_transaction",
-        argNames: ["that", "signature"],
+        debugName: "Wallet_private_balance",
+        argNames: ["that", "mint"],
       );
 
   @override
-  Future<TransactionLookup> sprMobileMobileWalletTransactionWithPrepared({
-    required MobileWallet that,
-    required String signature,
+  Future<PreparedTransaction> sprWalletWalletRefresh({
+    required Wallet that,
     required PreparedTransaction pending,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
-          sse_encode_String(signature, serializer);
           sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
             pending,
             serializer,
@@ -1547,37 +1426,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_transaction_lookup,
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletTransactionWithPreparedConstMeta,
-        argValues: [that, signature, pending],
+        constMeta: kSprWalletWalletRefreshConstMeta,
+        argValues: [that, pending],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletTransactionWithPreparedConstMeta =>
-      const TaskConstMeta(
-        debugName: "MobileWallet_transaction_with_prepared",
-        argNames: ["that", "signature", "pending"],
-      );
+  TaskConstMeta get kSprWalletWalletRefreshConstMeta => const TaskConstMeta(
+    debugName: "Wallet_refresh",
+    argNames: ["that", "pending"],
+  );
 
   @override
-  Future<void> sprMobileMobileWalletVerifyCachedOutputs({
-    required MobileWallet that,
-    required List<CachedOutput> outputs,
+  Future<RegistrationStatus> sprWalletWalletRegistrationStatus({
+    required Wallet that,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
-            serializer,
-          );
-          sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput(
-            outputs,
             serializer,
           );
           pdeCallFfi(
@@ -1588,38 +1462,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
+          decodeSuccessData: sse_decode_registration_status,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletVerifyCachedOutputsConstMeta,
-        argValues: [that, outputs],
+        constMeta: kSprWalletWalletRegistrationStatusConstMeta,
+        argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletVerifyCachedOutputsConstMeta =>
+  TaskConstMeta get kSprWalletWalletRegistrationStatusConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_verify_cached_outputs",
-        argNames: ["that", "outputs"],
+        debugName: "Wallet_registration_status",
+        argNames: ["that"],
       );
 
   @override
-  Future<void> sprMobileMobileWalletWaitForTransaction({
-    required MobileWallet that,
-    required String signature,
-    BigInt? lastValidBlockHeight,
+  Future<void> sprWalletWalletRelease({
+    required Wallet that,
+    required PreparedTransaction pending,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
             that,
             serializer,
           );
-          sse_encode_String(signature, serializer);
-          sse_encode_opt_box_autoadd_u_64(lastValidBlockHeight, serializer);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+            pending,
+            serializer,
+          );
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1629,307 +1504,293 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprWalletWalletReleaseConstMeta,
+        argValues: [that, pending],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletWalletReleaseConstMeta => const TaskConstMeta(
+    debugName: "Wallet_release",
+    argNames: ["that", "pending"],
+  );
+
+  @override
+  Future<PreparedTransaction> sprWalletWalletRestorePreparedTransaction({
+    required Wallet that,
+    required String snapshot,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+            that,
+            serializer,
+          );
+          sse_encode_String(snapshot, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 34,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileMobileWalletWaitForTransactionConstMeta,
+        constMeta: kSprWalletWalletRestorePreparedTransactionConstMeta,
+        argValues: [that, snapshot],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletWalletRestorePreparedTransactionConstMeta =>
+      const TaskConstMeta(
+        debugName: "Wallet_restore_prepared_transaction",
+        argNames: ["that", "snapshot"],
+      );
+
+  @override
+  Future<String> sprWalletWalletShieldedAddress({required Wallet that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 35,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprWalletWalletShieldedAddressConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletWalletShieldedAddressConstMeta =>
+      const TaskConstMeta(
+        debugName: "Wallet_shielded_address",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<List<SpendableUtxo>> sprWalletWalletSpendableUtxos({
+    required Wallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 36,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_spendable_utxo,
+          decodeErrorData: sse_decode_wallet_error,
+        ),
+        constMeta: kSprWalletWalletSpendableUtxosConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletWalletSpendableUtxosConstMeta =>
+      const TaskConstMeta(
+        debugName: "Wallet_spendable_utxos",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<String> sprWalletWalletSubmit({
+    required Wallet that,
+    required PreparedTransaction pending,
+    required List<Uint8List> signatures,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+            that,
+            serializer,
+          );
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+            pending,
+            serializer,
+          );
+          sse_encode_list_list_prim_u_8_strict(signatures, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 37,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_wallet_error,
+        ),
+        constMeta: kSprWalletWalletSubmitConstMeta,
+        argValues: [that, pending, signatures],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletWalletSubmitConstMeta => const TaskConstMeta(
+    debugName: "Wallet_submit",
+    argNames: ["that", "pending", "signatures"],
+  );
+
+  @override
+  Future<TransactionLookup> sprWalletWalletTransaction({
+    required Wallet that,
+    required String signature,
+    required List<OutputOpening> openings,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+            that,
+            serializer,
+          );
+          sse_encode_String(signature, serializer);
+          sse_encode_list_output_opening(openings, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 38,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_transaction_lookup,
+          decodeErrorData: sse_decode_wallet_error,
+        ),
+        constMeta: kSprWalletWalletTransactionConstMeta,
+        argValues: [that, signature, openings],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletWalletTransactionConstMeta => const TaskConstMeta(
+    debugName: "Wallet_transaction",
+    argNames: ["that", "signature", "openings"],
+  );
+
+  @override
+  Future<void> sprWalletWalletVerifyCachedOutputs({
+    required Wallet that,
+    required List<CachedOutput> outputs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+            that,
+            serializer,
+          );
+          sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput(
+            outputs,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 39,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_wallet_error,
+        ),
+        constMeta: kSprWalletWalletVerifyCachedOutputsConstMeta,
+        argValues: [that, outputs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprWalletWalletVerifyCachedOutputsConstMeta =>
+      const TaskConstMeta(
+        debugName: "Wallet_verify_cached_outputs",
+        argNames: ["that", "outputs"],
+      );
+
+  @override
+  Future<void> sprWalletWalletWaitForTransaction({
+    required Wallet that,
+    required String signature,
+    BigInt? lastValidBlockHeight,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+            that,
+            serializer,
+          );
+          sse_encode_String(signature, serializer);
+          sse_encode_opt_box_autoadd_u_64(lastValidBlockHeight, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 40,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_wallet_error,
+        ),
+        constMeta: kSprWalletWalletWaitForTransactionConstMeta,
         argValues: [that, signature, lastValidBlockHeight],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileMobileWalletWaitForTransactionConstMeta =>
+  TaskConstMeta get kSprWalletWalletWaitForTransactionConstMeta =>
       const TaskConstMeta(
-        debugName: "MobileWallet_wait_for_transaction",
+        debugName: "Wallet_wait_for_transaction",
         argNames: ["that", "signature", "lastValidBlockHeight"],
       );
 
   @override
-  CachedOutput? sprMobilePreparedTransactionCachedOutput({
-    required PreparedTransaction that,
-  }) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            that,
-            serializer,
-          );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34)!;
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobilePreparedTransactionCachedOutputConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobilePreparedTransactionCachedOutputConstMeta =>
-      const TaskConstMeta(
-        debugName: "PreparedTransaction_cached_output",
-        argNames: ["that"],
-      );
-
-  @override
-  String sprMobilePreparedTransactionFeePayer({
-    required PreparedTransaction that,
-  }) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            that,
-            serializer,
-          );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35)!;
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_String,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobilePreparedTransactionFeePayerConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobilePreparedTransactionFeePayerConstMeta =>
-      const TaskConstMeta(
-        debugName: "PreparedTransaction_fee_payer",
-        argNames: ["that"],
-      );
-
-  @override
-  BigInt sprMobilePreparedTransactionLastValidBlockHeight({
-    required PreparedTransaction that,
-  }) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            that,
-            serializer,
-          );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36)!;
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_u_64,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobilePreparedTransactionLastValidBlockHeightConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta
-  get kSprMobilePreparedTransactionLastValidBlockHeightConstMeta =>
-      const TaskConstMeta(
-        debugName: "PreparedTransaction_last_valid_block_height",
-        argNames: ["that"],
-      );
-
-  @override
-  Uint8List sprMobilePreparedTransactionMessage({
-    required PreparedTransaction that,
-  }) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            that,
-            serializer,
-          );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37)!;
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_prim_u_8_strict,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobilePreparedTransactionMessageConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobilePreparedTransactionMessageConstMeta =>
-      const TaskConstMeta(
-        debugName: "PreparedTransaction_message",
-        argNames: ["that"],
-      );
-
-  @override
-  Operation sprMobilePreparedTransactionOperation({
-    required PreparedTransaction that,
-  }) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            that,
-            serializer,
-          );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38)!;
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_operation,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobilePreparedTransactionOperationConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobilePreparedTransactionOperationConstMeta =>
-      const TaskConstMeta(
-        debugName: "PreparedTransaction_operation",
-        argNames: ["that"],
-      );
-
-  @override
-  List<OutputOpening> sprMobilePreparedTransactionOutputs({
-    required PreparedTransaction that,
-  }) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            that,
-            serializer,
-          );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39)!;
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_output_opening,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobilePreparedTransactionOutputsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobilePreparedTransactionOutputsConstMeta =>
-      const TaskConstMeta(
-        debugName: "PreparedTransaction_outputs",
-        argNames: ["that"],
-      );
-
-  @override
-  BigInt sprMobilePreparedTransactionPriorityFeeLamports({
-    required PreparedTransaction that,
-  }) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            that,
-            serializer,
-          );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40)!;
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_u_64,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobilePreparedTransactionPriorityFeeLamportsConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobilePreparedTransactionPriorityFeeLamportsConstMeta =>
-      const TaskConstMeta(
-        debugName: "PreparedTransaction_priority_fee_lamports",
-        argNames: ["that"],
-      );
-
-  @override
-  List<String> sprMobilePreparedTransactionSigners({
-    required PreparedTransaction that,
-  }) {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-            that,
-            serializer,
-          );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41)!;
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_list_String,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobilePreparedTransactionSignersConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobilePreparedTransactionSignersConstMeta =>
-      const TaskConstMeta(
-        debugName: "PreparedTransaction_signers",
-        argNames: ["that"],
-      );
-
-  @override
-  Future<Transport> sprMobileTransportNew({
-    required FutureOr<TransportOutcome> Function(TransportRequest) send,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_DartFn_Inputs_transport_request_Output_transport_outcome_AnyhowException(
-            send,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 42,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTransport,
-          decodeErrorData: null,
-        ),
-        constMeta: kSprMobileTransportNewConstMeta,
-        argValues: [send],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kSprMobileTransportNewConstMeta =>
-      const TaskConstMeta(debugName: "Transport_new", argNames: ["send"]);
-
-  @override
-  Future<String> sprMobileCacheTargetCacheAddress({required CacheTarget that}) {
+  Future<String> sprWalletCacheTargetCacheAddress({required CacheTarget that}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1938,7 +1799,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 43,
+            funcId: 41,
             port: port_,
           );
         },
@@ -1946,21 +1807,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_String,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileCacheTargetCacheAddressConstMeta,
+        constMeta: kSprWalletCacheTargetCacheAddressConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileCacheTargetCacheAddressConstMeta =>
+  TaskConstMeta get kSprWalletCacheTargetCacheAddressConstMeta =>
       const TaskConstMeta(
         debugName: "cache_target_cache_address",
         argNames: ["that"],
       );
 
   @override
-  Future<Uint8List> sprMobileDerivationMessage({required String solanaPubkey}) {
+  Future<Uint8List> sprWalletDerivationMessage({required String solanaPubkey}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1969,7 +1830,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1977,14 +1838,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobileDerivationMessageConstMeta,
+        constMeta: kSprWalletDerivationMessageConstMeta,
         argValues: [solanaPubkey],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileDerivationMessageConstMeta => const TaskConstMeta(
+  TaskConstMeta get kSprWalletDerivationMessageConstMeta => const TaskConstMeta(
     debugName: "derivation_message",
     argNames: ["solanaPubkey"],
   );
@@ -1998,7 +1859,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 43,
             port: port_,
           );
         },
@@ -2017,7 +1878,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "init_app", argNames: []);
 
   @override
-  Future<Uint8List> sprMobilePoseidonHash({required List<Uint8List> inputs}) {
+  Future<Uint8List> sprWalletPoseidonHash({required List<Uint8List> inputs}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2026,7 +1887,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 44,
             port: port_,
           );
         },
@@ -2034,18 +1895,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
           decodeErrorData: sse_decode_wallet_error,
         ),
-        constMeta: kSprMobilePoseidonHashConstMeta,
+        constMeta: kSprWalletPoseidonHashConstMeta,
         argValues: [inputs],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobilePoseidonHashConstMeta =>
+  TaskConstMeta get kSprWalletPoseidonHashConstMeta =>
       const TaskConstMeta(debugName: "poseidon_hash", argNames: ["inputs"]);
 
   @override
-  Future<String> sprMobileSdkVersion() {
+  Future<String> sprWalletSdkVersion() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2053,7 +1914,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 45,
             port: port_,
           );
         },
@@ -2061,15 +1922,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_String,
           decodeErrorData: null,
         ),
-        constMeta: kSprMobileSdkVersionConstMeta,
+        constMeta: kSprWalletSdkVersionConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kSprMobileSdkVersionConstMeta =>
+  TaskConstMeta get kSprWalletSdkVersionConstMeta =>
       const TaskConstMeta(debugName: "sdk_version", argNames: []);
+
+  @override
+  Future<Transport> sprMobileTransport({
+    required FutureOr<TransportOutcome> Function(TransportRequest) send,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_DartFn_Inputs_transport_request_Output_transport_outcome_AnyhowException(
+            send,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 46,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTransport,
+          decodeErrorData: null,
+        ),
+        constMeta: kSprMobileTransportConstMeta,
+        argValues: [send],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kSprMobileTransportConstMeta =>
+      const TaskConstMeta(debugName: "transport", argNames: ["send"]);
 
   Future<void> Function(int, dynamic)
   encode_DartFn_Inputs_transport_request_Output_transport_outcome_AnyhowException(
@@ -2115,14 +2010,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput;
 
   RustArcIncrementStrongCountFnType
-  get rust_arc_increment_strong_count_MobileWallet => wire
-      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet;
-
-  RustArcDecrementStrongCountFnType
-  get rust_arc_decrement_strong_count_MobileWallet => wire
-      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet;
-
-  RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_PreparedTransaction => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction;
 
@@ -2138,6 +2025,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get rust_arc_decrement_strong_count_Transport => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTransport;
 
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_Wallet => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_Wallet => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -2151,15 +2046,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return CachedOutputImpl.frbInternalDcoDecode(raw as List<dynamic>);
-  }
-
-  @protected
-  MobileWallet
-  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return MobileWalletImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -2181,12 +2067,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  MobileWallet
-  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+  Wallet
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return MobileWalletImpl.frbInternalDcoDecode(raw as List<dynamic>);
+    return WalletImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -2199,21 +2085,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  MobileWallet
-  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return MobileWalletImpl.frbInternalDcoDecode(raw as List<dynamic>);
-  }
-
-  @protected
   PreparedTransaction
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return PreparedTransactionImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  Wallet
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return WalletImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -2250,15 +2136,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  MobileWallet
-  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return MobileWalletImpl.frbInternalDcoDecode(raw as List<dynamic>);
-  }
-
-  @protected
   PreparedTransaction
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     dynamic raw,
@@ -2274,6 +2151,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return TransportImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  Wallet
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return WalletImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -2353,9 +2239,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MergeInputs dco_decode_box_autoadd_merge_inputs(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_merge_inputs(raw);
+  }
+
+  @protected
   ProverTeeNetwork dco_decode_box_autoadd_prover_tee_network(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_prover_tee_network(raw);
+  }
+
+  @protected
+  ProverWire dco_decode_box_autoadd_prover_wire(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_prover_wire(raw);
   }
 
   @protected
@@ -2473,15 +2371,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<Output> dco_decode_list_output(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_output).toList();
-  }
-
-  @protected
   List<OutputOpening> dco_decode_list_output_opening(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_output_opening).toList();
+  }
+
+  @protected
+  List<Payment> dco_decode_list_payment(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_payment).toList();
   }
 
   @protected
@@ -2515,9 +2413,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<SpendableNote> dco_decode_list_spendable_note(dynamic raw) {
+  List<SpendableUtxo> dco_decode_list_spendable_utxo(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_spendable_note).toList();
+    return (raw as List<dynamic>).map(dco_decode_spendable_utxo).toList();
   }
 
   @protected
@@ -2527,9 +2425,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<TransactionOutput> dco_decode_list_transaction_output(dynamic raw) {
+  List<TransactionPayment> dco_decode_list_transaction_payment(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_transaction_output).toList();
+    return (raw as List<dynamic>).map(dco_decode_transaction_payment).toList();
+  }
+
+  @protected
+  LookupStatus dco_decode_lookup_status(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LookupStatus.values[raw as int];
+  }
+
+  @protected
+  MergeInputs dco_decode_merge_inputs(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return MergeInputs_Smallest(
+          mint: dco_decode_opt_String(raw[1]),
+          max: dco_decode_opt_box_autoadd_u_32(raw[2]),
+        );
+      case 1:
+        return MergeInputs_Exact(ids: dco_decode_list_String(raw[1]));
+      default:
+        throw Exception("unreachable");
+    }
   }
 
   @protected
@@ -2559,7 +2479,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 2:
         return Operation_Spend(
           mint: dco_decode_opt_String(raw[1]),
-          outputs: dco_decode_list_output(raw[2]),
+          payments: dco_decode_list_payment(raw[2]),
           createdTokenAccounts: dco_decode_list_String(raw[3]),
         );
       case 3:
@@ -2569,8 +2489,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           mint: dco_decode_opt_String(raw[1]),
           amount: dco_decode_u_64(raw[2]),
         );
-      case 5:
-        return Operation_Custom(programs: dco_decode_list_String(raw[1]));
       default:
         throw Exception("unreachable");
     }
@@ -2627,17 +2545,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TransportFailure? dco_decode_opt_box_autoadd_transport_failure(dynamic raw) {
+  ProverWire? dco_decode_opt_box_autoadd_prover_wire(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_transport_failure(raw);
-  }
-
-  @protected
-  TransportResponse? dco_decode_opt_box_autoadd_transport_response(
-    dynamic raw,
-  ) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_box_autoadd_transport_response(raw);
+    return raw == null ? null : dco_decode_box_autoadd_prover_wire(raw);
   }
 
   @protected
@@ -2659,12 +2569,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<String>? dco_decode_opt_list_String(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw == null ? null : dco_decode_list_String(raw);
-  }
-
-  @protected
   List<MintConfig>? dco_decode_opt_list_mint_config(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_list_mint_config(raw);
@@ -2674,25 +2578,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_list_prim_u_8_strict(raw);
-  }
-
-  @protected
-  Output dco_decode_output(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    switch (raw[0]) {
-      case 0:
-        return Output_Private(
-          recipient: dco_decode_String(raw[1]),
-          amount: dco_decode_u_64(raw[2]),
-        );
-      case 1:
-        return Output_Public(
-          recipient: dco_decode_String(raw[1]),
-          amount: dco_decode_u_64(raw[2]),
-        );
-      default:
-        throw Exception("unreachable");
-    }
   }
 
   @protected
@@ -2716,9 +2601,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Payment dco_decode_payment(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return Payment_Private(
+          recipient: dco_decode_String(raw[1]),
+          amount: dco_decode_u_64(raw[2]),
+        );
+      case 1:
+        return Payment_Public(
+          recipient: dco_decode_String(raw[1]),
+          amount: dco_decode_u_64(raw[2]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
   ProverTeeNetwork dco_decode_prover_tee_network(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ProverTeeNetwork.values[raw as int];
+  }
+
+  @protected
+  ProverWire dco_decode_prover_wire(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ProverWire.values[raw as int];
   }
 
   @protected
@@ -2750,12 +2660,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SpendableNote dco_decode_spendable_note(dynamic raw) {
+  SpendableUtxo dco_decode_spendable_utxo(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
     if (arr.length != 5)
       throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
-    return SpendableNote(
+    return SpendableUtxo(
       id: dco_decode_String(arr[0]),
       mint: dco_decode_opt_String(arr[1]),
       amount: dco_decode_u_64(arr[2]),
@@ -2773,7 +2683,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return TokenBalance(
       mint: dco_decode_opt_String(arr[0]),
       amount: dco_decode_u_64(arr[1]),
-      notes: dco_decode_u_64(arr[2]),
+      utxos: dco_decode_u_64(arr[2]),
       reserved: dco_decode_u_64(arr[3]),
       limits: dco_decode_list_spend_limit(arr[4]),
     );
@@ -2786,9 +2696,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     if (arr.length != 7)
       throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return TransactionLookup(
-      status: dco_decode_transaction_lookup_status(arr[0]),
+      status: dco_decode_lookup_status(arr[0]),
       entries: dco_decode_list_activity_entry(arr[1]),
-      outputs: dco_decode_list_transaction_output(arr[2]),
+      payments: dco_decode_list_transaction_payment(arr[2]),
       slot: dco_decode_opt_box_autoadd_u_64(arr[3]),
       blockTime: dco_decode_opt_box_autoadd_i_64(arr[4]),
       fee: dco_decode_opt_box_autoadd_u_64(arr[5]),
@@ -2797,18 +2707,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TransactionLookupStatus dco_decode_transaction_lookup_status(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return TransactionLookupStatus.values[raw as int];
-  }
-
-  @protected
-  TransactionOutput dco_decode_transaction_output(dynamic raw) {
+  TransactionPayment dco_decode_transaction_payment(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
     if (arr.length != 4)
       throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
-    return TransactionOutput(
+    return TransactionPayment(
       recipient: dco_decode_String(arr[0]),
       mint: dco_decode_opt_String(arr[1]),
       amount: dco_decode_u_64(arr[2]),
@@ -2831,13 +2735,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   TransportOutcome dco_decode_transport_outcome(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return TransportOutcome(
-      response: dco_decode_opt_box_autoadd_transport_response(arr[0]),
-      failure: dco_decode_opt_box_autoadd_transport_failure(arr[1]),
-    );
+    switch (raw[0]) {
+      case 0:
+        return TransportOutcome_Response(
+          dco_decode_box_autoadd_transport_response(raw[1]),
+        );
+      case 1:
+        return TransportOutcome_Failure(
+          dco_decode_box_autoadd_transport_failure(raw[1]),
+        );
+      default:
+        throw Exception("unreachable");
+    }
   }
 
   @protected
@@ -2852,7 +2761,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       headers: dco_decode_Map_String_String_None(arr[2]),
       body: dco_decode_list_prim_u_8_strict(arr[3]),
       maxResponseBytes: dco_decode_opt_box_autoadd_u_32(arr[4]),
-      timeoutMs: dco_decode_opt_box_autoadd_u_32(arr[5]),
+      timeoutMs: dco_decode_u_32(arr[5]),
     );
   }
 
@@ -2921,18 +2830,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   WalletConfig dco_decode_wallet_config(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return WalletConfig(
       rpcUrl: dco_decode_String(arr[0]),
       indexerUrl: dco_decode_String(arr[1]),
       proverUrl: dco_decode_String(arr[2]),
       proverTeeNetwork: dco_decode_opt_box_autoadd_prover_tee_network(arr[3]),
-      proverSyncOnly: dco_decode_opt_box_autoadd_bool(arr[4]),
-      maxSpendInputs: dco_decode_opt_box_autoadd_u_32(arr[5]),
-      reuseNotesMs: dco_decode_opt_box_autoadd_u_64(arr[6]),
-      mints: dco_decode_opt_list_mint_config(arr[7]),
-      priorityFeeLamports: dco_decode_opt_box_autoadd_u_64(arr[8]),
+      proverWire: dco_decode_opt_box_autoadd_prover_wire(arr[4]),
+      proverSyncOnly: dco_decode_opt_box_autoadd_bool(arr[5]),
+      maxSpendInputs: dco_decode_opt_box_autoadd_u_32(arr[6]),
+      reuseUtxosMs: dco_decode_opt_box_autoadd_u_64(arr[7]),
+      mints: dco_decode_opt_list_mint_config(arr[8]),
+      priorityFeeLamports: dco_decode_opt_box_autoadd_u_64(arr[9]),
     );
   }
 
@@ -2958,7 +2868,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 3:
         return WalletError_AmountZero();
       case 4:
-        return WalletError_NoOutputs();
+        return WalletError_NoPayments();
       case 5:
         return WalletError_NothingToMerge(mint: dco_decode_opt_String(raw[1]));
       case 6:
@@ -2969,41 +2879,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           rpcSlot: dco_decode_u_64(raw[2]),
         );
       case 8:
-        return WalletError_NotesAlreadySpent();
+        return WalletError_UtxosAlreadySpent();
       case 9:
-        return WalletError_NotesReserved(amount: dco_decode_u_64(raw[1]));
+        return WalletError_UtxosReserved(amount: dco_decode_u_64(raw[1]));
       case 10:
         return WalletError_RecipientNotRegistered(
           recipient: dco_decode_String(raw[1]),
         );
       case 11:
+        return WalletError_RecipientKeysMismatch(
+          recipient: dco_decode_String(raw[1]),
+        );
+      case 12:
         return WalletError_RegistrationConflict(
           owner: dco_decode_String(raw[1]),
         );
-      case 12:
-        return WalletError_AssetNotSupported(mint: dco_decode_String(raw[1]));
       case 13:
-        return WalletError_MintNotConfigured(mint: dco_decode_String(raw[1]));
+        return WalletError_AssetNotSupported(mint: dco_decode_String(raw[1]));
       case 14:
-        return WalletError_InvalidMint(mint: dco_decode_String(raw[1]));
+        return WalletError_MintNotConfigured(mint: dco_decode_String(raw[1]));
       case 15:
+        return WalletError_InvalidMint(mint: dco_decode_String(raw[1]));
+      case 16:
         return WalletError_InvalidTokenProgram(
           mint: dco_decode_String(raw[1]),
           tokenProgram: dco_decode_String(raw[2]),
         );
-      case 16:
-        return WalletError_InvalidPubkey(value: dco_decode_String(raw[1]));
       case 17:
+        return WalletError_InvalidPubkey(value: dco_decode_String(raw[1]));
+      case 18:
         return WalletError_InvalidMaxSpendInputs(
           maxInputs: dco_decode_u_64(raw[1]),
           limit: dco_decode_u_64(raw[2]),
         );
-      case 18:
-        return WalletError_InvalidDerivationSignature();
       case 19:
-        return WalletError_InvalidWalletKeys();
+        return WalletError_InvalidDerivationSignature();
       case 20:
-        return WalletError_TransportFailed(message: dco_decode_String(raw[1]));
+        return WalletError_InvalidWalletKeys();
       case 21:
         return WalletError_SignatureInvalid();
       case 22:
@@ -3012,55 +2924,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           got: dco_decode_u_64(raw[2]),
         );
       case 23:
-        return WalletError_TransactionNotConfirmed(
-          signature: dco_decode_String(raw[1]),
-        );
-      case 24:
-        return WalletError_TransactionExpired(
-          signature: dco_decode_String(raw[1]),
-        );
-      case 25:
         return WalletError_TransactionOutcomeUnknown(
           signature: dco_decode_String(raw[1]),
           message: dco_decode_String(raw[2]),
         );
-      case 26:
+      case 24:
+        return WalletError_TransactionNotIndexed(
+          signature: dco_decode_String(raw[1]),
+          message: dco_decode_String(raw[2]),
+        );
+      case 25:
         return WalletError_ProverPolicyMissing();
-      case 27:
+      case 26:
         return WalletError_ProofMalformed();
-      case 28:
+      case 27:
         return WalletError_ProofInvalid();
-      case 29:
-        return WalletError_UnsupportedCircuit();
-      case 30:
-        return WalletError_RpcUrlInsecure(url: dco_decode_String(raw[1]));
-      case 31:
-        return WalletError_IndexerUrlInsecure(url: dco_decode_String(raw[1]));
-      case 32:
-        return WalletError_ProverUrlInsecure(url: dco_decode_String(raw[1]));
-      case 33:
-        return WalletError_PoseidonInputCountInvalid(
-          count: dco_decode_u_64(raw[1]),
-        );
-      case 34:
-        return WalletError_PoseidonInputLengthInvalid(
-          index: dco_decode_u_64(raw[1]),
-          length: dco_decode_u_64(raw[2]),
-        );
-      case 35:
-        return WalletError_SignerMissing();
-      case 36:
-        return WalletError_SignerMismatch(
-          wallet: dco_decode_String(raw[1]),
-          signer: dco_decode_String(raw[2]),
-        );
-      case 37:
-        return WalletError_UnexpectedSigners(
-          signers: dco_decode_list_String(raw[1]),
-        );
-      case 38:
+      case 28:
         return WalletError_WalletClosed();
-      case 39:
+      case 29:
         return WalletError_Client(message: dco_decode_String(raw[1]));
       default:
         throw Exception("unreachable");
@@ -3114,18 +2995,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  MobileWallet
-  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return MobileWalletImpl.frbInternalSseDecode(
-      sse_decode_usize(deserializer),
-      sse_decode_i_32(deserializer),
-    );
-  }
-
-  @protected
   PreparedTransaction
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     SseDeserializer deserializer,
@@ -3150,12 +3019,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  MobileWallet
-  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+  Wallet
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return MobileWalletImpl.frbInternalSseDecode(
+    return WalletImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -3174,24 +3043,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  MobileWallet
-  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return MobileWalletImpl.frbInternalSseDecode(
-      sse_decode_usize(deserializer),
-      sse_decode_i_32(deserializer),
-    );
-  }
-
-  @protected
   PreparedTransaction
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return PreparedTransactionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  Wallet
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return WalletImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -3226,18 +3095,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  MobileWallet
-  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return MobileWalletImpl.frbInternalSseDecode(
-      sse_decode_usize(deserializer),
-      sse_decode_i_32(deserializer),
-    );
-  }
-
-  @protected
   PreparedTransaction
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     SseDeserializer deserializer,
@@ -3256,6 +3113,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return TransportImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  Wallet
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return WalletImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -3347,11 +3216,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  MergeInputs sse_decode_box_autoadd_merge_inputs(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_merge_inputs(deserializer));
+  }
+
+  @protected
   ProverTeeNetwork sse_decode_box_autoadd_prover_tee_network(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_prover_tee_network(deserializer));
+  }
+
+  @protected
+  ProverWire sse_decode_box_autoadd_prover_wire(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_prover_wire(deserializer));
   }
 
   @protected
@@ -3513,18 +3396,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<Output> sse_decode_list_output(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <Output>[];
-    for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_output(deserializer));
-    }
-    return ans_;
-  }
-
-  @protected
   List<OutputOpening> sse_decode_list_output_opening(
     SseDeserializer deserializer,
   ) {
@@ -3534,6 +3405,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <OutputOpening>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_output_opening(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<Payment> sse_decode_list_payment(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Payment>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_payment(deserializer));
     }
     return ans_;
   }
@@ -3586,15 +3469,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<SpendableNote> sse_decode_list_spendable_note(
+  List<SpendableUtxo> sse_decode_list_spendable_utxo(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <SpendableNote>[];
+    var ans_ = <SpendableUtxo>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_spendable_note(deserializer));
+      ans_.add(sse_decode_spendable_utxo(deserializer));
     }
     return ans_;
   }
@@ -3614,17 +3497,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<TransactionOutput> sse_decode_list_transaction_output(
+  List<TransactionPayment> sse_decode_list_transaction_payment(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
-    var ans_ = <TransactionOutput>[];
+    var ans_ = <TransactionPayment>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
-      ans_.add(sse_decode_transaction_output(deserializer));
+      ans_.add(sse_decode_transaction_payment(deserializer));
     }
     return ans_;
+  }
+
+  @protected
+  LookupStatus sse_decode_lookup_status(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return LookupStatus.values[inner];
+  }
+
+  @protected
+  MergeInputs sse_decode_merge_inputs(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_mint = sse_decode_opt_String(deserializer);
+        var var_max = sse_decode_opt_box_autoadd_u_32(deserializer);
+        return MergeInputs_Smallest(mint: var_mint, max: var_max);
+      case 1:
+        var var_ids = sse_decode_list_String(deserializer);
+        return MergeInputs_Exact(ids: var_ids);
+      default:
+        throw UnimplementedError('');
+    }
   }
 
   @protected
@@ -3654,11 +3562,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 2:
         var var_mint = sse_decode_opt_String(deserializer);
-        var var_outputs = sse_decode_list_output(deserializer);
+        var var_payments = sse_decode_list_payment(deserializer);
         var var_createdTokenAccounts = sse_decode_list_String(deserializer);
         return Operation_Spend(
           mint: var_mint,
-          outputs: var_outputs,
+          payments: var_payments,
           createdTokenAccounts: var_createdTokenAccounts,
         );
       case 3:
@@ -3668,9 +3576,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         var var_mint = sse_decode_opt_String(deserializer);
         var var_amount = sse_decode_u_64(deserializer);
         return Operation_Merge(mint: var_mint, amount: var_amount);
-      case 5:
-        var var_programs = sse_decode_list_String(deserializer);
-        return Operation_Custom(programs: var_programs);
       default:
         throw UnimplementedError('');
     }
@@ -3755,26 +3660,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TransportFailure? sse_decode_opt_box_autoadd_transport_failure(
+  ProverWire? sse_decode_opt_box_autoadd_prover_wire(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_transport_failure(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
-  TransportResponse? sse_decode_opt_box_autoadd_transport_response(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_transport_response(deserializer));
+      return (sse_decode_box_autoadd_prover_wire(deserializer));
     } else {
       return null;
     }
@@ -3814,17 +3706,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  List<String>? sse_decode_opt_list_String(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    if (sse_decode_bool(deserializer)) {
-      return (sse_decode_list_String(deserializer));
-    } else {
-      return null;
-    }
-  }
-
-  @protected
   List<MintConfig>? sse_decode_opt_list_mint_config(
     SseDeserializer deserializer,
   ) {
@@ -3845,25 +3726,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       return (sse_decode_list_prim_u_8_strict(deserializer));
     } else {
       return null;
-    }
-  }
-
-  @protected
-  Output sse_decode_output(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    var tag_ = sse_decode_i_32(deserializer);
-    switch (tag_) {
-      case 0:
-        var var_recipient = sse_decode_String(deserializer);
-        var var_amount = sse_decode_u_64(deserializer);
-        return Output_Private(recipient: var_recipient, amount: var_amount);
-      case 1:
-        var var_recipient = sse_decode_String(deserializer);
-        var var_amount = sse_decode_u_64(deserializer);
-        return Output_Public(recipient: var_recipient, amount: var_amount);
-      default:
-        throw UnimplementedError('');
     }
   }
 
@@ -3895,10 +3757,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Payment sse_decode_payment(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_recipient = sse_decode_String(deserializer);
+        var var_amount = sse_decode_u_64(deserializer);
+        return Payment_Private(recipient: var_recipient, amount: var_amount);
+      case 1:
+        var var_recipient = sse_decode_String(deserializer);
+        var var_amount = sse_decode_u_64(deserializer);
+        return Payment_Public(recipient: var_recipient, amount: var_amount);
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
   ProverTeeNetwork sse_decode_prover_tee_network(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return ProverTeeNetwork.values[inner];
+  }
+
+  @protected
+  ProverWire sse_decode_prover_wire(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ProverWire.values[inner];
   }
 
   @protected
@@ -3929,14 +3817,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  SpendableNote sse_decode_spendable_note(SseDeserializer deserializer) {
+  SpendableUtxo sse_decode_spendable_utxo(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
     var var_mint = sse_decode_opt_String(deserializer);
     var var_amount = sse_decode_u_64(deserializer);
     var var_treeId = sse_decode_u_16(deserializer);
     var var_mergeable = sse_decode_bool(deserializer);
-    return SpendableNote(
+    return SpendableUtxo(
       id: var_id,
       mint: var_mint,
       amount: var_amount,
@@ -3950,13 +3838,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_mint = sse_decode_opt_String(deserializer);
     var var_amount = sse_decode_u_64(deserializer);
-    var var_notes = sse_decode_u_64(deserializer);
+    var var_utxos = sse_decode_u_64(deserializer);
     var var_reserved = sse_decode_u_64(deserializer);
     var var_limits = sse_decode_list_spend_limit(deserializer);
     return TokenBalance(
       mint: var_mint,
       amount: var_amount,
-      notes: var_notes,
+      utxos: var_utxos,
       reserved: var_reserved,
       limits: var_limits,
     );
@@ -3967,9 +3855,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_status = sse_decode_transaction_lookup_status(deserializer);
+    var var_status = sse_decode_lookup_status(deserializer);
     var var_entries = sse_decode_list_activity_entry(deserializer);
-    var var_outputs = sse_decode_list_transaction_output(deserializer);
+    var var_payments = sse_decode_list_transaction_payment(deserializer);
     var var_slot = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_blockTime = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_fee = sse_decode_opt_box_autoadd_u_64(deserializer);
@@ -3977,7 +3865,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return TransactionLookup(
       status: var_status,
       entries: var_entries,
-      outputs: var_outputs,
+      payments: var_payments,
       slot: var_slot,
       blockTime: var_blockTime,
       fee: var_fee,
@@ -3986,16 +3874,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TransactionLookupStatus sse_decode_transaction_lookup_status(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_i_32(deserializer);
-    return TransactionLookupStatus.values[inner];
-  }
-
-  @protected
-  TransactionOutput sse_decode_transaction_output(
+  TransactionPayment sse_decode_transaction_payment(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -4003,7 +3882,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_mint = sse_decode_opt_String(deserializer);
     var var_amount = sse_decode_u_64(deserializer);
     var var_isPublic = sse_decode_bool(deserializer);
-    return TransactionOutput(
+    return TransactionPayment(
       recipient: var_recipient,
       mint: var_mint,
       amount: var_amount,
@@ -4022,13 +3901,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   TransportOutcome sse_decode_transport_outcome(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_response = sse_decode_opt_box_autoadd_transport_response(
-      deserializer,
-    );
-    var var_failure = sse_decode_opt_box_autoadd_transport_failure(
-      deserializer,
-    );
-    return TransportOutcome(response: var_response, failure: var_failure);
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_field0 = sse_decode_box_autoadd_transport_response(
+          deserializer,
+        );
+        return TransportOutcome_Response(var_field0);
+      case 1:
+        var var_field0 = sse_decode_box_autoadd_transport_failure(deserializer);
+        return TransportOutcome_Failure(var_field0);
+      default:
+        throw UnimplementedError('');
+    }
   }
 
   @protected
@@ -4039,7 +3925,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_headers = sse_decode_Map_String_String_None(deserializer);
     var var_body = sse_decode_list_prim_u_8_strict(deserializer);
     var var_maxResponseBytes = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_timeoutMs = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_timeoutMs = sse_decode_u_32(deserializer);
     return TransportRequest(
       method: var_method,
       url: var_url,
@@ -4117,9 +4003,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_proverTeeNetwork = sse_decode_opt_box_autoadd_prover_tee_network(
       deserializer,
     );
+    var var_proverWire = sse_decode_opt_box_autoadd_prover_wire(deserializer);
     var var_proverSyncOnly = sse_decode_opt_box_autoadd_bool(deserializer);
     var var_maxSpendInputs = sse_decode_opt_box_autoadd_u_32(deserializer);
-    var var_reuseNotesMs = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_reuseUtxosMs = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_mints = sse_decode_opt_list_mint_config(deserializer);
     var var_priorityFeeLamports = sse_decode_opt_box_autoadd_u_64(deserializer);
     return WalletConfig(
@@ -4127,9 +4014,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       indexerUrl: var_indexerUrl,
       proverUrl: var_proverUrl,
       proverTeeNetwork: var_proverTeeNetwork,
+      proverWire: var_proverWire,
       proverSyncOnly: var_proverSyncOnly,
       maxSpendInputs: var_maxSpendInputs,
-      reuseNotesMs: var_reuseNotesMs,
+      reuseUtxosMs: var_reuseUtxosMs,
       mints: var_mints,
       priorityFeeLamports: var_priorityFeeLamports,
     );
@@ -4165,7 +4053,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 3:
         return WalletError_AmountZero();
       case 4:
-        return WalletError_NoOutputs();
+        return WalletError_NoPayments();
       case 5:
         var var_mint = sse_decode_opt_String(deserializer);
         return WalletError_NothingToMerge(mint: var_mint);
@@ -4179,49 +4067,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           rpcSlot: var_rpcSlot,
         );
       case 8:
-        return WalletError_NotesAlreadySpent();
+        return WalletError_UtxosAlreadySpent();
       case 9:
         var var_amount = sse_decode_u_64(deserializer);
-        return WalletError_NotesReserved(amount: var_amount);
+        return WalletError_UtxosReserved(amount: var_amount);
       case 10:
         var var_recipient = sse_decode_String(deserializer);
         return WalletError_RecipientNotRegistered(recipient: var_recipient);
       case 11:
+        var var_recipient = sse_decode_String(deserializer);
+        return WalletError_RecipientKeysMismatch(recipient: var_recipient);
+      case 12:
         var var_owner = sse_decode_String(deserializer);
         return WalletError_RegistrationConflict(owner: var_owner);
-      case 12:
-        var var_mint = sse_decode_String(deserializer);
-        return WalletError_AssetNotSupported(mint: var_mint);
       case 13:
         var var_mint = sse_decode_String(deserializer);
-        return WalletError_MintNotConfigured(mint: var_mint);
+        return WalletError_AssetNotSupported(mint: var_mint);
       case 14:
         var var_mint = sse_decode_String(deserializer);
-        return WalletError_InvalidMint(mint: var_mint);
+        return WalletError_MintNotConfigured(mint: var_mint);
       case 15:
+        var var_mint = sse_decode_String(deserializer);
+        return WalletError_InvalidMint(mint: var_mint);
+      case 16:
         var var_mint = sse_decode_String(deserializer);
         var var_tokenProgram = sse_decode_String(deserializer);
         return WalletError_InvalidTokenProgram(
           mint: var_mint,
           tokenProgram: var_tokenProgram,
         );
-      case 16:
+      case 17:
         var var_value = sse_decode_String(deserializer);
         return WalletError_InvalidPubkey(value: var_value);
-      case 17:
+      case 18:
         var var_maxInputs = sse_decode_u_64(deserializer);
         var var_limit = sse_decode_u_64(deserializer);
         return WalletError_InvalidMaxSpendInputs(
           maxInputs: var_maxInputs,
           limit: var_limit,
         );
-      case 18:
-        return WalletError_InvalidDerivationSignature();
       case 19:
-        return WalletError_InvalidWalletKeys();
+        return WalletError_InvalidDerivationSignature();
       case 20:
-        var var_message = sse_decode_String(deserializer);
-        return WalletError_TransportFailed(message: var_message);
+        return WalletError_InvalidWalletKeys();
       case 21:
         return WalletError_SignatureInvalid();
       case 22:
@@ -4233,59 +4121,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 23:
         var var_signature = sse_decode_String(deserializer);
-        return WalletError_TransactionNotConfirmed(signature: var_signature);
-      case 24:
-        var var_signature = sse_decode_String(deserializer);
-        return WalletError_TransactionExpired(signature: var_signature);
-      case 25:
-        var var_signature = sse_decode_String(deserializer);
         var var_message = sse_decode_String(deserializer);
         return WalletError_TransactionOutcomeUnknown(
           signature: var_signature,
           message: var_message,
         );
-      case 26:
+      case 24:
+        var var_signature = sse_decode_String(deserializer);
+        var var_message = sse_decode_String(deserializer);
+        return WalletError_TransactionNotIndexed(
+          signature: var_signature,
+          message: var_message,
+        );
+      case 25:
         return WalletError_ProverPolicyMissing();
-      case 27:
+      case 26:
         return WalletError_ProofMalformed();
-      case 28:
+      case 27:
         return WalletError_ProofInvalid();
-      case 29:
-        return WalletError_UnsupportedCircuit();
-      case 30:
-        var var_url = sse_decode_String(deserializer);
-        return WalletError_RpcUrlInsecure(url: var_url);
-      case 31:
-        var var_url = sse_decode_String(deserializer);
-        return WalletError_IndexerUrlInsecure(url: var_url);
-      case 32:
-        var var_url = sse_decode_String(deserializer);
-        return WalletError_ProverUrlInsecure(url: var_url);
-      case 33:
-        var var_count = sse_decode_u_64(deserializer);
-        return WalletError_PoseidonInputCountInvalid(count: var_count);
-      case 34:
-        var var_index = sse_decode_u_64(deserializer);
-        var var_length = sse_decode_u_64(deserializer);
-        return WalletError_PoseidonInputLengthInvalid(
-          index: var_index,
-          length: var_length,
-        );
-      case 35:
-        return WalletError_SignerMissing();
-      case 36:
-        var var_wallet = sse_decode_String(deserializer);
-        var var_signer = sse_decode_String(deserializer);
-        return WalletError_SignerMismatch(
-          wallet: var_wallet,
-          signer: var_signer,
-        );
-      case 37:
-        var var_signers = sse_decode_list_String(deserializer);
-        return WalletError_UnexpectedSigners(signers: var_signers);
-      case 38:
+      case 28:
         return WalletError_WalletClosed();
-      case 39:
+      case 29:
         var var_message = sse_decode_String(deserializer);
         return WalletError_Client(message: var_message);
       default:
@@ -4345,19 +4201,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
-  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    MobileWallet self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize(
-      (self as MobileWalletImpl).frbInternalSseEncode(move: true),
-      serializer,
-    );
-  }
-
-  @protected
-  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     PreparedTransaction self,
     SseSerializer serializer,
@@ -4384,13 +4227,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
-  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    MobileWallet self,
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
-      (self as MobileWalletImpl).frbInternalSseEncode(move: false),
+      (self as WalletImpl).frbInternalSseEncode(move: true),
       serializer,
     );
   }
@@ -4410,19 +4253,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
-  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    MobileWallet self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize(
-      (self as MobileWalletImpl).frbInternalSseEncode(move: false),
-      serializer,
-    );
-  }
-
-  @protected
-  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     PreparedTransaction self,
     SseSerializer serializer,
@@ -4430,6 +4260,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as PreparedTransactionImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as WalletImpl).frbInternalSseEncode(move: false),
       serializer,
     );
   }
@@ -4491,19 +4334,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
-  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    MobileWallet self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize(
-      (self as MobileWalletImpl).frbInternalSseEncode(move: null),
-      serializer,
-    );
-  }
-
-  @protected
-  void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     PreparedTransaction self,
     SseSerializer serializer,
@@ -4524,6 +4354,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as TransportImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as WalletImpl).frbInternalSseEncode(move: null),
       serializer,
     );
   }
@@ -4610,12 +4453,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_merge_inputs(
+    MergeInputs self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_merge_inputs(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_prover_tee_network(
     ProverTeeNetwork self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_prover_tee_network(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_prover_wire(
+    ProverWire self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_prover_wire(self, serializer);
   }
 
   @protected
@@ -4764,15 +4625,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_output(List<Output> self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    for (final item in self) {
-      sse_encode_output(item, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_list_output_opening(
     List<OutputOpening> self,
     SseSerializer serializer,
@@ -4781,6 +4633,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_output_opening(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_payment(List<Payment> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_payment(item, serializer);
     }
   }
 
@@ -4841,14 +4702,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_spendable_note(
-    List<SpendableNote> self,
+  void sse_encode_list_spendable_utxo(
+    List<SpendableUtxo> self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
-      sse_encode_spendable_note(item, serializer);
+      sse_encode_spendable_utxo(item, serializer);
     }
   }
 
@@ -4865,14 +4726,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_transaction_output(
-    List<TransactionOutput> self,
+  void sse_encode_list_transaction_payment(
+    List<TransactionPayment> self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
-      sse_encode_transaction_output(item, serializer);
+      sse_encode_transaction_payment(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_lookup_status(LookupStatus self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_merge_inputs(MergeInputs self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case MergeInputs_Smallest(mint: final mint, max: final max):
+        sse_encode_i_32(0, serializer);
+        sse_encode_opt_String(mint, serializer);
+        sse_encode_opt_box_autoadd_u_32(max, serializer);
+      case MergeInputs_Exact(ids: final ids):
+        sse_encode_i_32(1, serializer);
+        sse_encode_list_String(ids, serializer);
     }
   }
 
@@ -4900,12 +4781,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_bool(createsSplInterface, serializer);
       case Operation_Spend(
         mint: final mint,
-        outputs: final outputs,
+        payments: final payments,
         createdTokenAccounts: final createdTokenAccounts,
       ):
         sse_encode_i_32(2, serializer);
         sse_encode_opt_String(mint, serializer);
-        sse_encode_list_output(outputs, serializer);
+        sse_encode_list_payment(payments, serializer);
         sse_encode_list_String(createdTokenAccounts, serializer);
       case Operation_Merging(enabled: final enabled):
         sse_encode_i_32(3, serializer);
@@ -4914,9 +4795,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(4, serializer);
         sse_encode_opt_String(mint, serializer);
         sse_encode_u_64(amount, serializer);
-      case Operation_Custom(programs: final programs):
-        sse_encode_i_32(5, serializer);
-        sse_encode_list_String(programs, serializer);
     }
   }
 
@@ -5001,28 +4879,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_transport_failure(
-    TransportFailure? self,
+  void sse_encode_opt_box_autoadd_prover_wire(
+    ProverWire? self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
     if (self != null) {
-      sse_encode_box_autoadd_transport_failure(self, serializer);
-    }
-  }
-
-  @protected
-  void sse_encode_opt_box_autoadd_transport_response(
-    TransportResponse? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_box_autoadd_transport_response(self, serializer);
+      sse_encode_box_autoadd_prover_wire(self, serializer);
     }
   }
 
@@ -5057,19 +4922,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_opt_list_String(
-    List<String>? self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-
-    sse_encode_bool(self != null, serializer);
-    if (self != null) {
-      sse_encode_list_String(self, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_opt_list_mint_config(
     List<MintConfig>? self,
     SseSerializer serializer,
@@ -5096,21 +4948,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_output(Output self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    switch (self) {
-      case Output_Private(recipient: final recipient, amount: final amount):
-        sse_encode_i_32(0, serializer);
-        sse_encode_String(recipient, serializer);
-        sse_encode_u_64(amount, serializer);
-      case Output_Public(recipient: final recipient, amount: final amount):
-        sse_encode_i_32(1, serializer);
-        sse_encode_String(recipient, serializer);
-        sse_encode_u_64(amount, serializer);
-    }
-  }
-
-  @protected
   void sse_encode_output_opening(OutputOpening self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_list_prim_u_8_strict(self.ownerSigningKey, serializer);
@@ -5126,10 +4963,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_payment(Payment self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case Payment_Private(recipient: final recipient, amount: final amount):
+        sse_encode_i_32(0, serializer);
+        sse_encode_String(recipient, serializer);
+        sse_encode_u_64(amount, serializer);
+      case Payment_Public(recipient: final recipient, amount: final amount):
+        sse_encode_i_32(1, serializer);
+        sse_encode_String(recipient, serializer);
+        sse_encode_u_64(amount, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_prover_tee_network(
     ProverTeeNetwork self,
     SseSerializer serializer,
   ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_prover_wire(ProverWire self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
   }
@@ -5161,7 +5019,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_spendable_note(SpendableNote self, SseSerializer serializer) {
+  void sse_encode_spendable_utxo(SpendableUtxo self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_opt_String(self.mint, serializer);
@@ -5175,7 +5033,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_String(self.mint, serializer);
     sse_encode_u_64(self.amount, serializer);
-    sse_encode_u_64(self.notes, serializer);
+    sse_encode_u_64(self.utxos, serializer);
     sse_encode_u_64(self.reserved, serializer);
     sse_encode_list_spend_limit(self.limits, serializer);
   }
@@ -5186,9 +5044,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_transaction_lookup_status(self.status, serializer);
+    sse_encode_lookup_status(self.status, serializer);
     sse_encode_list_activity_entry(self.entries, serializer);
-    sse_encode_list_transaction_output(self.outputs, serializer);
+    sse_encode_list_transaction_payment(self.payments, serializer);
     sse_encode_opt_box_autoadd_u_64(self.slot, serializer);
     sse_encode_opt_box_autoadd_i_64(self.blockTime, serializer);
     sse_encode_opt_box_autoadd_u_64(self.fee, serializer);
@@ -5196,17 +5054,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_transaction_lookup_status(
-    TransactionLookupStatus self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.index, serializer);
-  }
-
-  @protected
-  void sse_encode_transaction_output(
-    TransactionOutput self,
+  void sse_encode_transaction_payment(
+    TransactionPayment self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -5232,8 +5081,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_box_autoadd_transport_response(self.response, serializer);
-    sse_encode_opt_box_autoadd_transport_failure(self.failure, serializer);
+    switch (self) {
+      case TransportOutcome_Response(field0: final field0):
+        sse_encode_i_32(0, serializer);
+        sse_encode_box_autoadd_transport_response(field0, serializer);
+      case TransportOutcome_Failure(field0: final field0):
+        sse_encode_i_32(1, serializer);
+        sse_encode_box_autoadd_transport_failure(field0, serializer);
+    }
   }
 
   @protected
@@ -5247,7 +5102,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_Map_String_String_None(self.headers, serializer);
     sse_encode_list_prim_u_8_strict(self.body, serializer);
     sse_encode_opt_box_autoadd_u_32(self.maxResponseBytes, serializer);
-    sse_encode_opt_box_autoadd_u_32(self.timeoutMs, serializer);
+    sse_encode_u_32(self.timeoutMs, serializer);
   }
 
   @protected
@@ -5316,9 +5171,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       self.proverTeeNetwork,
       serializer,
     );
+    sse_encode_opt_box_autoadd_prover_wire(self.proverWire, serializer);
     sse_encode_opt_box_autoadd_bool(self.proverSyncOnly, serializer);
     sse_encode_opt_box_autoadd_u_32(self.maxSpendInputs, serializer);
-    sse_encode_opt_box_autoadd_u_64(self.reuseNotesMs, serializer);
+    sse_encode_opt_box_autoadd_u_64(self.reuseUtxosMs, serializer);
     sse_encode_opt_list_mint_config(self.mints, serializer);
     sse_encode_opt_box_autoadd_u_64(self.priorityFeeLamports, serializer);
   }
@@ -5350,7 +5206,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_u_64(maxTrees, serializer);
       case WalletError_AmountZero():
         sse_encode_i_32(3, serializer);
-      case WalletError_NoOutputs():
+      case WalletError_NoPayments():
         sse_encode_i_32(4, serializer);
       case WalletError_NothingToMerge(mint: final mint):
         sse_encode_i_32(5, serializer);
@@ -5364,50 +5220,50 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(7, serializer);
         sse_encode_u_64(indexerSlot, serializer);
         sse_encode_u_64(rpcSlot, serializer);
-      case WalletError_NotesAlreadySpent():
+      case WalletError_UtxosAlreadySpent():
         sse_encode_i_32(8, serializer);
-      case WalletError_NotesReserved(amount: final amount):
+      case WalletError_UtxosReserved(amount: final amount):
         sse_encode_i_32(9, serializer);
         sse_encode_u_64(amount, serializer);
       case WalletError_RecipientNotRegistered(recipient: final recipient):
         sse_encode_i_32(10, serializer);
         sse_encode_String(recipient, serializer);
-      case WalletError_RegistrationConflict(owner: final owner):
+      case WalletError_RecipientKeysMismatch(recipient: final recipient):
         sse_encode_i_32(11, serializer);
+        sse_encode_String(recipient, serializer);
+      case WalletError_RegistrationConflict(owner: final owner):
+        sse_encode_i_32(12, serializer);
         sse_encode_String(owner, serializer);
       case WalletError_AssetNotSupported(mint: final mint):
-        sse_encode_i_32(12, serializer);
-        sse_encode_String(mint, serializer);
-      case WalletError_MintNotConfigured(mint: final mint):
         sse_encode_i_32(13, serializer);
         sse_encode_String(mint, serializer);
-      case WalletError_InvalidMint(mint: final mint):
+      case WalletError_MintNotConfigured(mint: final mint):
         sse_encode_i_32(14, serializer);
+        sse_encode_String(mint, serializer);
+      case WalletError_InvalidMint(mint: final mint):
+        sse_encode_i_32(15, serializer);
         sse_encode_String(mint, serializer);
       case WalletError_InvalidTokenProgram(
         mint: final mint,
         tokenProgram: final tokenProgram,
       ):
-        sse_encode_i_32(15, serializer);
+        sse_encode_i_32(16, serializer);
         sse_encode_String(mint, serializer);
         sse_encode_String(tokenProgram, serializer);
       case WalletError_InvalidPubkey(value: final value):
-        sse_encode_i_32(16, serializer);
+        sse_encode_i_32(17, serializer);
         sse_encode_String(value, serializer);
       case WalletError_InvalidMaxSpendInputs(
         maxInputs: final maxInputs,
         limit: final limit,
       ):
-        sse_encode_i_32(17, serializer);
+        sse_encode_i_32(18, serializer);
         sse_encode_u_64(maxInputs, serializer);
         sse_encode_u_64(limit, serializer);
       case WalletError_InvalidDerivationSignature():
-        sse_encode_i_32(18, serializer);
-      case WalletError_InvalidWalletKeys():
         sse_encode_i_32(19, serializer);
-      case WalletError_TransportFailed(message: final message):
+      case WalletError_InvalidWalletKeys():
         sse_encode_i_32(20, serializer);
-        sse_encode_String(message, serializer);
       case WalletError_SignatureInvalid():
         sse_encode_i_32(21, serializer);
       case WalletError_SignatureCountMismatch(
@@ -5417,62 +5273,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(22, serializer);
         sse_encode_u_64(expected, serializer);
         sse_encode_u_64(got, serializer);
-      case WalletError_TransactionNotConfirmed(signature: final signature):
-        sse_encode_i_32(23, serializer);
-        sse_encode_String(signature, serializer);
-      case WalletError_TransactionExpired(signature: final signature):
-        sse_encode_i_32(24, serializer);
-        sse_encode_String(signature, serializer);
       case WalletError_TransactionOutcomeUnknown(
         signature: final signature,
         message: final message,
       ):
-        sse_encode_i_32(25, serializer);
+        sse_encode_i_32(23, serializer);
+        sse_encode_String(signature, serializer);
+        sse_encode_String(message, serializer);
+      case WalletError_TransactionNotIndexed(
+        signature: final signature,
+        message: final message,
+      ):
+        sse_encode_i_32(24, serializer);
         sse_encode_String(signature, serializer);
         sse_encode_String(message, serializer);
       case WalletError_ProverPolicyMissing():
-        sse_encode_i_32(26, serializer);
+        sse_encode_i_32(25, serializer);
       case WalletError_ProofMalformed():
-        sse_encode_i_32(27, serializer);
+        sse_encode_i_32(26, serializer);
       case WalletError_ProofInvalid():
-        sse_encode_i_32(28, serializer);
-      case WalletError_UnsupportedCircuit():
-        sse_encode_i_32(29, serializer);
-      case WalletError_RpcUrlInsecure(url: final url):
-        sse_encode_i_32(30, serializer);
-        sse_encode_String(url, serializer);
-      case WalletError_IndexerUrlInsecure(url: final url):
-        sse_encode_i_32(31, serializer);
-        sse_encode_String(url, serializer);
-      case WalletError_ProverUrlInsecure(url: final url):
-        sse_encode_i_32(32, serializer);
-        sse_encode_String(url, serializer);
-      case WalletError_PoseidonInputCountInvalid(count: final count):
-        sse_encode_i_32(33, serializer);
-        sse_encode_u_64(count, serializer);
-      case WalletError_PoseidonInputLengthInvalid(
-        index: final index,
-        length: final length,
-      ):
-        sse_encode_i_32(34, serializer);
-        sse_encode_u_64(index, serializer);
-        sse_encode_u_64(length, serializer);
-      case WalletError_SignerMissing():
-        sse_encode_i_32(35, serializer);
-      case WalletError_SignerMismatch(
-        wallet: final wallet,
-        signer: final signer,
-      ):
-        sse_encode_i_32(36, serializer);
-        sse_encode_String(wallet, serializer);
-        sse_encode_String(signer, serializer);
-      case WalletError_UnexpectedSigners(signers: final signers):
-        sse_encode_i_32(37, serializer);
-        sse_encode_list_String(signers, serializer);
+        sse_encode_i_32(27, serializer);
       case WalletError_WalletClosed():
-        sse_encode_i_32(38, serializer);
+        sse_encode_i_32(28, serializer);
       case WalletError_Client(message: final message):
-        sse_encode_i_32(39, serializer);
+        sse_encode_i_32(29, serializer);
         sse_encode_String(message, serializer);
     }
   }
@@ -5518,407 +5342,20 @@ class CachedOutputImpl extends RustOpaque implements CachedOutput {
   );
 
   BigInt get amount =>
-      RustLib.instance.api.sprMobileCachedOutputAmount(that: this);
+      RustLib.instance.api.sprWalletCachedOutputAmount(that: this);
 
   Uint8List get commitment =>
-      RustLib.instance.api.sprMobileCachedOutputCommitment(that: this);
+      RustLib.instance.api.sprWalletCachedOutputCommitment(that: this);
 
-  /// An independent handle for bridge calls that take ownership of inputs.
+  /// An independent handle for bindings whose calls take ownership of inputs.
   CachedOutput copy() =>
-      RustLib.instance.api.sprMobileCachedOutputCopy(that: this);
+      RustLib.instance.api.sprWalletCachedOutputCopy(that: this);
 
   String? get mint =>
-      RustLib.instance.api.sprMobileCachedOutputMint(that: this);
+      RustLib.instance.api.sprWalletCachedOutputMint(that: this);
 
   CacheTarget get target =>
-      RustLib.instance.api.sprMobileCachedOutputTarget(that: this);
-}
-
-@sealed
-class MobileWalletImpl extends RustOpaque implements MobileWallet {
-  // Not to be used by end users
-  MobileWalletImpl.frbInternalDcoDecode(List<dynamic> wire)
-    : super.frbInternalDcoDecode(wire, _kStaticData);
-
-  // Not to be used by end users
-  MobileWalletImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
-    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
-
-  static final _kStaticData = RustArcStaticData(
-    rustArcIncrementStrongCount:
-        RustLib.instance.api.rust_arc_increment_strong_count_MobileWallet,
-    rustArcDecrementStrongCount:
-        RustLib.instance.api.rust_arc_decrement_strong_count_MobileWallet,
-    rustArcDecrementStrongCountPtr:
-        RustLib.instance.api.rust_arc_decrement_strong_count_MobileWalletPtr,
-  );
-
-  /// Transaction history, read from the indexer now, newest first: one
-  /// entry per asset each transaction moved, in SOL and every mint
-  /// [`Self::balances`] reports.
-  ///
-  /// The indexer does not say which spends were withdrawals: a spend whose
-  /// outputs are all this wallet's own is listed as a withdrawal, one with
-  /// another wallet's output as sent. Non-own private recipient tags are
-  /// included without extra registry or transaction reads. Block times come
-  /// from the RPC for a bounded number of the newest uncached slots per
-  /// read, with bounded concurrency; an unavailable timestamp stays `None`,
-  /// is asked for again after a growing wait, and never fails the read.
-  Future<List<ActivityEntry>> activity() =>
-      RustLib.instance.api.sprMobileMobileWalletActivity(that: this);
-
-  /// Spendable private balances, read from the indexer now: one per asset
-  /// held in SOL and the mints the wallet knows, each with what prepared
-  /// spends reserve of it and the most one spend can take per proof width.
-  Future<List<TokenBalance>> balances() =>
-      RustLib.instance.api.sprMobileMobileWalletBalances(that: this);
-
-  /// Wait for a transaction the application sent itself, as
-  /// [`Self::submit`] waits for a send whose response was lost: until Solana
-  /// confirms it and, for shielded-pool transactions, the indexer has it,
-  /// so the next balance or spend reads the notes it created and not the
-  /// ones it spent; the chain's error when the chain refused it;
-  /// [`WalletError::TransactionOutcomeUnknown`] when history cannot
-  /// establish its outcome, even after blockhash expiry. A spend's notes
-  /// are released with every outcome but the unknown one.
-  ///
-  /// `signature` is the transaction signature, the fee payer's; it is
-  /// checked against `pending` before anything is asked.
-  Future<void> confirm({
-    required PreparedTransaction pending,
-    required String signature,
-  }) => RustLib.instance.api.sprMobileMobileWalletConfirm(
-    that: this,
-    pending: pending,
-    signature: signature,
-  );
-
-  /// The keys [`Self::open_with_keys`] opens this wallet from.
-  Future<WalletKeys> exportKeys() =>
-      RustLib.instance.api.sprMobileMobileWalletExportKeys(that: this);
-
-  /// Versioned, wallet-authenticated snapshot. Contains private amounts and
-  /// blindings: store securely with the run and submission signatures.
-  Future<String> exportPreparedTransaction({
-    required PreparedTransaction pending,
-  }) => RustLib.instance.api.sprMobileMobileWalletExportPreparedTransaction(
-    that: this,
-    pending: pending,
-  );
-
-  /// Whether this account's user record lets merges of its notes run.
-  /// `false` before registration.
-  Future<bool> mergingEnabled() =>
-      RustLib.instance.api.sprMobileMobileWalletMergingEnabled(that: this);
-
-  /// [`Self::balances`] and [`Self::activity`] from one read of the
-  /// indexer, and the assets of notes that could not be included in either.
-  Future<WalletOverview> overview() =>
-      RustLib.instance.api.sprMobileMobileWalletOverview(that: this);
-
-  /// Build an unsigned [CreateCache, MergeTransact], including an idempotent
-  /// cache creation in every round. Notes come from the target's one tree.
-  /// With `input_ids`, use exactly those notes in that order, infer the mint,
-  /// and reject `mint` or `max_inputs`. Missing or reserved inputs fail rather
-  /// than selecting replacements. Save the ordered IDs with the run.
-  Future<PreparedTransaction> prepareCachedMerge({
-    required CacheTarget target,
-    String? mint,
-    int? maxInputs,
-    BigInt? priorityFeeLamports,
-    List<String>? inputIds,
-  }) => RustLib.instance.api.sprMobileMobileWalletPrepareCachedMerge(
-    that: this,
-    target: target,
-    mint: mint,
-    maxInputs: maxInputs,
-    priorityFeeLamports: priorityFeeLamports,
-    inputIds: inputIds,
-  );
-
-  /// Spend only these cache outputs. Deliberately does not silently add tree
-  /// inputs: the input set stays the one the app approved for this run.
-  Future<PreparedTransaction> prepareCachedSpend({
-    required List<Output> outputs,
-    required List<CachedOutput> cachedInputs,
-    String? mint,
-    String? feePayer,
-    BigInt? priorityFeeLamports,
-  }) => RustLib.instance.api.sprMobileMobileWalletPrepareCachedSpend(
-    that: this,
-    outputs: outputs,
-    cachedInputs: cachedInputs,
-    mint: mint,
-    feePayer: feePayer,
-    priorityFeeLamports: priorityFeeLamports,
-  );
-
-  /// Deposit public SOL (`mint` `None`) or tokens from this account into
-  /// its own private balance. Deposits carry no proof.
-  ///
-  /// The first deposit of a mint into the pool creates the mint's registry
-  /// entry and vault in the same transaction, signed and paid for by this
-  /// account; [`Operation::Deposit`] says so. A pool whose protocol config
-  /// lets only its authority create them refuses with
-  /// [`WalletError::AssetNotSupported`] before the blockhash is read. Two
-  /// first deposits of one mint prepared at the same time both create
-  /// them, so the second to land fails.
-  Future<PreparedTransaction> prepareDeposit({
-    String? mint,
-    required BigInt amount,
-    BigInt? priorityFeeLamports,
-  }) => RustLib.instance.api.sprMobileMobileWalletPrepareDeposit(
-    that: this,
-    mint: mint,
-    amount: amount,
-    priorityFeeLamports: priorityFeeLamports,
-  );
-
-  /// Build and prove a merge of the smallest notes of `mint` (SOL for
-  /// `None`) on one tree into one: at most `max_inputs` of them, 24 when
-  /// `None`, 54 at most. Notes that prepared spends reserve are left out,
-  /// and the merge reserves its own. Fails with
-  /// [`WalletError::NothingToMerge`] below two notes, and with
-  /// [`WalletError::MergingDisabled`] unless [`Self::prepare_merging`] turned
-  /// merging on.
-  ///
-  /// The merge needs no signature of this account: `fee_payer` pays and
-  /// signs alone, this account when `None`. A merge is proved with this
-  /// wallet's nullifier secret, which the prover receives. The proof expires
-  /// after ten minutes, so a merge cannot be sent later by whoever holds it;
-  /// [`Self::refresh`] does not extend it.
-  Future<PreparedTransaction> prepareMerge({
-    String? mint,
-    int? maxInputs,
-    String? feePayer,
-    BigInt? priorityFeeLamports,
-  }) => RustLib.instance.api.sprMobileMobileWalletPrepareMerge(
-    that: this,
-    mint: mint,
-    maxInputs: maxInputs,
-    feePayer: feePayer,
-    priorityFeeLamports: priorityFeeLamports,
-  );
-
-  /// Turn merges of this account's notes on or off; this account signs.
-  /// `None` when the record already says so. While merging is on, a merge
-  /// proved with this wallet's nullifier secret is valid without this
-  /// account's signature: whoever holds the secret and the notes, such as
-  /// the prover of its spends, can merge them. It cannot move funds.
-  Future<PreparedTransaction?> prepareMerging({
-    required bool enabled,
-    BigInt? priorityFeeLamports,
-  }) => RustLib.instance.api.sprMobileMobileWalletPrepareMerging(
-    that: this,
-    enabled: enabled,
-    priorityFeeLamports: priorityFeeLamports,
-  );
-
-  /// `None` when the registry already holds this wallet's address. Fails
-  /// with [`WalletError::RegistrationConflict`] when it holds other keys:
-  /// this wallet never replaces them. `priority_fee_lamports` overrides
-  /// [`WalletConfig::priority_fee_lamports`], as on every prepared
-  /// transaction.
-  /// When `enable_merging` is `Some(true)`, a new registration also selects
-  /// `PoseidonCtrV1` in the same message, after register. `None` and
-  /// `Some(false)` leave merging disabled. An existing registration is
-  /// still a no-op; use [`Self::prepare_merging`] to change its scheme.
-  Future<PreparedTransaction?> prepareRegistration({
-    BigInt? priorityFeeLamports,
-    bool? enableMerging,
-  }) => RustLib.instance.api.sprMobileMobileWalletPrepareRegistration(
-    that: this,
-    priorityFeeLamports: priorityFeeLamports,
-    enableMerging: enableMerging,
-  );
-
-  /// Build and prove a spend of `mint` (SOL for `None`) to `outputs`, in
-  /// one transaction. A private output is a note for a registered wallet,
-  /// its amount hidden and the note tagged with the recipient's Solana
-  /// address on chain; a public output moves funds to a Solana account,
-  /// tokens to its associated token account, recipient and amount public.
-  /// An application's own fee is one more private output, to its
-  /// registered collector.
-  ///
-  /// Before the network: no outputs fail with [`WalletError::NoOutputs`],
-  /// a zero amount with [`WalletError::AmountZero`]. Then, beside the note
-  /// selection, an unregistered private recipient fails with
-  /// [`WalletError::RecipientNotRegistered`] instead of being paid
-  /// publicly. A public token recipient without an associated token
-  /// account for the mint gets one: the transaction creates it ahead of
-  /// the spend, the fee payer pays its rent, and
-  /// [`Operation::Spend`]'s `created_token_accounts` names the recipient.
-  ///
-  /// The private outputs and the change take the proof's output slots,
-  /// public outputs none: a spend with `k` private outputs proves with
-  /// `k + 1` outputs, whose keys take at most 40 notes for `k <= 1`, 24
-  /// for `k <= 3`, 16 for `k <= 7` and 8 for `k <= 15`, within
-  /// [`WalletConfig::max_spend_inputs`]; past that it fails with
-  /// [`WalletError::MergeRequired`]. [`TokenBalance::limits`] says what
-  /// each width can take now.
-  ///
-  /// `fee_payer` pays the network fee, this account when `None`. The proof
-  /// binds it, so it cannot change after this call. Another fee payer signs
-  /// first, before this account.
-  ///
-  /// The prover at [`WalletConfig::prover_url`] proves it. The client
-  /// verifies the proof against the pinned verifying key and the public
-  /// input it computed itself before the message is built: a response that
-  /// is not a proof of the pinned key fails with
-  /// [`WalletError::ProofMalformed`], a proof that does not verify with
-  /// [`WalletError::ProofInvalid`].
-  Future<PreparedTransaction> prepareSpend({
-    required List<Output> outputs,
-    String? mint,
-    String? feePayer,
-    BigInt? priorityFeeLamports,
-  }) => RustLib.instance.api.sprMobileMobileWalletPrepareSpend(
-    that: this,
-    outputs: outputs,
-    mint: mint,
-    feePayer: feePayer,
-    priorityFeeLamports: priorityFeeLamports,
-  );
-
-  /// Spendable private balance of SOL (`mint` `None`) or `mint`, read from
-  /// the indexer now.
-  Future<BigInt> privateBalance({String? mint}) => RustLib.instance.api
-      .sprMobileMobileWalletPrivateBalance(that: this, mint: mint);
-
-  /// `pending` with a new blockhash and the same proof, for an approval that
-  /// outlived [`PreparedTransaction::last_valid_block_height`]. Signatures
-  /// over the old message do not apply to the new one.
-  ///
-  /// The proof stays valid while the trees still hold the roots it was built
-  /// on: a state tree keeps its last 500 roots, about its last 500
-  /// transactions, and a nullifier tree its last 100 batch roots. After that
-  /// the program rejects the proof as stale, and the spend is prepared again.
-  ///
-  /// A refreshed spend reserves its notes again until its new last valid
-  /// block height.
-  Future<PreparedTransaction> refresh({required PreparedTransaction pending}) =>
-      RustLib.instance.api.sprMobileMobileWalletRefresh(
-        that: this,
-        pending: pending,
-      );
-
-  /// Whether the user registry publishes this wallet's shielded address.
-  /// Others can only send to a registered wallet.
-  Future<RegistrationStatus> registrationStatus() =>
-      RustLib.instance.api.sprMobileMobileWalletRegistrationStatus(that: this);
-
-  /// Release the notes `pending` reserves, so the next spend can select
-  /// them: for a prepared spend that will not be sent, such as one the user
-  /// declined. [`Self::submit`] and [`Self::confirm`] do this once the
-  /// outcome is known.
-  Future<void> release({required PreparedTransaction pending}) => RustLib
-      .instance
-      .api
-      .sprMobileMobileWalletRelease(that: this, pending: pending);
-
-  /// Restore before allowing new spends. Restored reservations stay until
-  /// explicitly released or the transaction outcome is settled; expiry alone
-  /// does not establish that an interrupted submission failed.
-  Future<PreparedTransaction> restorePreparedTransaction({
-    required String snapshot,
-  }) => RustLib.instance.api.sprMobileMobileWalletRestorePreparedTransaction(
-    that: this,
-    snapshot: snapshot,
-  );
-
-  Future<String> shieldedAddress() =>
-      RustLib.instance.api.sprMobileMobileWalletShieldedAddress(that: this);
-
-  /// Read spendable notes now, excluding this wallet's reservations,
-  /// including predicted cache outputs. As with balances, unresolved assets
-  /// are omitted. Restore pending transactions before listing notes after a
-  /// restart.
-  Future<List<SpendableNote>> spendableNotes() =>
-      RustLib.instance.api.sprMobileMobileWalletSpendableNotes(that: this);
-
-  /// Attach the signatures, send, and wait as [`Self::confirm`] does.
-  /// Returns the signature.
-  ///
-  /// `signatures` follows [`PreparedTransaction::signers`]; each is checked
-  /// before anything is sent. A spend's notes are released once the send
-  /// has an outcome: spent when it landed, free again when the chain
-  /// refused it or it spent a note the chain already had. An unknown
-  /// outcome does not release them. Ordinary preparation reservations expire
-  /// at the last valid block height; cached and restored ones remain held.
-  Future<String> submit({
-    required PreparedTransaction pending,
-    required List<Uint8List> signatures,
-  }) => RustLib.instance.api.sprMobileMobileWalletSubmit(
-    that: this,
-    pending: pending,
-    signatures: signatures,
-  );
-
-  /// Fetch only the shielded events of `signature` and their confirmed
-  /// Solana transaction, then decrypt this wallet's rows. Does not scan or
-  /// warm the wallet's history or spendable-note cache. Asset/recipient
-  /// registry reads may be needed, but no history pages are fetched.
-  ///
-  /// A cold wallet can read its default-ring outgoing transfers and public
-  /// withdrawals using its transaction viewing key, without old input notes.
-  /// `outputs` keeps each private payment and public withdrawal separate,
-  /// excluding own change and padding. Block time and network fee come from
-  /// the same confirmed RPC read, including when indexing is still pending.
-  /// `Incomplete` reports unsupported spends or missing metadata rather than
-  /// returning an incorrect empty result. Recipient-tagged dummy padding
-  /// (possible on an exact-balance private send) is also incomplete: a cold
-  /// reader cannot authenticate it as padding without an output opening.
-  /// Use [`Self::transaction_with_prepared`] when the prepared spend was
-  /// saved. Only `Ready` with no entries means there are no activity rows
-  /// for this wallet's configured assets.
-  Future<TransactionLookup> transaction({required String signature}) => RustLib
-      .instance
-      .api
-      .sprMobileMobileWalletTransaction(that: this, signature: signature);
-
-  /// Like [`Self::transaction`], with output openings from a prepared spend
-  /// (including one restored after restart). Matching dummy commitments let
-  /// an exact-balance send be read without input-note history. Other outputs
-  /// and public settlements are verified as usual; saved amounts are not
-  /// used to infer the result. Unmatched openings cannot hide unreadable
-  /// outputs.
-  ///
-  /// This reads activity details; use [`Self::confirm`] to confirm a payment.
-  Future<TransactionLookup> transactionWithPrepared({
-    required String signature,
-    required PreparedTransaction pending,
-  }) => RustLib.instance.api.sprMobileMobileWalletTransactionWithPrepared(
-    that: this,
-    signature: signature,
-    pending: pending,
-  );
-
-  /// Check account owner, layout, run metadata and every expected commitment
-  /// at RPC confirmed commitment. Does not wait for the indexer or a prover job.
-  Future<void> verifyCachedOutputs({required List<CachedOutput> outputs}) =>
-      RustLib.instance.api.sprMobileMobileWalletVerifyCachedOutputs(
-        that: this,
-        outputs: outputs,
-      );
-
-  /// Recover a shielded-pool transaction by its signature, including after
-  /// an application restart. Searches RPC history and accepts a matching
-  /// indexed event when RPC history is unavailable. Success waits for the
-  /// indexer so balances include the transaction; confirmed chain errors
-  /// are returned immediately.
-  ///
-  /// Missing history returns [`WalletError::TransactionOutcomeUnknown`],
-  /// even after blockhash expiry: absence does not prove it never landed.
-  /// `last_valid_block_height` can stop the wait early, but does not make a
-  /// replacement payment safe. Keep the signature to check again.
-  Future<void> waitForTransaction({
-    required String signature,
-    BigInt? lastValidBlockHeight,
-  }) => RustLib.instance.api.sprMobileMobileWalletWaitForTransaction(
-    that: this,
-    signature: signature,
-    lastValidBlockHeight: lastValidBlockHeight,
-  );
+      RustLib.instance.api.sprWalletCachedOutputTarget(that: this);
 }
 
 @sealed
@@ -5951,39 +5388,39 @@ class PreparedTransactionImpl extends RustOpaque
 
   /// Predicted output of a cache-targeted merge; persist with the transaction.
   CachedOutput? get cachedOutput =>
-      RustLib.instance.api.sprMobilePreparedTransactionCachedOutput(that: this);
+      RustLib.instance.api.sprWalletPreparedTransactionCachedOutput(that: this);
 
   /// The base58 account that pays the network fee: the first signer.
   String get feePayer =>
-      RustLib.instance.api.sprMobilePreparedTransactionFeePayer(that: this);
+      RustLib.instance.api.sprWalletPreparedTransactionFeePayer(that: this);
 
   /// The last block height at which the message can still land. Past it,
   /// `refresh` gives it a new blockhash without a new proof.
   BigInt get lastValidBlockHeight => RustLib.instance.api
-      .sprMobilePreparedTransactionLastValidBlockHeight(that: this);
+      .sprWalletPreparedTransactionLastValidBlockHeight(that: this);
 
   /// The serialized Solana message every signer signs with Ed25519.
   Uint8List get message =>
-      RustLib.instance.api.sprMobilePreparedTransactionMessage(that: this);
+      RustLib.instance.api.sprWalletPreparedTransactionMessage(that: this);
 
   /// What it does, with what it moves and to whom.
   Operation get operation =>
-      RustLib.instance.api.sprMobilePreparedTransactionOperation(that: this);
+      RustLib.instance.api.sprWalletPreparedTransactionOperation(that: this);
 
   /// Output slots of a spend, in proof order, including padding. Empty
   /// unless this is a spend. Do not log them.
-  List<OutputOpening> get outputs =>
-      RustLib.instance.api.sprMobilePreparedTransactionOutputs(that: this);
+  List<OutputOpening> get outputOpenings => RustLib.instance.api
+      .sprWalletPreparedTransactionOutputOpenings(that: this);
 
   /// Total priority fee in lamports, added to the base transaction fee.
   /// Read from the prepared message header; zero when unset.
   BigInt get priorityFeeLamports => RustLib.instance.api
-      .sprMobilePreparedTransactionPriorityFeeLamports(that: this);
+      .sprWalletPreparedTransactionPriorityFeeLamports(that: this);
 
   /// Base58 public keys that must sign, in signature order. The first is
   /// the fee payer, whose signature is the transaction signature.
   List<String> get signers =>
-      RustLib.instance.api.sprMobilePreparedTransactionSigners(that: this);
+      RustLib.instance.api.sprWalletPreparedTransactionSigners(that: this);
 }
 
 @sealed
@@ -6003,5 +5440,427 @@ class TransportImpl extends RustOpaque implements Transport {
         RustLib.instance.api.rust_arc_decrement_strong_count_Transport,
     rustArcDecrementStrongCountPtr:
         RustLib.instance.api.rust_arc_decrement_strong_count_TransportPtr,
+  );
+}
+
+@sealed
+class WalletImpl extends RustOpaque implements Wallet {
+  // Not to be used by end users
+  WalletImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  WalletImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_Wallet,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_Wallet,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_WalletPtr,
+  );
+
+  /// Transaction history, read from the indexer now, newest first: one
+  /// entry per asset each transaction moved, in SOL and every mint
+  /// [`Self::balances`] reports.
+  ///
+  /// The indexer does not say which spends were withdrawals: a spend whose
+  /// outputs are all this wallet's own is listed as a withdrawal, one with
+  /// another wallet's output as sent. Non-own private recipient tags are
+  /// included without extra registry or transaction reads. Block times come
+  /// from the RPC for a bounded number of the newest uncached slots per
+  /// read, with bounded concurrency; an unavailable timestamp stays `None`,
+  /// is asked for again after a growing wait, and never fails the read.
+  Future<List<ActivityEntry>> activity() =>
+      RustLib.instance.api.sprWalletWalletActivity(that: this);
+
+  /// Spendable private balances, read from the indexer now: one per asset
+  /// held in SOL and the mints the wallet knows, each with what prepared
+  /// spends reserve of it and the most one spend can take per proof width.
+  Future<List<TokenBalance>> balances() =>
+      RustLib.instance.api.sprWalletWalletBalances(that: this);
+
+  /// Wait for a transaction the application sent itself, as
+  /// [`Self::submit`] waits for a send whose response was lost: until Solana
+  /// confirms it and, for shielded-pool transactions, the indexer has it,
+  /// so the next balance or spend reads the UTXOs it created and not the
+  /// ones it spent; the chain's error when the chain refused it;
+  /// [`WalletError::TransactionOutcomeUnknown`] when history cannot
+  /// establish its outcome, even after blockhash expiry. A spend's UTXOs
+  /// are held again if they were released, and released with every outcome
+  /// but the unknown one.
+  ///
+  /// `signature` is the transaction signature, the fee payer's; it is
+  /// checked against `pending` before anything is asked.
+  Future<void> confirm({
+    required PreparedTransaction pending,
+    required String signature,
+  }) => RustLib.instance.api.sprWalletWalletConfirm(
+    that: this,
+    pending: pending,
+    signature: signature,
+  );
+
+  /// The keys [`Self::open_with_keys`] opens this wallet from.
+  Future<WalletKeys> exportKeys() =>
+      RustLib.instance.api.sprWalletWalletExportKeys(that: this);
+
+  /// Versioned, wallet-authenticated snapshot. Contains private amounts and
+  /// blindings: store securely with the run and submission signatures.
+  Future<String> exportPreparedTransaction({
+    required PreparedTransaction pending,
+  }) => RustLib.instance.api.sprWalletWalletExportPreparedTransaction(
+    that: this,
+    pending: pending,
+  );
+
+  /// Whether this account's user record lets merges of its UTXOs run.
+  /// `false` before registration.
+  Future<bool> mergingEnabled() =>
+      RustLib.instance.api.sprWalletWalletMergingEnabled(that: this);
+
+  /// [`Self::balances`] and [`Self::activity`] from one read of the
+  /// indexer, and the assets of UTXOs that could not be included in either.
+  Future<WalletOverview> overview() =>
+      RustLib.instance.api.sprWalletWalletOverview(that: this);
+
+  /// Build and prove a merge of `inputs` into `target`'s cache slot: an
+  /// unsigned `CreateCache`, idempotent and in every round, and
+  /// `MergeTransact`. The sponsor pays and signs alone.
+  Future<PreparedTransaction> prepareCachedMerge({
+    required CacheTarget target,
+    required MergeInputs inputs,
+    BigInt? priorityFeeLamports,
+  }) => RustLib.instance.api.sprWalletWalletPrepareCachedMerge(
+    that: this,
+    target: target,
+    inputs: inputs,
+    priorityFeeLamports: priorityFeeLamports,
+  );
+
+  /// Spend only these cache outputs. Deliberately does not silently add tree
+  /// inputs: the input set stays the one the app approved for this run.
+  Future<PreparedTransaction> prepareCachedSpend({
+    required List<Payment> payments,
+    required List<CachedOutput> cachedInputs,
+    String? mint,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
+  }) => RustLib.instance.api.sprWalletWalletPrepareCachedSpend(
+    that: this,
+    payments: payments,
+    cachedInputs: cachedInputs,
+    mint: mint,
+    feePayer: feePayer,
+    priorityFeeLamports: priorityFeeLamports,
+  );
+
+  /// Deposit public SOL (`mint` `None`) or tokens from this account into
+  /// its own private balance. Deposits carry no proof.
+  ///
+  /// The first deposit of a mint into the pool creates the mint's registry
+  /// entry and vault in the same transaction, signed and paid for by this
+  /// account; [`Operation::Deposit`] says so. A pool whose protocol config
+  /// lets only its authority create them refuses with
+  /// [`WalletError::AssetNotSupported`] before the blockhash is read. Two
+  /// first deposits of one mint prepared at the same time both create
+  /// them, so the second to land fails.
+  Future<PreparedTransaction> prepareDeposit({
+    String? mint,
+    required BigInt amount,
+    BigInt? priorityFeeLamports,
+  }) => RustLib.instance.api.sprWalletWalletPrepareDeposit(
+    that: this,
+    mint: mint,
+    amount: amount,
+    priorityFeeLamports: priorityFeeLamports,
+  );
+
+  /// Build and prove a merge of the smallest UTXOs of `mint` (SOL for
+  /// `None`) on one tree into one: at most `max_inputs` of them, 24 when
+  /// `None`, 51 at most. UTXOs that prepared spends reserve are left out,
+  /// and the merge reserves its own. Fails with
+  /// [`WalletError::NothingToMerge`] below two UTXOs, and with
+  /// [`WalletError::MergingDisabled`] unless [`Self::prepare_merging`] turned
+  /// merging on.
+  ///
+  /// The merge needs no signature of this account: `fee_payer` pays and
+  /// signs alone, this account when `None`. A merge is proved with this
+  /// wallet's nullifier secret, which the prover receives. The proof expires
+  /// after ten minutes, so a merge cannot be sent later by whoever holds it;
+  /// [`Self::refresh`] does not extend it.
+  Future<PreparedTransaction> prepareMerge({
+    String? mint,
+    int? maxInputs,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
+  }) => RustLib.instance.api.sprWalletWalletPrepareMerge(
+    that: this,
+    mint: mint,
+    maxInputs: maxInputs,
+    feePayer: feePayer,
+    priorityFeeLamports: priorityFeeLamports,
+  );
+
+  /// Turn merges of this account's UTXOs on or off; this account signs.
+  /// `None` when the record already says so, or there is none to turn off.
+  /// Turning merging on fails for an account without a record:
+  /// [`Self::prepare_registration`] registers it with merging on. While
+  /// merging is on, a merge proved with this wallet's nullifier secret is
+  /// valid without this account's signature: whoever holds the secret and
+  /// the UTXOs, such as the prover of its spends, can merge them. It cannot
+  /// move funds.
+  Future<PreparedTransaction?> prepareMerging({
+    required bool enabled,
+    BigInt? priorityFeeLamports,
+  }) => RustLib.instance.api.sprWalletWalletPrepareMerging(
+    that: this,
+    enabled: enabled,
+    priorityFeeLamports: priorityFeeLamports,
+  );
+
+  /// `None` when the registry already holds this wallet's address. Fails
+  /// with [`WalletError::RegistrationConflict`] when it holds other keys:
+  /// this wallet never replaces them.
+  ///
+  /// With `enable_merging` the registration also turns merging on, in the
+  /// same message. An existing registration is left as it is;
+  /// [`Self::prepare_merging`] changes it.
+  ///
+  /// `fee_payer` pays the network fee and the record's rent, this account
+  /// when `None`; another fee payer signs first, before this account.
+  /// `priority_fee_lamports` overrides
+  /// [`WalletConfig::priority_fee_lamports`], as on every prepared
+  /// transaction.
+  Future<PreparedTransaction?> prepareRegistration({
+    required bool enableMerging,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
+  }) => RustLib.instance.api.sprWalletWalletPrepareRegistration(
+    that: this,
+    enableMerging: enableMerging,
+    feePayer: feePayer,
+    priorityFeeLamports: priorityFeeLamports,
+  );
+
+  /// Build and prove a spend of `mint` (SOL for `None`) on `payments`, in
+  /// one transaction. A private payment is a UTXO for a registered wallet,
+  /// its amount hidden and the UTXO tagged with the recipient's Solana
+  /// address on chain; a public payment moves funds to a Solana account,
+  /// tokens to its associated token account, recipient and amount public.
+  /// An application's own fee is one more private payment, to its
+  /// registered collector.
+  ///
+  /// Before the network: no payments fail with [`WalletError::NoPayments`],
+  /// a zero amount with [`WalletError::AmountZero`]. Then, beside the UTXO
+  /// selection, an unregistered private recipient fails with
+  /// [`WalletError::RecipientNotRegistered`] instead of being paid
+  /// publicly, and one whose keys the RPC and the indexer do not both
+  /// hold with [`WalletError::RecipientKeysMismatch`]. A public token recipient without an associated token
+  /// account for the mint gets one: the transaction creates it ahead of
+  /// the spend, the fee payer pays its rent, and
+  /// [`Operation::Spend`]'s `created_token_accounts` names the recipient.
+  ///
+  /// The private payments and the change take the proof's output slots,
+  /// public payments none: a spend with `k` private payments proves with
+  /// `k + 1` outputs, whose keys take at most 40 UTXOs for `k <= 1`, 24
+  /// for `k <= 3`, 16 for `k <= 7` and 8 for `k <= 15`, within
+  /// [`WalletConfig::max_spend_inputs`]; past that it fails with
+  /// [`WalletError::MergeRequired`]. [`TokenBalance::limits`] says what
+  /// each width can take now.
+  ///
+  /// `fee_payer` pays the network fee, this account when `None`. The proof
+  /// binds it, so it cannot change after this call. Another fee payer signs
+  /// first, before this account.
+  ///
+  /// The prover at [`WalletConfig::prover_url`] proves it. The client
+  /// verifies the proof against the pinned verifying key and the public
+  /// input it computed itself before the message is built: a response that
+  /// is not a proof of the pinned key fails with
+  /// [`WalletError::ProofMalformed`], a proof that does not verify with
+  /// [`WalletError::ProofInvalid`]. A spend whose transaction would exceed
+  /// the v1 limits fails before the prover is asked.
+  Future<PreparedTransaction> prepareSpend({
+    required List<Payment> payments,
+    String? mint,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
+  }) => RustLib.instance.api.sprWalletWalletPrepareSpend(
+    that: this,
+    payments: payments,
+    mint: mint,
+    feePayer: feePayer,
+    priorityFeeLamports: priorityFeeLamports,
+  );
+
+  /// Spendable private balance of SOL (`mint` `None`) or `mint`, read from
+  /// the indexer now.
+  Future<BigInt> privateBalance({String? mint}) => RustLib.instance.api
+      .sprWalletWalletPrivateBalance(that: this, mint: mint);
+
+  /// `pending` with a new blockhash and the same proof, for an approval that
+  /// outlived [`PreparedTransaction::last_valid_block_height`]. Signatures
+  /// over the old message do not apply to the new one.
+  ///
+  /// The proof stays valid while the trees still hold the roots it was built
+  /// on: a state tree keeps its last 500 roots, about its last 500
+  /// transactions, and a nullifier tree its last 100 batch roots. After that
+  /// the program rejects the proof as stale, and the spend is prepared again.
+  ///
+  /// A refreshed spend holds the UTXOs of `pending`, as `pending` still
+  /// does: until its new last valid block height, and no shorter than
+  /// before. A release of either frees them for both, and so does an
+  /// outcome of either, except the chain's refusal of `pending` before the
+  /// refreshed one's, and that of the refreshed one while `pending` is
+  /// being sent or may have gone out. It fails when a spend prepared since
+  /// holds one.
+  ///
+  /// A refresh to the same blockhash returns the same transaction. To
+  /// another one it returns another transaction: one sent of `pending`
+  /// keeps its own outcome, which [`Self::confirm`] reads.
+  Future<PreparedTransaction> refresh({required PreparedTransaction pending}) =>
+      RustLib.instance.api.sprWalletWalletRefresh(that: this, pending: pending);
+
+  /// Whether the user registry publishes this wallet's shielded address.
+  /// Others can only send to a registered wallet.
+  Future<RegistrationStatus> registrationStatus() =>
+      RustLib.instance.api.sprWalletWalletRegistrationStatus(that: this);
+
+  /// Release the UTXOs `pending` reserves, so the next spend can select
+  /// them: for a prepared spend that will not be sent, such as one the user
+  /// declined. [`Self::submit`] and [`Self::confirm`] do this once the
+  /// outcome is known. A transaction, the ones refreshed from it and the
+  /// ones restored from its snapshots hold the same UTXOs: releasing one
+  /// releases them for all, sent or not. A later [`Self::submit`] or
+  /// [`Self::confirm`] of one holds them again.
+  Future<void> release({required PreparedTransaction pending}) =>
+      RustLib.instance.api.sprWalletWalletRelease(that: this, pending: pending);
+
+  /// Restore before allowing new spends. Restored reservations stay until
+  /// explicitly released or the transaction outcome is settled; expiry alone
+  /// does not establish that an interrupted submission failed.
+  Future<PreparedTransaction> restorePreparedTransaction({
+    required String snapshot,
+  }) => RustLib.instance.api.sprWalletWalletRestorePreparedTransaction(
+    that: this,
+    snapshot: snapshot,
+  );
+
+  Future<String> shieldedAddress() =>
+      RustLib.instance.api.sprWalletWalletShieldedAddress(that: this);
+
+  /// Read spendable UTXOs now, excluding this wallet's reservations,
+  /// including predicted cache outputs. As with balances, unresolved assets
+  /// are omitted. Restore pending transactions before listing UTXOs after a
+  /// restart.
+  Future<List<SpendableUtxo>> spendableUtxos() =>
+      RustLib.instance.api.sprWalletWalletSpendableUtxos(that: this);
+
+  /// Attach the signatures, send, and wait as [`Self::confirm`] does.
+  /// Returns the signature.
+  ///
+  /// `signatures` follows [`PreparedTransaction::signers`]; each is checked
+  /// before anything is sent. A spend's UTXOs are released once the send
+  /// has an outcome: spent when it landed, free again when the chain
+  /// refused it or it spent a UTXO the chain already had. An unknown
+  /// outcome does not release them. Ordinary preparation reservations expire
+  /// at the last valid block height; cached and restored ones remain held.
+  ///
+  /// A transaction that may have gone out before has the outcome its
+  /// history shows: the chain's refusal of the new send says nothing of the
+  /// earlier one. That is one sent without an outcome, here or by the
+  /// application ([`Self::confirm`],
+  /// [`PreparedTransaction::signed_transaction`]), and a restored one,
+  /// through any prepared transaction of the same message in any wallet of
+  /// the process. An application that sent it any other way calls
+  /// [`Self::confirm`], not this.
+  ///
+  /// One call sends a transaction at a time: another waits for that send.
+  /// While it is sent it may land: no refusal of the same spend with
+  /// another blockhash frees its UTXOs.
+  ///
+  /// UTXOs released since `pending` was prepared, as by the chain's
+  /// refusal of an earlier send of it, are held again before it is sent.
+  /// When another prepared transaction holds one by now, it fails with
+  /// nothing sent, unless it may have gone out before.
+  ///
+  /// [`WalletError::TransactionNotIndexed`] means it landed and the indexer
+  /// did not have it in time: it must not be sent again.
+  Future<String> submit({
+    required PreparedTransaction pending,
+    required List<Uint8List> signatures,
+  }) => RustLib.instance.api.sprWalletWalletSubmit(
+    that: this,
+    pending: pending,
+    signatures: signatures,
+  );
+
+  /// Fetch only the shielded events of `signature` and their confirmed
+  /// Solana transaction, then decrypt this wallet's rows. Does not scan or
+  /// warm the wallet's history or spendable-UTXO cache. Asset/recipient
+  /// registry reads may be needed, but no history pages are fetched.
+  ///
+  /// A cold wallet can read its default-ring outgoing transfers and public
+  /// withdrawals using its transaction viewing key, without old input UTXOs.
+  /// `payments` keeps each private payment and public withdrawal separate,
+  /// excluding own change and padding. Block time and network fee come from
+  /// the same confirmed RPC read, including when indexing is still pending.
+  /// `Incomplete` reports unsupported spends or missing metadata rather than
+  /// returning an incorrect empty result. Only `Ready` with no entries means
+  /// there are no activity rows for this wallet's configured assets.
+  ///
+  /// The RPC's transaction must verify under `signature`, or the call
+  /// fails. Rows are read only when the indexer's events are the ones that
+  /// transaction emitted, each with its kind and none left out, and public
+  /// payments only from an instruction its signers signed; without the
+  /// RPC's transaction the events have no evidence and the result is
+  /// `Incomplete`.
+  ///
+  /// `openings` are [`PreparedTransaction::output_openings`] of the spend
+  /// sent as `signature`, when the application still has it (also after a
+  /// restore); empty otherwise. Recipient-tagged dummy padding, possible on
+  /// an exact-balance private send, is `Incomplete` without them: a cold
+  /// reader cannot authenticate it as padding. Matching dummy commitments
+  /// let such a send be read. Other outputs and public settlements are
+  /// verified as usual; saved amounts are not used to infer the result, and
+  /// unmatched openings cannot hide unreadable outputs.
+  ///
+  /// This reads activity details; use [`Self::confirm`] to confirm a payment.
+  Future<TransactionLookup> transaction({
+    required String signature,
+    required List<OutputOpening> openings,
+  }) => RustLib.instance.api.sprWalletWalletTransaction(
+    that: this,
+    signature: signature,
+    openings: openings,
+  );
+
+  /// Check account owner, layout, run metadata and every expected commitment
+  /// at RPC confirmed commitment. Does not wait for the indexer or a prover job.
+  Future<void> verifyCachedOutputs({required List<CachedOutput> outputs}) =>
+      RustLib.instance.api.sprWalletWalletVerifyCachedOutputs(
+        that: this,
+        outputs: outputs,
+      );
+
+  /// Recover a shielded-pool transaction by its signature, including after
+  /// an application restart. Only the RPC's confirmed status settles it:
+  /// an indexer's event alone does not. Success waits for the indexer so
+  /// balances include the transaction; confirmed chain errors are returned
+  /// immediately.
+  ///
+  /// Missing history returns [`WalletError::TransactionOutcomeUnknown`],
+  /// even after blockhash expiry: absence does not prove it never landed.
+  /// `last_valid_block_height` can stop the wait early, but does not make a
+  /// replacement payment safe. Keep the signature to check again.
+  Future<void> waitForTransaction({
+    required String signature,
+    BigInt? lastValidBlockHeight,
+  }) => RustLib.instance.api.sprWalletWalletWaitForTransaction(
+    that: this,
+    signature: signature,
+    lastValidBlockHeight: lastValidBlockHeight,
   );
 }

@@ -25,12 +25,12 @@ String approvalText(Operation operation) {
     final asset? => asset.format(units),
     null => '$units units of ${shortAddress(mint!)}',
   };
-  // Each output says whether its recipient receives it privately, as a note,
+  // Each output says whether its recipient receives it privately, as a UTXO,
   // or publicly, to its Solana account.
-  String pay(Output output, String? mint) => switch (output) {
-    Output_Private(:final recipient, :final amount) =>
+  String pay(Payment output, String? mint) => switch (output) {
+    Payment_Private(:final recipient, :final amount) =>
       '${format(amount, mint)} privately to ${shortAddress(recipient)}',
-    Output_Public(:final recipient, :final amount) =>
+    Payment_Public(:final recipient, :final amount) =>
       '${format(amount, mint)} publicly to ${shortAddress(recipient)}',
   };
   return switch (operation) {
@@ -42,15 +42,17 @@ String approvalText(Operation operation) {
           ? 'Shield ${format(amount, mint)}, and pay the rent of the '
                 "token's first shielded-pool accounts"
           : 'Shield ${format(amount, mint)}',
-    Operation_Spend(:final mint, :final outputs, :final createdTokenAccounts) =>
-      'Send ${outputs.map((output) => pay(output, mint)).join(', ')}'
+    Operation_Spend(
+      :final mint,
+      :final payments,
+      :final createdTokenAccounts,
+    ) =>
+      'Send ${payments.map((payment) => pay(payment, mint)).join(', ')}'
           '${createdTokenAccounts.isEmpty ? '' : ', creating a token account for ${createdTokenAccounts.map(shortAddress).join(', ')} (you pay its rent)'}',
     Operation_Merging(:final enabled) =>
-      enabled ? 'Allow merges of your notes' : 'Stop merges of your notes',
+      enabled ? 'Allow merges of your UTXOs' : 'Stop merges of your UTXOs',
     Operation_Merge(:final mint, :final amount) =>
-      'Combine notes holding ${format(amount, mint)}',
-    Operation_Custom(:final programs) =>
-      'Call ${programs.map(shortAddress).join(', ')}',
+      'Combine UTXOs holding ${format(amount, mint)}',
   };
 }
 
@@ -61,27 +63,28 @@ String friendlyError(Object error, {DemoAsset asset = sol}) {
   return switch (error) {
     WalletError_RecipientNotRegistered() =>
       "That account hasn't set up a private wallet yet.",
+    WalletError_RecipientKeysMismatch() => "The servers disagree about that account's private keys. Try again later.",
     WalletError_RegistrationConflict() =>
       'This account is registered with keys from another app.',
     WalletError_InsufficientPrivateBalance(:final available) =>
       'Insufficient private balance: ${asset.format(available)} available.',
     WalletError_MergeRequired(:final maxInputs) =>
-      'This amount needs more than $maxInputs notes. Merge notes first or send a smaller amount.',
+      'This amount needs more than $maxInputs UTXOs. Merge UTXOs first or send a smaller amount.',
     WalletError_TooManyInputTrees() =>
       'Your balance is split across trees. Send a smaller amount.',
     WalletError_AmountZero() => 'Enter an amount above zero.',
     WalletError_NothingToMerge() => 'There is nothing to merge yet.',
-    WalletError_NotesAlreadySpent() =>
+    WalletError_UtxosAlreadySpent() =>
       'Your balance is still updating. Try again in a moment.',
     WalletError_MergingDisabled() =>
       'Merging is off for this account. Turn it on first.',
-    WalletError_NotesReserved() =>
+    WalletError_UtxosReserved() =>
       'Another payment is waiting to be sent. Finish or cancel it first.',
     WalletError_ProofMalformed() ||
     WalletError_ProofInvalid() => "Couldn't prove this transaction.",
-    WalletError_TransactionExpired() =>
-      "This payment didn't go through in time. Nothing was sent; try again.",
     WalletError_TransactionOutcomeUnknown() => "Couldn't tell whether this payment went through. Check activity before trying again.",
+    WalletError_TransactionNotIndexed() =>
+      'The payment went through. Your balance is still updating.',
     WalletError_Client(:final message)
         when message.contains('already used or queued') =>
       'Your balance just changed. Try again.',

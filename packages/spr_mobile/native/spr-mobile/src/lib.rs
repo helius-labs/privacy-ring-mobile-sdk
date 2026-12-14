@@ -1,60 +1,84 @@
-use spr_hasher::{Hasher, Poseidon};
+//! Flutter's side of `spr-wallet`: a Dart callback as the wallet's transport.
 
-mod activity;
-mod asset;
-mod error;
-mod transport;
-mod wallet;
+use std::thread;
 
-pub use activity::{
-    ActivityEntry, ActivityKind, TransactionLookup, TransactionLookupStatus, TransactionOutput,
-};
-pub use asset::MintConfig;
-pub use error::WalletError;
-pub use transport::{
-    ProverTeeNetwork, Transport, TransportFailure, TransportOutcome, TransportRequest,
-    TransportResponse,
-};
-pub use wallet::{
-    derivation_message, CacheTarget, CachedOutput, MobileWallet, Operation, Output, OutputOpening,
-    PreparedTransaction, RegistrationStatus, SpendLimit, SpendableNote, TokenBalance,
-    UnresolvedAssets, WalletConfig, WalletKeys, WalletOverview,
+use flutter_rust_bridge::{frb, DartFnFuture};
+use futures::executor::block_on;
+use spr_wallet::{
+    Transport, TransportFailure, TransportFuture, TransportRequest, TransportResponse,
 };
 
-pub fn sdk_version() -> String {
-    env!("CARGO_PKG_VERSION").to_string()
+/// What a Dart transport answered. A Dart callback returns no typed error.
+#[frb(non_opaque)]
+pub enum TransportOutcome {
+    Response(TransportResponse),
+    Failure(TransportFailure),
 }
 
-pub fn poseidon_hash(inputs: Vec<Vec<u8>>) -> Result<Vec<u8>, WalletError> {
-    if inputs.is_empty() || inputs.len() > 12 {
-        return Err(WalletError::PoseidonInputCountInvalid {
-            count: inputs.len() as u64,
-        });
+/// A transport that answers each request with `send`, which must not wait for
+/// the wallet to close: closing waits for it.
+pub fn transport(
+    send: impl Fn(TransportRequest) -> DartFnFuture<TransportOutcome> + Send + Sync + 'static,
+) -> Transport {
+    Transport::new(move |request| answered(send(request)))
+}
+
+/// `answer` as the wallet takes it.
+fn answered(answer: DartFnFuture<TransportOutcome>) -> TransportFuture {
+    let mut answer = Awaited(Some(answer));
+    Box::pin(async move {
+        let outcome = answer.0.as_mut().expect("held until it answers").await;
+        answer.0.take();
+        match outcome {
+            TransportOutcome::Response(response) => Ok(response),
+            TransportOutcome::Failure(failure) => Err(failure),
+        }
+    })
+}
+
+/// A Dart answer not yet taken. The wallet drops a request past its bound,
+/// and the bridge panics on every later callback once Dart answers one whose
+/// future is gone: a dropped one waits for its answer on a thread of its own.
+struct Awaited(Option<DartFnFuture<TransportOutcome>>);
+
+impl Drop for Awaited {
+    fn drop(&mut self) {
+        if let Some(answer) = self.0.take() {
+            let _ = thread::Builder::new()
+                .name("spr-mobile-late-answer".into())
+                .spawn(move || drop(block_on(answer)));
+        }
     }
-    if let Some((index, input)) = inputs
-        .iter()
-        .enumerate()
-        .find(|(_, input)| input.len() != 32)
-    {
-        return Err(WalletError::PoseidonInputLengthInvalid {
-            index: index as u64,
-            length: input.len() as u64,
-        });
-    }
-    let refs = inputs.iter().map(Vec::as_slice).collect::<Vec<_>>();
-    Poseidon::hashv(&refs)
-        .map(|hash| hash.to_vec())
-        .map_err(|failure| spr_client::ClientError::from(failure).into())
 }
 
 #[cfg(test)]
 mod tests {
+    use futures::channel::oneshot;
+
     use super::*;
 
+    fn failure() -> TransportOutcome {
+        TransportOutcome::Failure(TransportFailure {
+            message: "late".into(),
+            status: None,
+        })
+    }
+
     #[test]
-    fn poseidon_binding_validates_inputs() {
-        assert!(poseidon_hash(vec![]).is_err());
-        assert!(poseidon_hash(vec![vec![0; 31]]).is_err());
-        assert_eq!(poseidon_hash(vec![vec![0; 32]]).unwrap().len(), 32);
+    fn an_answer_reaches_the_wallet() {
+        let answer = block_on(answered(Box::pin(async { failure() })));
+        assert_eq!(
+            answer.err().map(|failure| failure.message),
+            Some("late".into())
+        );
+    }
+
+    #[test]
+    fn a_dropped_request_still_takes_its_answer() {
+        let (answer, awaited) = oneshot::channel();
+        drop(answered(Box::pin(async move {
+            awaited.await.expect("an answer")
+        })));
+        assert!(answer.send(failure()).is_ok());
     }
 }

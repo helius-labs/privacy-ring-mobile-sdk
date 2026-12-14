@@ -12,6 +12,7 @@ import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_io.dart';
 
 import 'third_party/spr_mobile.dart';
+import 'third_party/spr_wallet.dart';
 
 abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustLibApiImplPlatform({
@@ -26,10 +27,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutputPtr;
 
   CrossPlatformFinalizerArg
-  get rust_arc_decrement_strong_count_MobileWalletPtr => wire
-      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWalletPtr;
-
-  CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_PreparedTransactionPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransactionPtr;
 
@@ -37,18 +34,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   get rust_arc_decrement_strong_count_TransportPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTransportPtr;
 
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_WalletPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWalletPtr;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw);
 
   @protected
   CachedOutput
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCachedOutput(
-    dynamic raw,
-  );
-
-  @protected
-  MobileWallet
-  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
     dynamic raw,
   );
 
@@ -65,8 +60,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  MobileWallet
-  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+  Wallet
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
     dynamic raw,
   );
 
@@ -77,14 +72,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  MobileWallet
-  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+  PreparedTransaction
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     dynamic raw,
   );
 
   @protected
-  PreparedTransaction
-  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+  Wallet
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
     dynamic raw,
   );
 
@@ -107,12 +102,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  MobileWallet
-  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    dynamic raw,
-  );
-
-  @protected
   PreparedTransaction
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     dynamic raw,
@@ -121,6 +110,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   Transport
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTransport(
+    dynamic raw,
+  );
+
+  @protected
+  Wallet
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
     dynamic raw,
   );
 
@@ -158,7 +153,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
+  MergeInputs dco_decode_box_autoadd_merge_inputs(dynamic raw);
+
+  @protected
   ProverTeeNetwork dco_decode_box_autoadd_prover_tee_network(dynamic raw);
+
+  @protected
+  ProverWire dco_decode_box_autoadd_prover_wire(dynamic raw);
 
   @protected
   TransportFailure dco_decode_box_autoadd_transport_failure(dynamic raw);
@@ -212,10 +213,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<MintConfig> dco_decode_list_mint_config(dynamic raw);
 
   @protected
-  List<Output> dco_decode_list_output(dynamic raw);
+  List<OutputOpening> dco_decode_list_output_opening(dynamic raw);
 
   @protected
-  List<OutputOpening> dco_decode_list_output_opening(dynamic raw);
+  List<Payment> dco_decode_list_payment(dynamic raw);
 
   @protected
   Uint64List dco_decode_list_prim_u_64_strict(dynamic raw);
@@ -233,13 +234,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SpendLimit> dco_decode_list_spend_limit(dynamic raw);
 
   @protected
-  List<SpendableNote> dco_decode_list_spendable_note(dynamic raw);
+  List<SpendableUtxo> dco_decode_list_spendable_utxo(dynamic raw);
 
   @protected
   List<TokenBalance> dco_decode_list_token_balance(dynamic raw);
 
   @protected
-  List<TransactionOutput> dco_decode_list_transaction_output(dynamic raw);
+  List<TransactionPayment> dco_decode_list_transaction_payment(dynamic raw);
+
+  @protected
+  LookupStatus dco_decode_lookup_status(dynamic raw);
+
+  @protected
+  MergeInputs dco_decode_merge_inputs(dynamic raw);
 
   @protected
   MintConfig dco_decode_mint_config(dynamic raw);
@@ -272,10 +279,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProverTeeNetwork? dco_decode_opt_box_autoadd_prover_tee_network(dynamic raw);
 
   @protected
-  TransportFailure? dco_decode_opt_box_autoadd_transport_failure(dynamic raw);
-
-  @protected
-  TransportResponse? dco_decode_opt_box_autoadd_transport_response(dynamic raw);
+  ProverWire? dco_decode_opt_box_autoadd_prover_wire(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_16(dynamic raw);
@@ -287,22 +291,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
 
   @protected
-  List<String>? dco_decode_opt_list_String(dynamic raw);
-
-  @protected
   List<MintConfig>? dco_decode_opt_list_mint_config(dynamic raw);
 
   @protected
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
 
   @protected
-  Output dco_decode_output(dynamic raw);
-
-  @protected
   OutputOpening dco_decode_output_opening(dynamic raw);
 
   @protected
+  Payment dco_decode_payment(dynamic raw);
+
+  @protected
   ProverTeeNetwork dco_decode_prover_tee_network(dynamic raw);
+
+  @protected
+  ProverWire dco_decode_prover_wire(dynamic raw);
 
   @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
@@ -314,7 +318,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpendLimit dco_decode_spend_limit(dynamic raw);
 
   @protected
-  SpendableNote dco_decode_spendable_note(dynamic raw);
+  SpendableUtxo dco_decode_spendable_utxo(dynamic raw);
 
   @protected
   TokenBalance dco_decode_token_balance(dynamic raw);
@@ -323,10 +327,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TransactionLookup dco_decode_transaction_lookup(dynamic raw);
 
   @protected
-  TransactionLookupStatus dco_decode_transaction_lookup_status(dynamic raw);
-
-  @protected
-  TransactionOutput dco_decode_transaction_output(dynamic raw);
+  TransactionPayment dco_decode_transaction_payment(dynamic raw);
 
   @protected
   TransportFailure dco_decode_transport_failure(dynamic raw);
@@ -383,12 +384,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  MobileWallet
-  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   PreparedTransaction
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     SseDeserializer deserializer,
@@ -401,8 +396,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  MobileWallet
-  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+  Wallet
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
     SseDeserializer deserializer,
   );
 
@@ -413,14 +408,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  MobileWallet
-  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
+  PreparedTransaction
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     SseDeserializer deserializer,
   );
 
   @protected
-  PreparedTransaction
-  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+  Wallet
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
     SseDeserializer deserializer,
   );
 
@@ -439,12 +434,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  MobileWallet
-  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   PreparedTransaction
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     SseDeserializer deserializer,
@@ -453,6 +442,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   Transport
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTransport(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  Wallet
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
     SseDeserializer deserializer,
   );
 
@@ -490,9 +485,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  MergeInputs sse_decode_box_autoadd_merge_inputs(SseDeserializer deserializer);
+
+  @protected
   ProverTeeNetwork sse_decode_box_autoadd_prover_tee_network(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ProverWire sse_decode_box_autoadd_prover_wire(SseDeserializer deserializer);
 
   @protected
   TransportFailure sse_decode_box_autoadd_transport_failure(
@@ -556,12 +557,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<MintConfig> sse_decode_list_mint_config(SseDeserializer deserializer);
 
   @protected
-  List<Output> sse_decode_list_output(SseDeserializer deserializer);
-
-  @protected
   List<OutputOpening> sse_decode_list_output_opening(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<Payment> sse_decode_list_payment(SseDeserializer deserializer);
 
   @protected
   Uint64List sse_decode_list_prim_u_64_strict(SseDeserializer deserializer);
@@ -581,7 +582,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SpendLimit> sse_decode_list_spend_limit(SseDeserializer deserializer);
 
   @protected
-  List<SpendableNote> sse_decode_list_spendable_note(
+  List<SpendableUtxo> sse_decode_list_spendable_utxo(
     SseDeserializer deserializer,
   );
 
@@ -591,9 +592,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  List<TransactionOutput> sse_decode_list_transaction_output(
+  List<TransactionPayment> sse_decode_list_transaction_payment(
     SseDeserializer deserializer,
   );
+
+  @protected
+  LookupStatus sse_decode_lookup_status(SseDeserializer deserializer);
+
+  @protected
+  MergeInputs sse_decode_merge_inputs(SseDeserializer deserializer);
 
   @protected
   MintConfig sse_decode_mint_config(SseDeserializer deserializer);
@@ -628,12 +635,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  TransportFailure? sse_decode_opt_box_autoadd_transport_failure(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  TransportResponse? sse_decode_opt_box_autoadd_transport_response(
+  ProverWire? sse_decode_opt_box_autoadd_prover_wire(
     SseDeserializer deserializer,
   );
 
@@ -647,9 +649,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
 
   @protected
-  List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
-
-  @protected
   List<MintConfig>? sse_decode_opt_list_mint_config(
     SseDeserializer deserializer,
   );
@@ -658,13 +657,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
-  Output sse_decode_output(SseDeserializer deserializer);
-
-  @protected
   OutputOpening sse_decode_output_opening(SseDeserializer deserializer);
 
   @protected
+  Payment sse_decode_payment(SseDeserializer deserializer);
+
+  @protected
   ProverTeeNetwork sse_decode_prover_tee_network(SseDeserializer deserializer);
+
+  @protected
+  ProverWire sse_decode_prover_wire(SseDeserializer deserializer);
 
   @protected
   (String, String) sse_decode_record_string_string(
@@ -680,7 +682,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpendLimit sse_decode_spend_limit(SseDeserializer deserializer);
 
   @protected
-  SpendableNote sse_decode_spendable_note(SseDeserializer deserializer);
+  SpendableUtxo sse_decode_spendable_utxo(SseDeserializer deserializer);
 
   @protected
   TokenBalance sse_decode_token_balance(SseDeserializer deserializer);
@@ -689,12 +691,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TransactionLookup sse_decode_transaction_lookup(SseDeserializer deserializer);
 
   @protected
-  TransactionLookupStatus sse_decode_transaction_lookup_status(
+  TransactionPayment sse_decode_transaction_payment(
     SseDeserializer deserializer,
   );
-
-  @protected
-  TransactionOutput sse_decode_transaction_output(SseDeserializer deserializer);
 
   @protected
   TransportFailure sse_decode_transport_failure(SseDeserializer deserializer);
@@ -756,13 +755,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
-  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    MobileWallet self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     PreparedTransaction self,
     SseSerializer serializer,
@@ -777,8 +769,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
-  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    MobileWallet self,
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet self,
     SseSerializer serializer,
   );
 
@@ -791,15 +783,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
-  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    MobileWallet self,
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
+    PreparedTransaction self,
     SseSerializer serializer,
   );
 
   @protected
   void
-  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
-    PreparedTransaction self,
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet self,
     SseSerializer serializer,
   );
 
@@ -828,13 +820,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
-  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    MobileWallet self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     PreparedTransaction self,
     SseSerializer serializer,
@@ -844,6 +829,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTransport(
     Transport self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    Wallet self,
     SseSerializer serializer,
   );
 
@@ -889,8 +881,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_merge_inputs(
+    MergeInputs self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_prover_tee_network(
     ProverTeeNetwork self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_prover_wire(
+    ProverWire self,
     SseSerializer serializer,
   );
 
@@ -968,13 +972,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_output(List<Output> self, SseSerializer serializer);
-
-  @protected
   void sse_encode_list_output_opening(
     List<OutputOpening> self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_list_payment(List<Payment> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_64_strict(
@@ -1004,8 +1008,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_spendable_note(
-    List<SpendableNote> self,
+  void sse_encode_list_spendable_utxo(
+    List<SpendableUtxo> self,
     SseSerializer serializer,
   );
 
@@ -1016,10 +1020,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_list_transaction_output(
-    List<TransactionOutput> self,
+  void sse_encode_list_transaction_payment(
+    List<TransactionPayment> self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_lookup_status(LookupStatus self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_merge_inputs(MergeInputs self, SseSerializer serializer);
 
   @protected
   void sse_encode_mint_config(MintConfig self, SseSerializer serializer);
@@ -1060,14 +1070,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_transport_failure(
-    TransportFailure? self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_opt_box_autoadd_transport_response(
-    TransportResponse? self,
+  void sse_encode_opt_box_autoadd_prover_wire(
+    ProverWire? self,
     SseSerializer serializer,
   );
 
@@ -1079,9 +1083,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_list_mint_config(
@@ -1096,16 +1097,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_output(Output self, SseSerializer serializer);
+  void sse_encode_output_opening(OutputOpening self, SseSerializer serializer);
 
   @protected
-  void sse_encode_output_opening(OutputOpening self, SseSerializer serializer);
+  void sse_encode_payment(Payment self, SseSerializer serializer);
 
   @protected
   void sse_encode_prover_tee_network(
     ProverTeeNetwork self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_prover_wire(ProverWire self, SseSerializer serializer);
 
   @protected
   void sse_encode_record_string_string(
@@ -1123,7 +1127,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_spend_limit(SpendLimit self, SseSerializer serializer);
 
   @protected
-  void sse_encode_spendable_note(SpendableNote self, SseSerializer serializer);
+  void sse_encode_spendable_utxo(SpendableUtxo self, SseSerializer serializer);
 
   @protected
   void sse_encode_token_balance(TokenBalance self, SseSerializer serializer);
@@ -1135,14 +1139,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_transaction_lookup_status(
-    TransactionLookupStatus self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_transaction_output(
-    TransactionOutput self,
+  void sse_encode_transaction_payment(
+    TransactionPayment self,
     SseSerializer serializer,
   );
 
@@ -1259,40 +1257,6 @@ class RustLibWire implements BaseWire {
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void
-  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    ffi.Pointer<ffi.Void> ptr,
-  ) {
-    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-      ptr,
-    );
-  }
-
-  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWalletPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
-        'frbgen_spr_mobile_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet',
-      );
-  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet =
-      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWalletPtr
-          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
-
-  void
-  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-    ffi.Pointer<ffi.Void> ptr,
-  ) {
-    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet(
-      ptr,
-    );
-  }
-
-  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWalletPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
-        'frbgen_spr_mobile_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet',
-      );
-  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWallet =
-      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMobileWalletPtr
-          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
-
-  void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPreparedTransaction(
     ffi.Pointer<ffi.Void> ptr,
   ) {
@@ -1358,5 +1322,39 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTransport =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTransportPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWalletPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_spr_mobile_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWalletPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWalletPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_spr_mobile_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWallet =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerWalletPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 }

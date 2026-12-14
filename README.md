@@ -11,17 +11,18 @@ Targets the attested-proof protocol of
 the prover signs each proof, and the wallet carries that attestation into
 every transact and merge instruction.
 
-Pins privacy-rings commit `245380492c9958b83f491d3d068fc6864785de97` and shielded-pool program
+Pins privacy-rings commit `7090c22c34ce45d3aa57059ace062aef8ab959ee` and shielded-pool program
 `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`. Applications supply RPC, indexer
 and prover URLs and select `proverTeeNetwork`, the SDK-pinned signed policy of
 the prover's enclave. A missing policy fails before HTTP.
 Deployment endpoints are configured by the application.
 See [SDK configuration](packages/spr_mobile/README.md). Earlier programs'
-notes and pending transactions require their matching SDK and deployment.
+UTXOs and pending transactions require their matching SDK and deployment.
 
 ## Layout
 
-- `packages/spr_mobile/native/spr-mobile`: the native wallet.
+- `packages/spr_mobile/native/spr-mobile`: the Dart callback as the transport of
+  `spr-wallet`, the wallet in privacy-rings `sdk-libs/wallet`.
 - `packages/spr_mobile`: the Flutter plugin, and an example devnet wallet.
 - `scripts`: packaging and platform checks.
 
@@ -49,7 +50,7 @@ flutter pub get
 flutter run --release -d YOUR_DEVICE_ID --dart-define=ZOLANA_API_KEY=...
 ```
 
-To send privately from A to B on a device or simulator, merge B's notes, and
+To send privately from A to B on a device or simulator, merge B's UTXOs, and
 shield, send and unshield the demo token:
 
 ```sh
@@ -87,16 +88,16 @@ flutter analyze
 ## Rust dependencies
 
 The Flutter-facing crate pins `mopro-ffi` to `sergeytimoshin/mopro` revision
-`c1071f96fa5a28dca8e567dd3944331047450a2b`. Protocol crates `spr-hasher`,
-`spr-keypair`, and `spr-transaction` are pinned to one Zolana revision,
-which must be on Zolana `main`.
+`c1071f96fa5a28dca8e567dd3944331047450a2b`, and the wallet crate `spr-wallet`
+to one `privacy-rings` revision, which must be on its `main`.
 
 ## Precompiled binaries
 
 The `Precompiled binaries` workflow runs on every push to `main`:
 
 1. It computes the crate hash of `packages/spr_mobile/rust` and its path
-   dependency `native/spr-mobile`.
+   dependency `native/spr-mobile`; the pinned `spr-wallet` revision is in
+   their manifests.
 2. It builds the library for Android (`aarch64`, `armv7`, `x86_64`) and iOS
    (device, `arm64` and `x86_64` simulator).
 3. It signs every file and uploads it to the release `precompiled_<hash>`.
@@ -112,28 +113,25 @@ public key together. Releases signed with the old key stop verifying.
 
 ## Wallet implementation
 
-[`wallet.rs`](packages/spr_mobile/native/spr-mobile/src/wallet.rs) holds
-the wallet state and public re-exports.
-Its modules separate account setup, balances, note descriptions, deposits,
-spends, merges, cache run policy, prepared snapshots, submission, activity
-history and activity lookup. Unit tests live in `wallet/tests/` and
-module-specific `tests.rs` files.
-
-Mobile resolves ordered note IDs, builds cached merges, verifies cache accounts,
-and reads activity for a single signature. These helpers stay private to the
-wallet modules. The SDK supplies the transaction, prover-client and decryption
-primitives.
+The wallet is the `spr-wallet` crate of privacy-rings (`sdk-libs/wallet`),
+with its unit tests. The bridge generates Dart from it:
+`packages/spr_mobile/rust/src/third_party/spr_wallet.rs` says which of its
+types are plain Dart values and which accessors are getters; nothing checks
+that file against the crate, so read the diff of the generated Dart API when
+the pin moves. This repository
+adds the transport's constructor in `native/spr-mobile`, the Dart package and
+the example.
 
 ## Current boundary
 
 `SprWallet` builds transactions and gets their proofs; the application signs
 them, and either the wallet or the application sends them. The wallet holds
 SOL and the SPL tokens the shielded pool has registered, keeps its state in
-memory, and merges notes on request.
+memory, and merges UTXOs on request.
 
 The end-to-end wallet tests register, deposit, send a private transfer, check
 the recipient's balance, and unshield from a second, stale
-session of the sender; merge notes; and deposit, transfer and withdraw an SPL
+session of the sender; merge UTXOs; and deposit, transfer and withdraw an SPL
 token. Zolana's devnet-e deployment runs the pinned release; the demo accounts
 avoid devnet airdrop limits once funded. `ZOLANA_E2E_MINT` names the token: the
 demo token `Y8FDajuDMQWu7d5ES3jbZ67NzZta266WuFgQ92N4yd6`, which account A
@@ -148,7 +146,8 @@ ZOLANA_E2E_TEE_NETWORK=devnet \
 ZOLANA_E2E_SENDER_SEED=a0a60f24c56c18101be405cc2ddb750d88961c1ee781bd17cd174fe1f5ff55dd \
 ZOLANA_E2E_RECIPIENT_SEED=7138835c906af341f4eec548684b5204d5b617b19573a0dd758050982601bb67 \
 ZOLANA_E2E_MINT=Y8FDajuDMQWu7d5ES3jbZ67NzZta266WuFgQ92N4yd6 \
-cargo test -p spr-mobile --release --test wallet_flow -- --ignored --nocapture --test-threads 1
+# in a privacy-rings checkout at the pinned commit
+cargo test -p spr-wallet --release --test wallet_flow -- --ignored --nocapture --test-threads 1
 ```
 
 A local cluster started by `just` in the zolana repository works as well.

@@ -136,6 +136,10 @@ class SponsoredStore {
     await temporary.writeAsBytes(box.concatenation(), flush: true);
     await temporary.rename(file.path);
   }
+
+  Future<void> clear() async {
+    if (await file.exists()) await file.delete();
+  }
 }
 
 /// Wallet-initiated, one-cache run. The SDK awaits the proof, including encrypted
@@ -192,26 +196,26 @@ class SponsoredFlow {
     if (state != null && !complete) {
       throw StateError('Resume the existing run first');
     }
-    if (rounds < 1 || rounds > 4 || maxInputs < 2 || maxInputs > 51) {
-      throw ArgumentError('Use 1–4 rounds of 2–51 notes');
+    if (rounds < 1 || rounds > 4 || maxInputs < 2 || maxInputs > 50) {
+      throw ArgumentError('Use 1–4 rounds of 2–50 UTXOs');
     }
-    final notes =
-        (await wallet.spendableNotes())
+    final utxos =
+        (await wallet.spendableUtxos())
             .where(
-              (note) =>
-                  note.mint == mint && note.treeId == treeId && note.mergeable,
+              (utxo) =>
+                  utxo.mint == mint && utxo.treeId == treeId && utxo.mergeable,
             )
             .toList()
           ..sort((a, b) {
             final amount = a.amount.compareTo(b.amount);
             return amount == 0 ? a.id.compareTo(b.id) : amount;
           });
-    if (notes.length < rounds * 2) {
+    if (utxos.length < rounds * 2) {
       throw StateError(
-        'Not enough free notes on the selected tree for this run',
+        'Not enough free UTXOs on the selected tree for this run',
       );
     }
-    final count = notes.length.clamp(0, rounds * maxInputs);
+    final count = utxos.length.clamp(0, rounds * maxInputs);
     final inputs = <List<String>>[];
     var offset = 0;
     for (var slot = 0; slot < rounds; slot++) {
@@ -220,7 +224,7 @@ class SponsoredFlow {
         2,
         maxInputs,
       );
-      inputs.add(notes.skip(offset).take(size).map((note) => note.id).toList());
+      inputs.add(utxos.skip(offset).take(size).map((utxo) => utxo.id).toList());
       offset += size;
     }
     final run = await backend.call('runs', {
@@ -270,27 +274,33 @@ class SponsoredFlow {
     for (var slot = 0; slot < rounds; slot++) {
       if (_merges.length == slot) {
         final plan = state!['inputIds'] as List;
-        final prepared = await wallet.prepareMerge(
-          cacheTarget: _target(slot),
-          inputIds: List<String>.from(plan[slot] as List),
+        final prepared = await wallet.prepareCachedMerge(
+          target: _target(slot),
+          inputs: MergeInputs.exact(ids: List<String>.from(plan[slot] as List)),
           priorityFeeLamports: BigInt.from(5000),
         );
         final snapshot = await wallet.exportPreparedTransaction(prepared);
         _merges.add(prepared);
         (state!['merges'] as List).add({'snapshot': snapshot});
       }
-      final merge = _merges[slot];
-      // Persist on every attempt, including a retry after a failed write.
-      await _save();
-      final result = await backend.call('runs/${run['id']}/merges', {
-        'slot': slot,
-        'message': base64Encode(merge.message),
-      });
-      (state!['merges'] as List)[slot]['signature'] = result['signature'];
-      await _save();
+      var result = await _relay(slot);
+      if (const {'expired', 'failed'}.contains(result['outcome'])) {
+        // Those bytes cannot take effect any more: the same proof takes the
+        // slot under a new blockhash.
+        _merges[slot] = await wallet.refresh(_merges[slot]);
+        (state!['merges'] as List)[slot]['snapshot'] = await wallet
+            .exportPreparedTransaction(_merges[slot]);
+        result = await _relay(slot);
+      }
+      if (!const {'submitted', 'unknown'}.contains(result['outcome'])) {
+        throw StateError(
+          'Merge ${result['outcome']}; run retained for retry. '
+          '${result['reason'] ?? ''}',
+        );
+      }
       // Only proceed once this exact predicted output is in the confirmed
       // cache. A retry resends identical bytes through the relayer journal.
-      await _waitForCache([merge.cachedOutput!]);
+      await _waitForCache([_merges[slot].cachedOutput!]);
       // Keep merge inputs reserved until the whole payment completes. This
       // prevents the next round from selecting an earlier merged input.
     }
@@ -298,28 +308,42 @@ class SponsoredFlow {
     await _save();
   }
 
-  Future<void> preparePayment(List<Output> outputs) async {
+  /// Hands the merge of [slot] to the relayer and saves its signature.
+  Future<Map<String, dynamic>> _relay(int slot) async {
+    // Persist on every attempt, including a retry after a failed write.
+    await _save();
+    final run = (state!['run'] as Map)['id'];
+    final result = await backend.call('runs/$run/merges', {
+      'slot': slot,
+      'message': base64Encode(_merges[slot].message),
+    });
+    (state!['merges'] as List)[slot]['signature'] = result['signature'];
+    await _save();
+    return result;
+  }
+
+  Future<void> preparePayment(List<Payment> payments) async {
     if (phase != 'ready' || payment != null) {
       throw StateError('Finish merges before preparing the payment');
     }
     final cached = _merges.map((merge) => merge.cachedOutput!).toList();
-    final prepared = await wallet.prepareSpend(
-      outputs: outputs,
+    final prepared = await wallet.prepareCachedSpend(
+      payments: payments,
       mint: state!['mint'] as String?,
       cachedInputs: cached,
       priorityFeeLamports: BigInt.from(5000),
     );
     final snapshot = await wallet.exportPreparedTransaction(prepared);
     payment = prepared;
-    state!['requestedOutputs'] = outputs
+    state!['requestedPayments'] = payments
         .map(
-          (output) => switch (output) {
-            Output_Private(:final recipient, :final amount) => {
+          (payment) => switch (payment) {
+            Payment_Private(:final recipient, :final amount) => {
               'kind': 'private',
               'recipient': recipient,
               'amount': amount.toString(),
             },
-            Output_Public(:final recipient, :final amount) => {
+            Payment_Public(:final recipient, :final amount) => {
               'kind': 'public',
               'recipient': recipient,
               'amount': amount.toString(),
@@ -351,14 +375,14 @@ class SponsoredFlow {
     }
     final cached = _merges.map((merge) => merge.cachedOutput!).toList();
     await wallet.verifyCachedOutputs(cached);
-    final outputs = (state!['requestedOutputs'] as List).map((item) {
+    final payments = (state!['requestedPayments'] as List).map((item) {
       final amount = BigInt.parse(item['amount'] as String);
       return item['kind'] == 'private'
-          ? Output.private(
+          ? Payment.private(
               recipient: item['recipient'] as String,
               amount: amount,
             )
-          : Output.public(
+          : Payment.public(
               recipient: item['recipient'] as String,
               amount: amount,
             );
@@ -368,10 +392,10 @@ class SponsoredFlow {
     }
     await checks.verify(
       message: transaction.message,
-      openings: transaction.outputs,
+      openings: transaction.outputOpenings,
       sender: wallet.solanaPublicKey,
       request: SpendRequest(
-        outputs: outputs,
+        payments: payments,
         mint: state!['mint'] as String?,
         cacheAddress: await _target(0).cacheAddress(),
         cacheSlots: cached.map((c) => c.target.slot).toList(),
@@ -413,6 +437,30 @@ class SponsoredFlow {
     }
     await _completed();
     return signature;
+  }
+
+  /// Gives up a run whose cache has expired: the backend closes the cache,
+  /// the wallet releases what the run reserved, and the run is forgotten.
+  /// Refused once the payment is signed: it may still land.
+  Future<void> abandon() async {
+    _checkBackend();
+    if (complete) throw StateError('No run to abandon');
+    if (paymentSignature != null) {
+      throw StateError('Recover the submitted payment first');
+    }
+    final run = state!['run'] as Map;
+    final expiresAt = ((run['target'] as Map)['expiresAt'] as num).toInt();
+    if (DateTime.now().millisecondsSinceEpoch < expiresAt * 1000) {
+      throw StateError('The run can be abandoned once its cache expires');
+    }
+    await backend.call('runs/${run['id']}/close', {});
+    for (final prepared in [..._merges, ?payment]) {
+      await wallet.release(prepared);
+    }
+    await store.clear();
+    state = null;
+    _merges.clear();
+    payment = null;
   }
 
   Future<void> _completed() async {

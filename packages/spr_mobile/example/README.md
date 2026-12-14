@@ -5,10 +5,10 @@ devnet-e's attested prover: the SDK verifies the prover against the network's
 signed policy (`ProverTeeNetwork.devnet`) and encrypts each request to its
 enclave.
 
-A payment takes at most eight input notes (`WalletConfig.maxSpendInputs: 8`).
+A payment takes at most eight input UTXOs (`WalletConfig.maxSpendInputs: 8`).
 If an amount plus its app fee needs more, the payment sheet asks you to merge
 first. Choose **Merge with TEE**, turn on **Allow merges**, then merge the
-selected asset. A merge combines up to 24 notes on one tree without changing
+selected asset. A merge combines up to 24 UTXOs on one tree without changing
 the private balance; public SOL pays network fees. Close the sheet to refresh
 balances and history, then retry the payment. Repeat merges if needed. Turn
 **Allow merges** off to opt out on chain. Merges appear in history as self

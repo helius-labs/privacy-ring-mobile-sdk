@@ -15,7 +15,7 @@ this example hosts them in one process.
 
 Build the app and server from the same mobile SDK checkout, including its two
 Cargo lockfiles and generated bridge.
-Both use privacy-rings commit **245380492c9958b83f491d3d068fc6864785de97**.
+Both use privacy-rings commit **7090c22c34ce45d3aa57059ace062aef8ab959ee**.
 These additions are unreleased; the older mobile pin e30b328a does not expose them.
 Use the eventual reviewed mobile commit containing this example as the client
 pin; the upstream protocol revision alone is not a mobile SDK release.
@@ -68,11 +68,11 @@ The public demo account A needs devnet SOL for registration, shielding and the
 final payment, plus tokens when testing a token. The sponsor pays merge network
 fees and cache creation. Never put real funds in the published demo accounts.
 
-1. Register / enable merging, then shield demo notes.
-2. Start the run. The app lists free mergeable notes of the selected mint/tree,
+1. Register / enable merging, then shield demo UTXOs.
+2. Start the run. The app lists free mergeable UTXOs of the selected mint/tree,
    chooses each round's ordered input IDs, then persists that plan with the run.
    Each round uses distinct original inputs and writes a separate slot in the
-   same cache. The example creates two notes per round, so use
+   same cache. The example creates two UTXOs per round, so use
    `ZOLANA_MERGE_INPUTS=2` for a deterministic multiple-round demonstration.
 3. Select a private send or public withdrawal and prepare the final payment.
    Private recipients must already be registered. Preparation verifies the
@@ -84,8 +84,11 @@ fees and cache creation. Never put real funds in the published demo accounts.
    original signature and can resend its identical signed bytes if the outcome
    is unknown. **Refresh unsigned payment** replaces an expired
    blockhash before signing without extending cache or proof validity.
+6. **Abandon expired run** ends a run whose cache expired before its payment
+   was signed: it closes the cache, releases the run's UTXOs and deletes the
+   saved run, so a new one can start.
 
-New notes arriving after planning are left out of this run. Restart preserves
+New UTXOs arriving after planning are left out of this run. Restart preserves
 each round's ordered inputs; an unavailable or reserved input stops preparation
 instead of being replaced. The example reserves inputs only as it prepares
 rounds, so keep other spending flows closed while it is active. It does not lock
@@ -100,9 +103,9 @@ Every endpoint requires `x-sf-auth`. The demo uses one shared bearer token.
 | Endpoint | Request / behavior |
 | --- | --- |
 | `POST /runs` | `{ "owner": "<base58>", "treeId": 0, "slots": 2 }`; returns `id`, `owner`, `slots`, `target`, `submissions` |
-| `POST /runs/{id}/merges` | `{ "slot": 0, "message": "<base64 PreparedTransaction.message>" }`; returns `signature`, `accepted`, `outcome` |
+| `POST /runs/{id}/merges` | `{ "slot": 0, "message": "<base64 PreparedTransaction.message>" }`; returns `signature`, `outcome`, `reason` |
 | `GET /runs/{id}` | Returns persisted run and chain signature statuses, in slot order |
-| `POST /runs/{id}/close` | Send `{}`; after expiry, closes the cache and returns rent to the sponsor |
+| `POST /runs/{id}/close` | Send `{}`; after expiry, closes the cache and returns rent to the sponsor; returns `signature`, null when there is no cache |
 | `GET /v1/spr/attestation?nonce=…` | Passes through attestation and nonce |
 | `POST /v1/spr/prove/{key}` | Encrypted synchronous or queued proof of a merge or transfer shape, such as `merge_8_1` |
 | `GET /v1/spr/prove/{key}/status?jobId=…` | Encrypted job status/result |
@@ -118,12 +121,18 @@ this native Flutter example; other clients must preserve its precision.
 
 The relayer reconstructs the exact permitted message and compares its bytes:
 only CreateCache followed by MergeTransact, the run's sponsor/owner/tree/cache,
-assigned slot, bounded expiry, 2–51 inputs and the run's fee/compute limits.
+assigned slot, bounded expiry, 2–50 inputs and the run's fee/compute limits.
 Additional instructions, accounts or signers are rejected. On-chain execution
 verifies the proof. A slot's signed transaction is journaled with `fsync` before
 sending. Repeating the same request resends identical signed bytes and returns
-the same signature; different bytes for that slot return 409. `accepted: false`
-is **unknown**, not permission to create a replacement.
+the same signature. `outcome` is `submitted` when the RPC took the transaction
+or it has landed, `rejected` with the RPC's `reason` when it refused these
+bytes now, `failed` with the error when the transaction ran and failed on
+chain, `expired` when its blockhash is gone and it never landed, and `unknown`
+when the RPC did not answer. Different bytes take the slot only after `failed`
+or `expired`; until then they return 409. Neither `rejected` nor `unknown` is
+permission to create a replacement: an earlier send of the same bytes may
+still land.
 
 This is an integration contract, not an implementation of the client's production
 prepayment/quote contract. It has no quote signature, prepayment ledger,
@@ -137,7 +146,10 @@ silently dropping their additional restrictions.
 Cleanup is separate from the final user payment. Before expiry, closing a cache
 requires its writer; adding that instruction would add a sponsor signature.
 This example permits cleanup only after expiry and returns rent to the sponsor.
-It does not automatically call cleanup or delete journal history.
+It answers 409 while a relayed merge may still land, because that merge would
+create the cache again, and a null `signature` when the cache does not exist.
+The app calls it when the user abandons an expired run; the journal keeps the
+run's history.
 
 ## TEE and authentication
 
@@ -205,8 +217,9 @@ An unknown payment is never automatically refreshed, re-proved or replaced.
 Recovery reconciles its saved signature, and on an unknown outcome can resend
 only the exact saved message and signature. This covers a crash between saving
 and submitting. If that replay fails, recovery checks the original signature
-again; a replay failure alone never clears the run. The example retains stalled/failed/expired
-runs for inspection rather than automatically abandoning them. An expired or
+again; a replay failure alone never clears the run. The example never abandons a
+run by itself: the user abandons one whose cache expired before the payment was
+signed, and a run with a signed payment stays until recovery settles it. An expired or
 closed cache cannot be used for a new cached payment. Merges also publish their
 outputs to the tree: after resolving earlier submissions and releasing the
 appropriate reservations, a fresh ordinary `prepareSpend` can select indexed
@@ -235,7 +248,7 @@ The ignored native integration test
 `sponsored_cache_rounds_restore_and_pay` exercises the actual server,
 TEE proofs, two slots, restart restoration and a payment with both private
 and public outputs for SOL and optionally SPL tokens. See its environment setup
-in `native/spr-mobile/tests/wallet_flow.rs`; it submits devnet transactions
+in privacy-rings `sdk-libs/wallet/tests/wallet_flow.rs`; it submits devnet transactions
 and requires funded demo keys. This is not a claim of compatibility with the client's staging
 proxy or production quote contract.
 

@@ -3,7 +3,8 @@ import 'dart:typed_data';
 
 import 'http_transport.dart';
 import 'rust/third_party/spr_mobile.dart' as native;
-import 'rust/third_party/spr_mobile.dart' show PreparedTransaction, WalletError;
+import 'rust/third_party/spr_wallet.dart' as native;
+import 'rust/third_party/spr_wallet.dart' show PreparedTransaction, WalletError;
 
 /// Signs as one Solana account: a platform keystore, a wallet adapter or a
 /// remote custodian. The Solana secret key never enters this package.
@@ -42,30 +43,30 @@ abstract interface class SolanaSigner {
 /// again, so a prover does not prove the spend twice. Stop reading and throw
 /// when a body exceeds [native.TransportRequest.maxResponseBytes]; the wallet
 /// refuses a longer body either way. Bound each request by
-/// [native.TransportRequest.timeoutMs] when it is set (600 seconds for a
-/// proof request), and by a timeout of your own otherwise: the wallet, and
-/// [SprWallet.close], wait for each answer, so the transport must not call
-/// the wallet either.
+/// [native.TransportRequest.timeoutMs] (up to 599 seconds for a proof
+/// request, 29 for the others): the wallet, and [SprWallet.close], wait for
+/// each answer, so the transport must not wait for [SprWallet.close].
 typedef SprTransport = Future<native.TransportResponse> Function(
   native.TransportRequest request,
 );
 
 /// A [SprTransport] as the native wallet calls it: a failure is a message,
-/// never a throw.
+/// never a throw. Exported by `testing.dart`.
 typedef NativeTransport = Future<native.TransportOutcome> Function(
   native.TransportRequest request,
 );
 
-/// The native calls that open a [SprWallet]; replaced in tests.
+/// The native calls that open a [SprWallet]; a test passes a fake as the
+/// `backend` of [SprWallet.open]. Exported by `testing.dart`.
 abstract interface class WalletBackend {
   Future<Uint8List> derivationMessage(String solanaPubkey);
-  Future<native.MobileWallet> open(
+  Future<native.Wallet> open(
     native.WalletConfig config,
     String solanaPubkey,
     Uint8List derivationSignature,
     NativeTransport transport,
   );
-  Future<native.MobileWallet> openWithKeys(
+  Future<native.Wallet> openWithKeys(
     native.WalletConfig config,
     String solanaPubkey,
     native.WalletKeys keys,
@@ -89,20 +90,22 @@ abstract interface class WalletBackend {
 /// never contains key material.
 ///
 /// The wallet keeps no chain state: [balances], [privateBalance], [activity]
-/// and every spend read the wallet's notes from the indexer when they run,
-/// unless `WalletConfig.reuseNotesMs` lets a spend take them from a read
+/// and every spend read the wallet's UTXOs from the indexer when they run,
+/// unless `WalletConfig.reuseUtxosMs` lets a spend take them from a read
 /// made that recently.
-/// Only the notes its prepared spends reserve are kept, in memory, in this
-/// open wallet: the next spend selects other notes until the prepared
+/// Only the UTXOs its prepared spends reserve are kept, in memory, in this
+/// open wallet: the next spend selects other UTXOs until the prepared
 /// spend's outcome is known through [submit] or [confirm], it is [release]d,
 /// or, for an ordinary preparation, it is past its
 /// [PreparedTransaction.lastValidBlockHeight]. Cached and restored preparations
 /// keep their reservations until release or a settled outcome. A spend
-/// that would need a reserved note fails with [WalletError.notesReserved];
-/// [native.TokenBalance.reserved] says how much the reserved notes hold.
+/// that would need a reserved UTXO fails with [WalletError.utxosReserved];
+/// [native.TokenBalance.reserved] says how much the reserved UTXOs hold.
 ///
-/// Every operation runs after the previous one finishes. [close] it when the
-/// application locks or switches accounts.
+/// Calls run side by side: a read does not wait for a proof, and two spends
+/// prepared at once take different UTXOs. Each call holds one thread of the
+/// bridge's pool, which has one per CPU core. [close] it when the application
+/// locks or switches accounts.
 ///
 /// [register], [deposit] and [spend] prepare, sign with the wallet's
 /// [SolanaSigner] and submit. An application that signs and sends
@@ -118,12 +121,14 @@ class SprWallet {
   );
 
   final SolanaSigner? _signer;
-  final native.MobileWallet _wallet;
+  final native.Wallet _wallet;
 
   /// The package's transport, when the application passed none; closed with
   /// the wallet.
   final HttpTransport? _defaultTransport;
-  Future<void> _last = Future.value();
+
+  /// The native calls in flight, which [close] waits for.
+  final _running = <Future<void>>{};
   Future<void>? _closing;
 
   /// The address other Zolana wallets pay, once [register] has published it.
@@ -141,8 +146,7 @@ class SprWallet {
   /// own networking, which applies its own URL policy. Without one, the
   /// package sends with `package:http`: one connection pool per wallet,
   /// closed with it. It refuses a plaintext URL off loopback in [config]
-  /// before anything else, with [WalletError.rpcUrlInsecure],
-  /// [WalletError.indexerUrlInsecure] or [WalletError.proverUrlInsecure],
+  /// before anything else, with an [ArgumentError] that names the field,
   /// unless [allowInsecureHttp] is set: the indexer sees the wallet's view
   /// tags and a plaintext prover its witnesses, so set it only for a test
   /// cluster. The wallet opens no connection itself either
@@ -171,10 +175,10 @@ class SprWallet {
   /// [WalletError.invalidWalletKeys] unless each private key yields its
   /// public key.
   ///
-  /// Without a [signer], [register], [deposit] and [spend] fail with
-  /// [WalletError.signerMissing]; the `prepare` methods, [submit] and
-  /// [confirm] work. A [signer] for another account fails with
-  /// [WalletError.signerMismatch].
+  /// Without a [signer], [register], [setMerging], [merge], [deposit] and
+  /// [spend] throw a [StateError] before they prepare anything; the
+  /// `prepare` methods, [submit] and [confirm] work. A
+  /// [signer] for another account is an [ArgumentError].
   /// [transport] and [allowInsecureHttp] work as in [open].
   static Future<SprWallet> openWithKeys({
     required native.WalletConfig config,
@@ -186,9 +190,10 @@ class SprWallet {
     WalletBackend backend = const _NativeBackend(),
   }) async {
     if (signer != null && signer.publicKey != solanaPublicKey) {
-      throw WalletError.signerMismatch(
-        wallet: solanaPublicKey,
-        signer: signer.publicKey,
+      throw ArgumentError.value(
+        signer.publicKey,
+        'signer',
+        'does not sign for $solanaPublicKey',
       );
     }
     if (transport == null) _refusePlaintext(config, allowInsecureHttp);
@@ -207,10 +212,10 @@ class SprWallet {
     String solanaPublicKey,
     SolanaSigner? signer,
     SprTransport? transport,
-    Future<native.MobileWallet> Function(NativeTransport transport) open,
+    Future<native.Wallet> Function(NativeTransport transport) open,
   ) async {
     final http = transport == null ? HttpTransport() : null;
-    native.MobileWallet? wallet;
+    native.Wallet? wallet;
     try {
       wallet = await open(_nativeTransport(transport ?? http!.send));
       return SprWallet._(
@@ -230,68 +235,68 @@ class SprWallet {
   /// The keys [openWithKeys] opens this wallet from. They cannot move funds,
   /// but they show its balances and history and link its spends: keep them
   /// in the device's secure storage only, per account and network.
-  Future<native.WalletKeys> exportKeys() => _serial(_wallet.exportKeys);
+  Future<native.WalletKeys> exportKeys() => _call(_wallet.exportKeys);
 
   /// Whether the user registry publishes [shieldedAddress]. A `conflict`
   /// means it holds other keys: payments to this account go to them, not to
   /// this wallet.
   Future<native.RegistrationStatus> registrationStatus() =>
-      _serial(_wallet.registrationStatus);
+      _call(_wallet.registrationStatus);
 
   /// Spendable private balances, read from the indexer now: one per asset
   /// held in SOL and the mints the wallet knows: those of
   /// `WalletConfig.mints`, or, without the list, the ones it has met.
   ///
   /// Each [native.TokenBalance.amount] is what the indexer has confirmed,
-  /// [native.TokenBalance.reserved] included: the notes this wallet's
+  /// [native.TokenBalance.reserved] included: the UTXOs this wallet's
   /// prepared spends hold, in memory, in this open wallet only. A payment or
   /// change on its way appears once its transaction is confirmed and
   /// indexed. [native.TokenBalance.limits] says the most one spend can take
   /// now per proof width (2, 4, 8 or 16 outputs) without a merge, from the
-  /// unreserved notes. A spend with `k` private outputs uses `k + 1` outputs,
+  /// unreserved UTXOs. A spend with `k` private outputs uses `k + 1` outputs,
   /// its change included, and public outputs take no slot: a withdrawal, a
   /// withdrawal with one private fee, or a send to one wallet reads the entry
   /// with `outputs: 2`, a send to one wallet with a fee the entry with
   /// `outputs: 4`. The limits include any application fee the spend pays.
-  Future<List<native.TokenBalance>> balances() => _serial(_wallet.balances);
+  Future<List<native.TokenBalance>> balances() => _call(_wallet.balances);
 
-  /// Read unreserved, nonzero default-ring notes from the indexer now.
-  /// Each note has a stable commitment ID, mint, amount, tree and
-  /// [native.SpendableNote.mergeable] flag. Unresolved assets are omitted, as
-  /// in [balances]. Listing does not reserve notes: restore pending
+  /// Read unreserved, nonzero default-ring UTXOs from the indexer now.
+  /// Each UTXO has a stable commitment ID, mint, amount, tree and
+  /// [native.SpendableUtxo.mergeable] flag. Unresolved assets are omitted, as
+  /// in [balances]. Listing does not reserve UTXOs: restore pending
   /// transactions first, and prevent conflicting spends while planning a run.
   /// Keep IDs scoped to this wallet and deployment.
-  Future<List<native.SpendableNote>> spendableNotes() =>
-      _serial(_wallet.spendableNotes);
+  Future<List<native.SpendableUtxo>> spendableUtxos() =>
+      _call(_wallet.spendableUtxos);
 
   /// Spendable private balance of [mint], read from the indexer now: zero
   /// for a mint the pool has not registered.
   Future<BigInt> privateBalance({String? mint}) =>
-      _serial(() => _wallet.privateBalance(mint: mint));
+      _call(() => _wallet.privateBalance(mint: mint));
 
   /// Transaction history, read from the indexer now, newest first: one entry
-  /// per asset each transaction moved. A spend with a note for another
+  /// per asset each transaction moved. A spend with a UTXO for another
   /// wallet is listed as `sent`, for its whole total; one with only public
-  /// outputs, whose notes are all this wallet's own, as `withdrawal`. The
+  /// outputs, whose UTXOs are all this wallet's own, as `withdrawal`. The
   /// indexer does not say which spends were withdrawals. Each row includes
   /// private [native.ActivityEntry.recipients] from non-own output tags.
   /// [native.ActivityEntry.blockTime] is Unix seconds, fetched for a bounded
   /// number of the newest uncached slots per read. A slot without a
   /// timestamp leaves it `null`, asked for again after a growing wait,
   /// without failing the activity read.
-  Future<List<native.ActivityEntry>> activity() => _serial(_wallet.activity);
+  Future<List<native.ActivityEntry>> activity() => _call(_wallet.activity);
 
   /// Fetch and decrypt every activity row for one signature, without scanning
   /// wallet history. May also read the confirmed transaction and asset or
   /// recipient registrations. Works for a freshly opened wallet.
   ///
-  /// Only [native.TransactionLookupStatus.ready] with an empty list means no
+  /// Only [native.LookupStatus.ready] with an empty list means no
   /// rows for the wallet's configured assets. Pending indexing, unavailable
   /// transactions and incomplete details have distinct statuses; network
   /// errors throw. Row identities match [activity] and [overview].
   /// [native.TransactionLookup.blockTime] and [native.TransactionLookup.fee]
   /// come from the same RPC response (Unix seconds and lamports). Outgoing
-  /// [native.TransactionLookup.outputs] separate private payments, including
+  /// [native.TransactionLookup.payments] separate private payments, including
   /// application fees, from public withdrawals, excluding change and padding.
   /// Public SPL recipients are settlement token accounts.
   ///
@@ -305,20 +310,18 @@ class SprWallet {
   Future<native.TransactionLookup> transaction(
     String signature, {
     native.PreparedTransaction? prepared,
-  }) => _serial(
-    () => prepared == null
-        ? _wallet.transaction(signature: signature)
-        : _wallet.transactionWithPrepared(
-            signature: signature,
-            pending: prepared,
-          ),
+  }) => _call(
+    () => _wallet.transaction(
+      signature: signature,
+      openings: prepared?.outputOpenings ?? const [],
+    ),
   );
 
   /// [balances] and [activity] from one read of the indexer, which each of
-  /// them makes on its own, and the assets of notes the read could not count.
+  /// them makes on its own, and the assets of UTXOs the read could not count.
   /// A non-empty [native.WalletOverview.unresolvedAssets] means the balances
   /// and history are incomplete.
-  Future<native.WalletOverview> overview() => _serial(_wallet.overview);
+  Future<native.WalletOverview> overview() => _call(_wallet.overview);
 
   /// Publish [shieldedAddress] so others can send to this wallet. `null` when
   /// it is already registered. Fails with [WalletError.registrationConflict]
@@ -326,36 +329,42 @@ class SprWallet {
   /// Set [enableMerging] to select `PoseidonCtrV1` after register in the same
   /// message. It defaults to `false`. An existing registration still returns
   /// `null`; use [prepareMerging] to enable merging for it. While enabled,
-  /// whoever holds this wallet's nullifier secret and notes can merge them,
+  /// whoever holds this wallet's nullifier secret and UTXOs can merge them,
   /// as described on [prepareMerging].
+  /// [feePayer] (this account when omitted) pays the network fee and the
+  /// record's rent; another fee payer signs first, before this account.
   /// Every prepare method accepts a total [priorityFeeLamports] in lamports.
   /// When omitted, it uses `WalletConfig.priorityFeeLamports`. The fee is
   /// written into the v1 message header before the application signs it.
   Future<PreparedTransaction?> prepareRegistration({
     bool enableMerging = false,
+    String? feePayer,
     BigInt? priorityFeeLamports,
-  }) => _serial(
+  }) => _call(
     () => _prepare(
       _wallet.prepareRegistration(
         enableMerging: enableMerging,
+        feePayer: feePayer,
         priorityFeeLamports: priorityFeeLamports,
       ),
     ),
   );
 
-  /// Whether this account's user record lets merges of its notes run;
+  /// Whether this account's user record lets merges of its UTXOs run;
   /// `false` before registration.
-  Future<bool> mergingEnabled() => _serial(_wallet.mergingEnabled);
+  Future<bool> mergingEnabled() => _call(_wallet.mergingEnabled);
 
-  /// Turn merges of this account's notes on or off; this account signs.
-  /// `null` when the record already says so. While merging is on, a merge
+  /// Turn merges of this account's UTXOs on or off; this account signs.
+  /// `null` when the record already says so. Turning merging on fails for an
+  /// account that is not registered: [prepareRegistration] registers it with
+  /// merging on. While merging is on, a merge
   /// proved with this wallet's nullifier secret needs no signature of this
-  /// account: whoever holds the secret and the notes, such as the prover at
+  /// account: whoever holds the secret and the UTXOs, such as the prover at
   /// `WalletConfig.proverUrl`, can merge them. A merge cannot move funds.
   Future<PreparedTransaction?> prepareMerging(
     bool enabled, {
     BigInt? priorityFeeLamports,
-  }) => _serial(
+  }) => _call(
     () => _prepare(
       _wallet.prepareMerging(
         enabled: enabled,
@@ -364,76 +373,62 @@ class SprWallet {
     ),
   );
 
-  /// Combine the smallest notes of [mint] (SOL when null) on one tree into
-  /// one: at most [maxInputs], 24 when null, 52 at most. A spend takes at most
-  /// 40 notes, so merge when it fails with [WalletError.mergeRequired] or
-  /// [WalletError.tooManyInputTrees], then prepare it again. Notes that
+  /// Combine the smallest UTXOs of [mint] (SOL when null) on one tree into
+  /// one: at most [maxInputs], 24 when null, 51 at most. A spend takes at most
+  /// 40 UTXOs, so merge when it fails with [WalletError.mergeRequired] or
+  /// [WalletError.tooManyInputTrees], then prepare it again. UTXOs that
   /// prepared spends reserve are left out, and the merge reserves its own.
-  /// Fails with [WalletError.nothingToMerge] below two notes, and with
+  /// Fails with [WalletError.nothingToMerge] below two UTXOs, and with
   /// [WalletError.mergingDisabled] until [prepareMerging] turned merging on.
   ///
   /// A merge needs no signature of this account: [feePayer] (this account
   /// when null) pays and signs alone. The prover receives this wallet's
   /// nullifier secret and every merged amount. The proof expires ten minutes
   /// after this call, and [refresh] does not extend it.
-  ///
-  /// [cacheTarget] builds CreateCache + MergeTransact for the target sponsor,
-  /// with one output in its assigned slot (51 inputs at most). [feePayer], if
-  /// supplied, must match that sponsor. The returned cachedOutput can be used
-  /// in [prepareSpend] after the on-chain cache has been verified. The run's
-  /// priority cap and expiry are enforced before preparing the transaction.
-  ///
-  /// With [cacheTarget], [inputIds] selects exactly those 2–51 notes from
-  /// [spendableNotes] in that order and infers their mint. Do not supply
-  /// [mint] or [maxInputs] with IDs. All notes must be available, unreserved,
-  /// mergeable, of one mint and on the target tree. Selection never
-  /// substitutes, truncates or reorders them. Persist this order: the first
-  /// input determines the output blinding, so rebuilding preserves the
-  /// commitment, not the transaction bytes. Reconcile an earlier attempt
-  /// before releasing its reservation and rebuilding; use its saved
-  /// transaction for rebroadcasts and [refresh] for a new blockhash.
   Future<PreparedTransaction> prepareMerge({
     String? mint,
     int? maxInputs,
     String? feePayer,
     BigInt? priorityFeeLamports,
-    native.CacheTarget? cacheTarget,
-    List<String>? inputIds,
-  }) {
-    final ids = inputIds == null ? null : List<String>.of(inputIds);
-    return _serial(() {
-      if (ids != null &&
-          (cacheTarget == null || mint != null || maxInputs != null)) {
-        throw const WalletError.client(
-          message: 'inputIds requires cacheTarget and cannot be combined with mint or maxInputs',
-        );
-      }
-      if (cacheTarget != null) {
-        if (feePayer != null && feePayer != cacheTarget.sponsor) {
-          throw const WalletError.client(
-            message: 'feePayer must match cache sponsor',
-          );
-        }
-        return _prepare(
-          _wallet.prepareCachedMerge(
-            target: cacheTarget,
-            mint: mint,
-            maxInputs: maxInputs,
-            priorityFeeLamports: priorityFeeLamports,
-            inputIds: ids,
-          ),
-        );
-      }
-      return _prepare(
-        _wallet.prepareMerge(
-          mint: mint,
-          maxInputs: maxInputs,
-          feePayer: feePayer,
-          priorityFeeLamports: priorityFeeLamports,
-        ),
-      );
-    });
-  }
+  }) => _call(
+    () => _prepare(
+      _wallet.prepareMerge(
+        mint: mint,
+        maxInputs: maxInputs,
+        feePayer: feePayer,
+        priorityFeeLamports: priorityFeeLamports,
+      ),
+    ),
+  );
+
+  /// A merge whose one output goes to [target]'s cache slot: CreateCache and
+  /// MergeTransact, paid and signed by the target's sponsor alone. Its
+  /// cachedOutput can be spent with [prepareCachedSpend] once
+  /// [verifyCachedOutputs] passed. The run's priority cap and expiry are
+  /// checked before anything is proved.
+  ///
+  /// [native.MergeInputs.smallest] takes the smallest UTXOs of a mint on the
+  /// target's tree, 50 at most. [native.MergeInputs.exact] takes exactly the
+  /// 2–50 listed [spendableUtxos] in that order, all available, unreserved,
+  /// mergeable, of one mint and on the target's tree: nothing is substituted,
+  /// dropped or reordered. Save that order: the first input determines the
+  /// output blinding, so rebuilding preserves the commitment, not the
+  /// transaction bytes. Reconcile an earlier attempt before releasing its
+  /// reservation and rebuilding; use its saved transaction for rebroadcasts
+  /// and [refresh] for a new blockhash.
+  Future<PreparedTransaction> prepareCachedMerge({
+    required native.CacheTarget target,
+    required native.MergeInputs inputs,
+    BigInt? priorityFeeLamports,
+  }) => _call(
+    () => _prepare(
+      _wallet.prepareCachedMerge(
+        target: target,
+        inputs: inputs,
+        priorityFeeLamports: priorityFeeLamports,
+      ),
+    ),
+  );
 
   /// Move public funds from this account into the private balance. The
   /// deposit, its asset, its amount and this account are public.
@@ -449,7 +444,7 @@ class SprWallet {
     BigInt amount, {
     String? mint,
     BigInt? priorityFeeLamports,
-  }) => _serial(
+  }) => _call(
     () => _prepare(
       _wallet.prepareDeposit(
         mint: mint,
@@ -459,20 +454,20 @@ class SprWallet {
     ),
   );
 
-  /// Spend private funds of [mint] (SOL when null) to [outputs], each
-  /// recipient a Solana public key, in one transaction and one proof. An
-  /// [native.Output_Private] is a note for a registered wallet; an
-  /// [native.Output_Public] moves funds to a Solana account, tokens to its
+  /// Spend private funds of [mint] (SOL when null) on [payments], each
+  /// recipient a Solana public key, in one transaction and one proof. A
+  /// [native.Payment_Private] is a UTXO for a registered wallet; a
+  /// [native.Payment_Public] moves funds to a Solana account, tokens to its
   /// associated token account. The application's own fee is one more private
-  /// output, to its registered collector. Reads the spendable notes, takes
+  /// output, to its registered collector. Reads the spendable UTXOs, takes
   /// the largest first, and has the prover at `WalletConfig.proverUrl` prove
   /// the spend.
   ///
   /// What is public: this account, the asset, each public output's recipient
-  /// and amount, and the Solana address each private output's note is tagged
+  /// and amount, and the Solana address each private output's UTXO is tagged
   /// with on chain. The private amounts and the change are hidden.
   ///
-  /// Fails before anything is asked with [WalletError.noOutputs] for an
+  /// Fails before anything is asked with [WalletError.noPayments] for an
   /// empty list and [WalletError.amountZero] for a zero amount; then with
   /// [WalletError.recipientNotRegistered] for a private recipient without a
   /// shielded address, which a public output pays instead. A public token
@@ -481,10 +476,10 @@ class SprWallet {
   /// [native.Operation_Spend.createdTokenAccounts] names the recipient. A
   /// spend with `k` private outputs proves with
   /// `k + 1` outputs, its change included, and public outputs take no slot,
-  /// so it takes at most 40 notes for `k <= 1`, 24 for `k <= 3`, 16 for
+  /// so it takes at most 40 UTXOs for `k <= 1`, 24 for `k <= 3`, 16 for
   /// `k <= 7` and 8 for `k <= 15`, within `WalletConfig.maxSpendInputs`.
   /// Past that it fails with [WalletError.mergeRequired], and with
-  /// [WalletError.tooManyInputTrees] when the notes are on more than two
+  /// [WalletError.tooManyInputTrees] when the UTXOs are on more than two
   /// trees; [native.TokenBalance.limits] says what each width can take now.
   ///
   /// [feePayer] (a Solana public key, such as the application's backend)
@@ -492,115 +487,126 @@ class SprWallet {
   /// so it cannot change afterwards. [PreparedTransaction.signers] is then
   /// `[feePayer, solanaPublicKey]`.
   ///
-  /// [cachedInputs] consumes only the supplied distinct slots of one verified
-  /// run cache and enforces the run fee cap. Persist prepared transactions
-  /// with [exportPreparedTransaction] for restoration between rounds.
-  ///
   /// The wallet verifies the proof against the pinned verifying key before
   /// it builds the message: a response that is not a proof of the pinned key
   /// fails with [WalletError.proofMalformed], a proof that does not verify
   /// with [WalletError.proofInvalid].
   Future<PreparedTransaction> prepareSpend({
-    required List<native.Output> outputs,
+    required List<native.Payment> payments,
     String? mint,
     String? feePayer,
     BigInt? priorityFeeLamports,
-    List<native.CachedOutput>? cachedInputs,
-  }) => _serial(() {
-    if (cachedInputs != null) {
-      return _prepare(
-        _wallet.prepareCachedSpend(
-          outputs: outputs,
-          cachedInputs: [for (final input in cachedInputs) input.copy()],
-          mint: mint,
-          feePayer: feePayer,
-          priorityFeeLamports: priorityFeeLamports,
-        ),
-      );
-    }
-    return _prepare(
+  }) => _call(
+    () => _prepare(
       _wallet.prepareSpend(
-        outputs: outputs,
+        payments: payments,
         mint: mint,
         feePayer: feePayer,
         priorityFeeLamports: priorityFeeLamports,
       ),
-    );
-  });
+    ),
+  );
+
+  /// [prepareSpend] from [cachedInputs] alone: distinct slots of one verified
+  /// run cache, within the run's fee cap. Persist prepared transactions with
+  /// [exportPreparedTransaction] for restoration between rounds.
+  Future<PreparedTransaction> prepareCachedSpend({
+    required List<native.Payment> payments,
+    required List<native.CachedOutput> cachedInputs,
+    String? mint,
+    String? feePayer,
+    BigInt? priorityFeeLamports,
+  }) => _call(
+    () => _prepare(
+      _wallet.prepareCachedSpend(
+        payments: payments,
+        // Vec<CachedOutput> transfers ownership across the native bridge.
+        cachedInputs: [for (final input in cachedInputs) input.copy()],
+        mint: mint,
+        feePayer: feePayer,
+        priorityFeeLamports: priorityFeeLamports,
+      ),
+    ),
+  );
 
   /// Verify the expected commitments and run metadata on the confirmed cache.
-  Future<void> verifyCachedOutputs(List<native.CachedOutput> outputs) =>
-      _serial(
-        () => _wallet.verifyCachedOutputs(
-          // Vec<CachedOutput> transfers ownership across the native bridge.
-          // Keep the caller's handles usable for retries and payment approval.
-          outputs: [for (final output in outputs) output.copy()],
-        ),
-      );
+  Future<void> verifyCachedOutputs(List<native.CachedOutput> outputs) => _call(
+    () => _wallet.verifyCachedOutputs(
+      // Vec<CachedOutput> transfers ownership across the native bridge.
+      // Keep the caller's handles usable for retries and payment approval.
+      outputs: [for (final output in outputs) output.copy()],
+    ),
+  );
 
   /// Sensitive, authenticated restart state; store in secure app storage.
   Future<String> exportPreparedTransaction(PreparedTransaction transaction) =>
-      _serial(() => _wallet.exportPreparedTransaction(pending: transaction));
+      _call(() => _wallet.exportPreparedTransaction(pending: transaction));
 
   /// Restore before preparing new payments. Reconcile saved submission
   /// signatures before releasing the restored input reservations.
   Future<PreparedTransaction> restorePreparedTransaction(String snapshot) =>
-      _serial(
+      _call(
         () => _prepare(_wallet.restorePreparedTransaction(snapshot: snapshot)),
       );
 
   /// [transaction] with a new blockhash and the same proof, for an approval
   /// that outlived [PreparedTransaction.lastValidBlockHeight]. Sign the new
   /// [PreparedTransaction.message]: signatures over the old one do not apply.
+  /// It holds the UTXOs of [transaction]: a [release] of either frees them,
+  /// and so does a verdict of either, except the chain's refusal of
+  /// [transaction] before the refreshed one's, and that of the refreshed one
+  /// while [transaction] is being sent or may have gone out.
   ///
   /// The proof stays valid while the trees still hold the roots it was built
   /// on: a state tree keeps its last 500 roots, about its last 500
   /// transactions. After that the program rejects the proof as stale; prepare
   /// the spend again.
   Future<PreparedTransaction> refresh(PreparedTransaction transaction) =>
-      _serial(() => _prepare(_wallet.refresh(pending: transaction)));
+      _call(() => _prepare(_wallet.refresh(pending: transaction)));
 
   /// Attach [signatures] (in [PreparedTransaction.signers] order), send, and
   /// wait as [confirm] does. Returns the transaction signature. A send that
   /// fails without the chain's verdict, such as a lost confirmation, is
   /// checked against RPC history and the indexer. A
-  /// note the chain already spent fails with [WalletError.notesAlreadySpent].
+  /// UTXO the chain already spent fails with [WalletError.utxosAlreadySpent].
   ///
-  /// A spend's notes are released once the send has an outcome: spent when
+  /// A spend's UTXOs are released once the send has an outcome: spent when
   /// it landed, free for the next spend when the chain refused it or it
-  /// spent a note the chain already had. An unknown outcome
-  /// ([WalletError.transactionOutcomeUnknown]) does not release them;
-  /// reservations still expire at the prepared transaction's last valid
-  /// block height.
+  /// spent a UTXO the chain already had. An unknown outcome
+  /// ([WalletError.transactionOutcomeUnknown]) does not release them; an
+  /// ordinary preparation's still expire at its last valid block height.
+  ///
+  /// UTXOs released since [transaction] was prepared, as by the chain's
+  /// refusal of an earlier send of it, are held again before it is sent.
+  /// When another prepared transaction holds one by now, it fails with
+  /// nothing sent, unless it may have gone out before.
   Future<String> submit(
     PreparedTransaction transaction,
     List<Uint8List> signatures,
-  ) => _serial(
-    () => _wallet.submit(pending: transaction, signatures: signatures),
-  );
+  ) =>
+      _call(() => _wallet.submit(pending: transaction, signatures: signatures));
 
   /// Wait for a transaction the application sent itself, by its base58
   /// [signature], as [submit] waits for a send whose response was lost:
   /// until Solana confirms it and, for shielded-pool transactions, the
-  /// indexer has it, so the next balance or spend reads the notes it created
+  /// indexer has it, so the next balance or spend reads the UTXOs it created
   /// and not the ones it spent; the chain's error when the chain refused it;
   /// [WalletError.transactionOutcomeUnknown] when history cannot establish
-  /// its outcome, even after blockhash expiry. A
-  /// spend's notes are released with every outcome but the unknown one.
+  /// its outcome, even after blockhash expiry. A spend's UTXOs are held
+  /// again if they were released, and released with every outcome but the
+  /// unknown one.
   /// Fails with [WalletError.signatureInvalid] unless [signature] is the fee
   /// payer's signature over [PreparedTransaction.message].
   Future<void> confirm(PreparedTransaction transaction, String signature) =>
-      _serial(
-        () => _wallet.confirm(pending: transaction, signature: signature),
-      );
+      _call(() => _wallet.confirm(pending: transaction, signature: signature));
 
-  /// Release the notes [transaction] reserves, for a prepared spend that will
+  /// Release the UTXOs [transaction] reserves, for a prepared spend that will
   /// not be sent, such as one the user declined, so the next spend can select
   /// them. [submit] and [confirm] release them once the outcome is known,
-  /// and [register], [deposit] and [spend] release them when the signer
-  /// fails.
+  /// and [register], [setMerging], [merge], [deposit] and [spend] release
+  /// them when the signer fails.
   Future<void> release(PreparedTransaction transaction) =>
-      _serial(() => _wallet.release(pending: transaction));
+      _call(() => _wallet.release(pending: transaction));
 
   /// Recover a shielded-pool transaction by its [signature], including after
   /// an application restart. Searches RPC history and accepts a matching
@@ -615,7 +621,7 @@ class SprWallet {
   Future<void> waitForTransaction(
     String signature, {
     BigInt? lastValidBlockHeight,
-  }) => _serial(
+  }) => _call(
     () => _wallet.waitForTransaction(
       signature: signature,
       lastValidBlockHeight: lastValidBlockHeight,
@@ -624,77 +630,86 @@ class SprWallet {
 
   /// [prepareRegistration], signed and submitted. `null` when already
   /// registered.
-  Future<String?> register({BigInt? priorityFeeLamports}) => _serial(() async {
-    final transaction = await _prepare(
-      _wallet.prepareRegistration(priorityFeeLamports: priorityFeeLamports),
+  Future<String?> register({BigInt? priorityFeeLamports}) async {
+    _requireSigner();
+    final transaction = await prepareRegistration(
+      priorityFeeLamports: priorityFeeLamports,
     );
     return transaction == null ? null : _signAndSubmit(transaction);
-  });
+  }
 
   /// [prepareMerging], signed and submitted. `null` when the record already
   /// says so.
-  Future<String?> setMerging(bool enabled, {BigInt? priorityFeeLamports}) =>
-      _serial(() async {
-        final transaction = await _prepare(
-          _wallet.prepareMerging(
-            enabled: enabled,
-            priorityFeeLamports: priorityFeeLamports,
-          ),
-        );
-        return transaction == null ? null : _signAndSubmit(transaction);
-      });
+  Future<String?> setMerging(
+    bool enabled, {
+    BigInt? priorityFeeLamports,
+  }) async {
+    _requireSigner();
+    final transaction = await prepareMerging(
+      enabled,
+      priorityFeeLamports: priorityFeeLamports,
+    );
+    return transaction == null ? null : _signAndSubmit(transaction);
+  }
 
   /// [prepareMerge], signed and submitted by this account.
   Future<String> merge({
     String? mint,
     int? maxInputs,
     BigInt? priorityFeeLamports,
-  }) => _serial(
-    () => _send(
-      _wallet.prepareMerge(
+  }) async {
+    _requireSigner();
+    return _signAndSubmit(
+      await prepareMerge(
         mint: mint,
         maxInputs: maxInputs,
         priorityFeeLamports: priorityFeeLamports,
       ),
-    ),
-  );
+    );
+  }
 
   /// [prepareDeposit], signed and submitted.
   Future<String> deposit(
     BigInt amount, {
     String? mint,
     BigInt? priorityFeeLamports,
-  }) => _serial(
-    () => _send(
-      _wallet.prepareDeposit(
+  }) async {
+    _requireSigner();
+    return _signAndSubmit(
+      await prepareDeposit(
+        amount,
         mint: mint,
-        amount: amount,
         priorityFeeLamports: priorityFeeLamports,
       ),
-    ),
-  );
+    );
+  }
 
   /// [prepareSpend], signed and submitted by this account.
   Future<String> spend({
-    required List<native.Output> outputs,
+    required List<native.Payment> payments,
     String? mint,
     BigInt? priorityFeeLamports,
-  }) => _serial(
-    () => _send(
-      _wallet.prepareSpend(
-        outputs: outputs,
+  }) async {
+    _requireSigner();
+    return _signAndSubmit(
+      await prepareSpend(
+        payments: payments,
         mint: mint,
         priorityFeeLamports: priorityFeeLamports,
       ),
-    ),
-  );
+    );
+  }
 
   /// Stop this wallet. Operations not yet started fail with
-  /// [WalletError.walletClosed], and so does the running one: the application
-  /// never receives a transaction after it locks. Nothing is signed or
-  /// submitted after this call. The package's own transport aborts its
+  /// [WalletError.walletClosed], and so does a running prepare or a running
+  /// call that fails: the application never receives a transaction after it
+  /// locks. A send that was running still reports
+  /// [WalletError.transactionOutcomeUnknown] or
+  /// [WalletError.transactionNotIndexed], which name its signature. Nothing
+  /// is submitted after this call, and an open signer prompt's answer is
+  /// dropped. The package's own transport aborts its
   /// requests at once; an application's transport should abort its own when
-  /// the application locks. Waits for the running native step, then releases
+  /// the application locks. Waits for the running native calls, then releases
   /// the native wallet and its keys. Lock the UI without waiting for it; wait
   /// only before opening the next account.
   ///
@@ -702,7 +717,7 @@ class SprWallet {
   Future<void> close() => _closing ??= () {
     // Requests in flight fail now instead of holding up the lock.
     _defaultTransport?.close();
-    return _last.then((_) => _wallet.dispose());
+    return Future.wait(_running).then((_) => _wallet.dispose());
   }();
 
   /// The transaction [prepared] built, unless the wallet was closed while it
@@ -716,32 +731,30 @@ class SprWallet {
     return value;
   }
 
-  Future<String> _send(Future<PreparedTransaction> prepared) async =>
-      _signAndSubmit(await _prepare(prepared));
+  /// The signer, before anything is prepared for it to sign.
+  SolanaSigner _requireSigner() =>
+      _signer ?? (throw StateError('the wallet was opened without a signer'));
 
+  /// [transaction] signed by this account's signer and submitted.
   Future<String> _signAndSubmit(PreparedTransaction transaction) async {
     final Uint8List signature;
     try {
-      signature = await _sign(transaction);
+      final signers = transaction.signers;
+      if (signers.length != 1 || signers.single != solanaPublicKey) {
+        throw StateError(
+          'the transaction needs other signers: ${signers.join(', ')}',
+        );
+      }
+      signature = await _requireSigner().signMessage(
+        transaction.message,
+        transaction: transaction,
+      );
     } catch (_) {
-      // Never sent: its notes are free for the next spend.
+      // Never sent: its UTXOs are free for the next spend.
       if (!isClosed) await _wallet.release(pending: transaction);
       rethrow;
     }
-    _ensureOpen();
-    return _wallet.submit(pending: transaction, signatures: [signature]);
-  }
-
-  Future<Uint8List> _sign(PreparedTransaction transaction) async {
-    final signer = _signer;
-    if (signer == null) {
-      throw const WalletError.signerMissing();
-    }
-    final signers = transaction.signers;
-    if (signers.length != 1 || signers.single != solanaPublicKey) {
-      throw WalletError.unexpectedSigners(signers: signers);
-    }
-    return signer.signMessage(transaction.message, transaction: transaction);
+    return submit(transaction, [signature]);
   }
 
   void _ensureOpen() {
@@ -750,19 +763,26 @@ class SprWallet {
     }
   }
 
-  Future<T> _serial<T>(Future<T> Function() operation) {
-    final result = _last.then((_) async {
+  /// [operation] on the open wallet, among the calls [close] waits for.
+  Future<T> _call<T>(Future<T> Function() operation) {
+    final call = () async {
       _ensureOpen();
       try {
         return await operation();
-      } catch (_) {
-        // A step that failed because close() aborted it reports the close.
-        _ensureOpen();
+      } catch (error) {
+        // A call that failed because close() aborted it reports the close,
+        // unless it names a transaction that was sent.
+        if (error is! native.WalletError_TransactionOutcomeUnknown &&
+            error is! native.WalletError_TransactionNotIndexed) {
+          _ensureOpen();
+        }
         rethrow;
       }
-    });
-    _last = result.then((_) {}, onError: (_) {});
-    return result;
+    }();
+    final done = call.then<void>((_) {}, onError: (_) {});
+    _running.add(done);
+    done.whenComplete(() => _running.remove(done));
+    return call;
   }
 }
 
@@ -771,17 +791,17 @@ class SprWallet {
 /// the Dart stack trace with it, and the wallet's callback cannot fail.
 NativeTransport _nativeTransport(SprTransport send) => (request) async {
   try {
-    return native.TransportOutcome(response: await send(request));
+    return native.TransportOutcome.response(await send(request));
   } on TransportResponseLost catch (lost) {
-    return native.TransportOutcome(
-      failure: native.TransportFailure(
+    return native.TransportOutcome.failure(
+      native.TransportFailure(
         message: _message(lost.cause),
         status: lost.status,
       ),
     );
   } catch (error) {
-    return native.TransportOutcome(
-      failure: native.TransportFailure(message: _message(error)),
+    return native.TransportOutcome.failure(
+      native.TransportFailure(message: _message(error)),
     );
   }
 };
@@ -797,16 +817,17 @@ String _message(Object error) {
 /// The default transport's policy: `https`, or `http` to this device.
 void _refusePlaintext(native.WalletConfig config, bool allowInsecureHttp) {
   if (allowInsecureHttp) return;
-  for (final (url, insecure) in [
-    (config.rpcUrl, (String url) => WalletError.rpcUrlInsecure(url: url)),
-    (
-      config.indexerUrl,
-      (String url) => WalletError.indexerUrlInsecure(url: url),
-    ),
-    (config.proverUrl, (String url) => WalletError.proverUrlInsecure(url: url)),
+  for (final (name, url) in [
+    ('rpcUrl', config.rpcUrl),
+    ('indexerUrl', config.indexerUrl),
+    ('proverUrl', config.proverUrl),
   ]) {
     if (!isSecureUrl(url)) {
-      throw insecure(_redactApiKeys(url));
+      throw ArgumentError.value(
+        _redactApiKeys(url),
+        name,
+        'plaintext off loopback',
+      );
     }
   }
 }
@@ -826,29 +847,29 @@ class _NativeBackend implements WalletBackend {
       native.derivationMessage(solanaPubkey: solanaPubkey);
 
   @override
-  Future<native.MobileWallet> open(
+  Future<native.Wallet> open(
     native.WalletConfig config,
     String solanaPubkey,
     Uint8List derivationSignature,
     NativeTransport transport,
-  ) async => native.MobileWallet.open(
+  ) async => native.Wallet.open(
     config: config,
     solanaPubkey: solanaPubkey,
     derivationSignature: derivationSignature,
-    transport: await native.Transport.newInstance(send: transport),
+    transport: await native.transport(send: transport),
   );
 
   @override
-  Future<native.MobileWallet> openWithKeys(
+  Future<native.Wallet> openWithKeys(
     native.WalletConfig config,
     String solanaPubkey,
     native.WalletKeys keys,
     NativeTransport transport,
-  ) async => native.MobileWallet.openWithKeys(
+  ) async => native.Wallet.openWithKeys(
     config: config,
     solanaPubkey: solanaPubkey,
     keys: keys,
     // A native transport per wallet: opening a wallet consumes it.
-    transport: await native.Transport.newInstance(send: transport),
+    transport: await native.transport(send: transport),
   );
 }

@@ -1,6 +1,10 @@
 [dependencies]
 flutter_rust_bridge = "=2.11.1"
 
+[dependencies.spr-wallet]
+git = "https://github.com/helius-labs/privacy-rings"
+rev = "7090c22c34ce45d3aa57059ace062aef8ab959ee"
+
 [dependencies.spr-mobile]
 default-features = false
 features = ["flutter"]

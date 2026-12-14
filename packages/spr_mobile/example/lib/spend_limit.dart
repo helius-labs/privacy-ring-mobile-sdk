@@ -4,7 +4,7 @@ import 'package:spr_mobile/spr_mobile.dart';
 /// a merge, its fee included. The private outputs and the change take the
 /// proof's output slots and public outputs take none, so this is the limit
 /// of the narrowest proof width that holds `privateOutputs + 1`. Zero without
-/// notes.
+/// UTXOs.
 BigInt spendLimit(TokenBalance? balance, int privateOutputs) {
   final width = BigInt.from(privateOutputs + 1);
   // The limits are ascending by width, so the first that holds it is the

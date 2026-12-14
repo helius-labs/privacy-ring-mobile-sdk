@@ -41,7 +41,7 @@ class MemoryKeyVault implements KeyVault {
 /// With no keys in [vault] for the account, as on a new phone or after a
 /// reinstall, it asks [signer] for the derivation signature, exactly as on
 /// first use, and saves the wallet's keys in [vault]. The same account
-/// derives the same keys, and every note and the history are read from the
+/// derives the same keys, and every UTXO and the history are read from the
 /// indexer: nothing from the old phone is needed.
 ///
 /// With saved keys it opens from them and asks for nothing; [signer] still
@@ -113,9 +113,9 @@ class MemoryPendingSends implements PendingSends {
 /// Returns the signature.
 ///
 /// The signature stays saved after [WalletError.transactionOutcomeUnknown],
-/// [WalletError.client] (including an indexing timeout after the payment
-/// succeeded), or [WalletError.walletClosed] when the application locked
-/// during the send.
+/// [WalletError.transactionNotIndexed] (the payment succeeded and the indexer
+/// did not have it in time), or [WalletError.walletClosed] when the
+/// application locked during the send.
 /// [settlePendingSend] then waits for it before anything else is sent. Any
 /// other result is the outcome, and the signature is dropped. Missing
 /// history stays unknown even after blockhash expiry; do not automatically
@@ -134,7 +134,7 @@ Future<String> saveAndSend(
       transaction: transaction,
     );
   } catch (_) {
-    // Declined: it is never sent, so its notes are free for the next spend.
+    // Declined: it is never sent, so its UTXOs are free for the next spend.
     if (!wallet.isClosed) await wallet.release(transaction);
     rethrow;
   }
@@ -147,7 +147,7 @@ Future<String> saveAndSend(
     await wallet.submit(transaction, [signed]);
   } on WalletError catch (error) {
     if (error is! WalletError_TransactionOutcomeUnknown &&
-        error is! WalletError_Client &&
+        error is! WalletError_TransactionNotIndexed &&
         error is! WalletError_WalletClosed) {
       await pending.delete(account);
     }
@@ -166,9 +166,8 @@ Future<String> saveAndSend(
 /// Fails as `SprWallet.waitForTransaction` does. The saved send is
 /// dropped once the outcome is known, including the chain's refusal; it
 /// stays saved after [WalletError.transactionOutcomeUnknown],
-/// [WalletError.client] (including indexing failures after confirmation), or
-/// [WalletError.walletClosed], to look it up again before anything else is
-/// sent.
+/// [WalletError.transactionNotIndexed] or [WalletError.walletClosed], to look
+/// it up again before anything else is sent.
 Future<String?> settlePendingSend(
   SprWallet wallet,
   PendingSends pending,
@@ -183,7 +182,7 @@ Future<String?> settlePendingSend(
     );
   } on WalletError catch (error) {
     if (error is! WalletError_TransactionOutcomeUnknown &&
-        error is! WalletError_Client &&
+        error is! WalletError_TransactionNotIndexed &&
         error is! WalletError_WalletClosed) {
       await pending.delete(account);
     }

@@ -3,16 +3,15 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
-import 'rust/third_party/spr_mobile.dart'
+import 'rust/third_party/spr_wallet.dart'
     show TransportRequest, TransportResponse;
 
 /// The wallet's transport when the application passes none: `package:http`,
 /// one connection pool per wallet, closed with it.
 ///
-/// It sends each request as it is and follows redirects. A request with
-/// [TransportRequest.timeoutMs] fails when the whole of it, body included,
-/// takes longer; one without fails when the response, or the next part of its
-/// body, takes longer than [stall]. It stops reading a body past
+/// It sends each request as it is and follows redirects. A request fails
+/// when the whole of it, body included, takes longer than
+/// [TransportRequest.timeoutMs], and is then dropped. It stops reading a body past
 /// [TransportRequest.maxResponseBytes]. A body that fails after the status
 /// arrived, its deadline included, is a [TransportResponseLost]: the SDK
 /// gives up at its own deadline and would otherwise send a proof request
@@ -20,35 +19,41 @@ import 'rust/third_party/spr_mobile.dart'
 /// `SprWallet.open` checks the URLs before the wallet uses it (see
 /// [isSecureUrl]).
 class HttpTransport {
-  HttpTransport({
-    http.Client? client,
-    this.stall = const Duration(seconds: 30),
-    this.followRedirects = true,
-  }) : _client = client ?? http.Client();
+  HttpTransport({http.Client? client, this.followRedirects = true})
+    : _client = client ?? http.Client();
 
   final http.Client _client;
 
   /// Disable for authenticated proxies to prevent forwarding credentials on redirects.
   final bool followRedirects;
 
-  /// The longest wait for the response, or the next part of its body, of a
-  /// request without [TransportRequest.timeoutMs].
-  final Duration stall;
-
   Future<TransportResponse> send(TransportRequest request) async {
-    final outgoing = http.Request(request.method, Uri.parse(request.url))
-      ..followRedirects = followRedirects
-      ..headers.addAll(request.headers)
-      ..bodyBytes = request.body;
-    final timeoutMs = request.timeoutMs;
-    final deadline = timeoutMs == null
-        ? null
-        : Duration(milliseconds: timeoutMs);
+    // Completed when the send ends: a request still in flight is dropped.
+    final ended = Completer<void>();
+    try {
+      return await _send(request, ended.future);
+    } finally {
+      ended.complete();
+    }
+  }
+
+  Future<TransportResponse> _send(
+    TransportRequest request,
+    Future<void> ended,
+  ) async {
+    final outgoing =
+        http.AbortableRequest(
+            request.method,
+            Uri.parse(request.url),
+            abortTrigger: ended,
+          )
+          ..followRedirects = followRedirects
+          ..headers.addAll(request.headers)
+          ..bodyBytes = request.body;
+    final deadline = Duration(milliseconds: request.timeoutMs);
     final clock = Stopwatch()..start();
-    // How long the next event may take: the stall bound, or what is left of
-    // the request's deadline.
+    // What is left of the request's deadline for the next event.
     Duration wait() {
-      if (deadline == null) return stall;
       final left = deadline - clock.elapsed;
       return left.isNegative ? Duration.zero : left;
     }

@@ -7,7 +7,7 @@ import 'package:zolana_mobile_demo/recovery.dart';
 
 void main() {
   test(
-    'client errors keep the send until recovery finishes indexing',
+    'a send that is not indexed yet is kept until recovery finishes indexing',
     () async {
       final pending = MemoryPendingSends();
       final wallet = _Wallet(pending);
@@ -17,8 +17,9 @@ void main() {
         signature: base58Encode(signer.signature),
         lastValidBlockHeight: transaction.lastValidBlockHeight,
       );
-      const error = WalletError.client(
-        message: 'transaction indexing timed out',
+      final error = WalletError.transactionNotIndexed(
+        signature: send.signature,
+        message: 'indexer timeout',
       );
       wallet.error = error;
 

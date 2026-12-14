@@ -69,7 +69,7 @@ class _WalletScreenState extends State<WalletScreen> {
   Map<String?, BigInt> _publics = const {};
   List<ActivityEntry> _history = const [];
 
-  /// How many assets the last refresh found notes in but could not count:
+  /// How many assets the last refresh found UTXOs in but could not count:
   /// the balances and the history leave them out.
   int _unresolved = 0;
   bool _refreshing = false;
@@ -224,7 +224,7 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   /// The selected asset's balance; `null` until the first refresh. An asset
-  /// without notes has none.
+  /// without UTXOs has none.
   TokenBalance? get _balance {
     final balances = _balances;
     if (balances == null) return null;
@@ -274,7 +274,7 @@ class _WalletScreenState extends State<WalletScreen> {
     final wallet = _wallet!;
     final signer = _signer!;
     final balance = _balance;
-    // Notes an unfinished payment holds are not free for this one.
+    // UTXOs an unfinished payment holds are not free for this one.
     final free = balance == null
         ? BigInt.zero
         : balance.amount - balance.reserved;
@@ -289,8 +289,8 @@ class _WalletScreenState extends State<WalletScreen> {
     final mint = _asset.mint;
     // The application's fee is one more private output, to its collector, in
     // the same proof: the payment and the fee land together or not at all.
-    Output? fee(BigInt units) => demoFee(units) > BigInt.zero
-        ? Output.private(
+    Payment? fee(BigInt units) => demoFee(units) > BigInt.zero
+        ? Payment.private(
             recipient: demoFeeCollector.publicKey,
             amount: demoFee(units),
           )
@@ -313,8 +313,8 @@ class _WalletScreenState extends State<WalletScreen> {
         run: (units, recipient) => switch (action) {
           WalletAction.send => signer.spend(
             wallet,
-            outputs: [
-              Output.private(recipient: recipient!, amount: units),
+            payments: [
+              Payment.private(recipient: recipient!, amount: units),
               ?fee(units),
             ],
             mint: mint,
@@ -324,8 +324,8 @@ class _WalletScreenState extends State<WalletScreen> {
           // this account's holds the demo token already.
           WalletAction.unshield => signer.spend(
             wallet,
-            outputs: [
-              Output.public(recipient: recipient!, amount: units),
+            payments: [
+              Payment.public(recipient: recipient!, amount: units),
               ?fee(units),
             ],
             mint: mint,
@@ -334,7 +334,7 @@ class _WalletScreenState extends State<WalletScreen> {
       ),
     );
     // However the sheet closed (Done, swipe, back) the balance may have
-    // changed, so the screen never shows notes the action already spent.
+    // changed, so the screen never shows UTXOs the action already spent.
     await _refresh();
   }
 
@@ -362,7 +362,7 @@ class _WalletScreenState extends State<WalletScreen> {
       enableDrag: false,
       builder: (_) => MergeSheet(
         asset: asset,
-        notes: _balance?.notes ?? BigInt.zero,
+        utxos: _balance?.utxos ?? BigInt.zero,
         readEnabled: wallet.mergingEnabled,
         setEnabled: (enabled) => wallet.setMerging(enabled),
         merge: () => wallet.merge(mint: asset.mint),
@@ -540,7 +540,7 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'A payment takes at most 8 input notes. '
+                'A payment takes at most 8 input UTXOs. '
                 'Merge first if it needs more.',
                 textAlign: TextAlign.center,
               ),
@@ -586,7 +586,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
                   child: Text(
-                    'Notes in $_unresolved unrecognized '
+                    'Utxos in $_unresolved unrecognized '
                     '${_unresolved == 1 ? 'asset are' : 'assets are'} '
                     'not counted.',
                     textAlign: TextAlign.center,
@@ -638,8 +638,8 @@ class _Balances extends StatelessWidget {
   final BigInt? private;
   final BigInt? public;
 
-  /// The asset's notes, with what unfinished payments hold of them; `null`
-  /// without notes.
+  /// The asset's UTXOs, with what unfinished payments hold of them; `null`
+  /// without UTXOs.
   final TokenBalance? balance;
   final bool refreshing;
 
