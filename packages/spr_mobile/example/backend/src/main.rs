@@ -638,10 +638,15 @@ mod tests {
     };
 
     fn fixture() -> (Run, VersionedMessage) {
-        fixture_of(Keypair::new().pubkey(), [0; 32])
+        fixture_of(Keypair::new().pubkey(), [0; 32], now())
     }
-    /// A run `payer` sponsors and the merge of its first slot under `blockhash`.
-    pub(crate) fn fixture_of(payer: Pubkey, blockhash: [u8; 32]) -> (Run, VersionedMessage) {
+    /// A run `payer` sponsors from `at` and the merge of its first slot under
+    /// `blockhash`.
+    pub(crate) fn fixture_of(
+        payer: Pubkey,
+        blockhash: [u8; 32],
+        at: i64,
+    ) -> (Run, VersionedMessage) {
         let owner = Pubkey::new_from_array([7; 32]);
         let run = Run {
             id: "0000000000000001".into(),
@@ -651,7 +656,7 @@ mod tests {
                 sponsor: payer.to_string(),
                 nonce: 1,
                 tree_id: 0,
-                expires_at: now() + 600,
+                expires_at: at + 600,
                 slot: 0,
                 max_priority_fee_lamports: 5_000,
                 compute_unit_limit: 400_000,
@@ -678,7 +683,7 @@ mod tests {
             }),
             data: MergeTransactIxData {
                 attestation: None,
-                expiry_unix_ts: (now() + 300) as u64,
+                expiry_unix_ts: (at + 300) as u64,
                 proof: MergeProof::zeroed(),
                 output_utxo_hash: [1; 32],
                 output_encryption: MergeOutputEncryption::PoseidonCtrV1 {
@@ -779,7 +784,8 @@ mod http_tests {
     #[tokio::test]
     async fn a_relay_reports_the_fate_of_the_slots_transaction() {
         let (app, answers) = app_over_rpc().await;
-        let merge = |blockhash: [u8; 32]| tests::fixture_of(app.sponsor.pubkey(), blockhash);
+        let at = now();
+        let merge = |blockhash: [u8; 32]| tests::fixture_of(app.sponsor.pubkey(), blockhash, at);
         let (run, first) = merge([1; 32]);
         app.journal.lock().await.save(&run).ok().unwrap();
         let relay = |message: &VersionedMessage| {
