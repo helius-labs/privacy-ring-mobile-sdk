@@ -135,6 +135,62 @@ void main() {
     expect(store.data!['phase'], 'ready');
   });
 
+  test(
+    'a merge that cannot land is refreshed once; a refused one is kept',
+    () async {
+      Future<(SponsoredFlow, _Backend, _Wallet, _Store)> started() async {
+        final (store, backend, wallet) = (_Store(), _Backend(), _Wallet());
+        final flow = SponsoredFlow(
+          wallet,
+          _UnusedSigner(),
+          backend,
+          store,
+          _UnusedChecks(),
+        );
+        await flow.start(rounds: 1, treeId: 0);
+        return (flow, backend, wallet, store);
+      }
+
+      for (final dead in ['expired', 'failed']) {
+        final (flow, backend, wallet, store) = await started();
+        backend.outcomes.add(dead);
+        await flow.mergeRounds();
+        expect(wallet.refreshes, 1);
+        expect(backend.messages, [
+          [1, 2, 3],
+          [4, 5, 6],
+        ]);
+        expect((store.data!['merges'] as List).single['snapshot'], 'refreshed');
+        expect(flow.phase, 'ready');
+      }
+
+      for (final kept in [
+        ['rejected'],
+        ['expired', 'expired'],
+      ]) {
+        final (flow, backend, wallet, _) = await started();
+        backend.outcomes.addAll(kept);
+        await expectLater(
+          flow.mergeRounds(),
+          throwsA(
+            isA<StateError>().having(
+              (error) => error.message,
+              'message',
+              contains('Merge ${kept.last}; run retained for retry.'),
+            ),
+          ),
+        );
+        expect(wallet.refreshes, kept.length - 1);
+        expect(flow.phase, 'merging');
+        // The retry sends the bytes the run holds, and prepares nothing.
+        await flow.mergeRounds();
+        expect(wallet.prepares, 1);
+        expect(backend.messages.last, backend.messages[kept.length - 1]);
+        expect(flow.phase, 'ready');
+      }
+    },
+  );
+
   test('recovery resends saved bytes and retains state until completion is durable', () async {
     for (final replayFails in [false, true]) {
       final store = _Store()
@@ -336,6 +392,10 @@ class _Store implements SponsoredStore {
 class _Backend implements SponsoredBackend {
   int relays = 0, runs = 0;
   bool failSecondRelay = false;
+
+  /// What the next relays answer; `submitted` once empty.
+  final outcomes = <String>[];
+  final messages = <List<int>>[];
   @override
   Uri get base => Uri.parse('https://backend.example/');
   @override
@@ -363,7 +423,12 @@ class _Backend implements SponsoredBackend {
       throw StateError('lost response');
     }
     relays++;
-    return {'signature': 'merge-signature'};
+    messages.add(base64Decode(body!['message'] as String));
+    return {
+      'signature': 'merge-signature',
+      'outcome': outcomes.isEmpty ? 'submitted' : outcomes.removeAt(0),
+      'reason': 'Blockhash not found',
+    };
   }
 
   @override
@@ -371,7 +436,7 @@ class _Backend implements SponsoredBackend {
 }
 
 class _Wallet implements SprWallet {
-  int prepares = 0;
+  int prepares = 0, refreshes = 0;
   bool unknown = false, replayFails = false;
   final submissions = <List<int>>[];
   final selections = <List<String>>[];
@@ -401,9 +466,15 @@ class _Wallet implements SprWallet {
   }
 
   @override
+  Future<PreparedTransaction> refresh(PreparedTransaction transaction) async {
+    refreshes++;
+    return _Transaction([4, 5, 6]);
+  }
+
+  @override
   Future<String> exportPreparedTransaction(
     PreparedTransaction transaction,
-  ) async => 'snapshot';
+  ) async => transaction.message.first == 4 ? 'refreshed' : 'snapshot';
   @override
   Future<PreparedTransaction> restorePreparedTransaction(
     String snapshot,
@@ -440,8 +511,10 @@ class _Wallet implements SprWallet {
 }
 
 class _Transaction implements PreparedTransaction {
+  _Transaction([this.bytes = const [1, 2, 3]]);
+  final List<int> bytes;
   @override
-  Uint8List get message => Uint8List.fromList([1, 2, 3]);
+  Uint8List get message => Uint8List.fromList(bytes);
   @override
   CachedOutput get cachedOutput => _CachedOutput();
   @override

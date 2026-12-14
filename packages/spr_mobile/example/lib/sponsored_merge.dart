@@ -279,34 +279,43 @@ class SponsoredFlow {
         _merges.add(prepared);
         (state!['merges'] as List).add({'snapshot': snapshot});
       }
-      final merge = _merges[slot];
-      // Persist on every attempt, including a retry after a failed write.
-      await _save();
-      final result = await backend.call('runs/${run['id']}/merges', {
-        'slot': slot,
-        'message': base64Encode(merge.message),
-      });
-      (state!['merges'] as List)[slot]['signature'] = result['signature'];
-      await _save();
+      var result = await _relay(slot);
+      if (const {'expired', 'failed'}.contains(result['outcome'])) {
+        // Those bytes cannot take effect any more: the same proof takes the
+        // slot under a new blockhash.
+        _merges[slot] = await wallet.refresh(_merges[slot]);
+        (state!['merges'] as List)[slot]['snapshot'] = await wallet
+            .exportPreparedTransaction(_merges[slot]);
+        result = await _relay(slot);
+      }
+      if (!const {'submitted', 'unknown'}.contains(result['outcome'])) {
+        throw StateError(
+          'Merge ${result['outcome']}; run retained for retry. '
+          '${result['reason'] ?? ''}',
+        );
+      }
       // Only proceed once this exact predicted output is in the confirmed
       // cache. A retry resends identical bytes through the relayer journal.
-      if (result['outcome'] == 'rejected') {
-        // The output is there only if an earlier send of these bytes landed.
-        try {
-          await wallet.verifyCachedOutputs([merge.cachedOutput!]);
-        } catch (_) {
-          throw StateError(
-            'Merge refused; run retained for retry. ${result['reason']}',
-          );
-        }
-      } else {
-        await _waitForCache([merge.cachedOutput!]);
-      }
+      await _waitForCache([_merges[slot].cachedOutput!]);
       // Keep merge inputs reserved until the whole payment completes. This
       // prevents the next round from selecting an earlier merged input.
     }
     state!['phase'] = 'ready';
     await _save();
+  }
+
+  /// Hands the merge of [slot] to the relayer and saves its signature.
+  Future<Map<String, dynamic>> _relay(int slot) async {
+    // Persist on every attempt, including a retry after a failed write.
+    await _save();
+    final run = (state!['run'] as Map)['id'];
+    final result = await backend.call('runs/$run/merges', {
+      'slot': slot,
+      'message': base64Encode(_merges[slot].message),
+    });
+    (state!['merges'] as List)[slot]['signature'] = result['signature'];
+    await _save();
+    return result;
   }
 
   Future<void> preparePayment(List<Payment> payments) async {

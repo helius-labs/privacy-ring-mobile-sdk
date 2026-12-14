@@ -91,7 +91,21 @@ struct Submission {
     message: String,
     transaction: String,
     signature: String,
+    /// No later than the last block height its blockhash is valid at.
+    last_valid_block_height: u64,
 }
+/// What the chain says of a signed transaction.
+enum Fate {
+    Landed,
+    /// It ran and failed with this error.
+    Failed(String),
+    /// Its blockhash is gone and it never landed: it never will.
+    Expired,
+    /// It may still land.
+    Pending,
+}
+/// For how many blocks a blockhash is valid.
+const BLOCKHASH_BLOCKS: u64 = 150;
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct StartRun {
@@ -164,6 +178,34 @@ impl App {
         self.rpc_answer(method, params)
             .await?
             .map_err(|_| unavailable())
+    }
+    async fn block_height(&self, commitment: &str) -> Result<u64> {
+        self.rpc("getBlockHeight", json!([{"commitment": commitment}]))
+            .await?
+            .as_u64()
+            .ok_or_else(unavailable)
+    }
+    async fn fate(&self, submission: &Submission) -> Result<Fate> {
+        // The height first: a transaction that lands meanwhile has a status.
+        let height = self.block_height("finalized").await?;
+        let statuses = self
+            .rpc(
+                "getSignatureStatuses",
+                json!([[submission.signature], {"searchTransactionHistory":true}]),
+            )
+            .await?;
+        let status = &statuses["value"][0];
+        Ok(if status.is_null() {
+            if height > submission.last_valid_block_height {
+                Fate::Expired
+            } else {
+                Fate::Pending
+            }
+        } else if status["err"].is_null() {
+            Fate::Landed
+        } else {
+            Fate::Failed(status["err"].to_string())
+        })
     }
     /// The RPC's result, or the message of the error it answered with.
     async fn rpc_answer(
@@ -308,15 +350,19 @@ async fn relay(
     let submission = {
         let journal = app.journal.lock().await;
         let mut run = journal.load(&id)?;
-        if let Some(previous) = run.submissions.get(&request.slot) {
-            if previous.message != request.message {
-                return Err(Failure(
-                    StatusCode::CONFLICT,
-                    "slot already submitted; reconcile its signature",
-                ));
-            }
-            previous.clone()
+        let previous = run.submissions.get(&request.slot);
+        if let Some(same) = previous.filter(|previous| previous.message == request.message) {
+            same.clone()
         } else {
+            // Other bytes take a slot only once its transaction cannot.
+            if let Some(previous) = previous {
+                if !matches!(app.fate(previous).await?, Fate::Failed(_) | Fate::Expired) {
+                    return Err(Failure(
+                        StatusCode::CONFLICT,
+                        "slot already submitted; reconcile its signature",
+                    ));
+                }
+            }
             let message = validate(&run, request.slot, &bytes)?;
             if run.target.sponsor != app.sponsor.pubkey().to_string() {
                 return Err(bad("run sponsor changed"));
@@ -324,6 +370,7 @@ async fn relay(
             let tx = sign_transaction(message, &[&app.sponsor])
                 .map_err(|_| failed("cannot sign merge"))?;
             let submission = Submission {
+                last_valid_block_height: app.block_height("confirmed").await? + BLOCKHASH_BLOCKS,
                 message: request.message,
                 signature: tx.signatures[0].to_string(),
                 transaction: STANDARD.encode(
@@ -336,12 +383,19 @@ async fn relay(
         }
     };
     // A retry submits identical signed bytes, never signs a replacement.
-    let params =
-        json!([submission.transaction, {"encoding":"base64","skipPreflight":false,"maxRetries":0}]);
+    let params = json!([submission.transaction, {
+        "encoding":"base64","preflightCommitment":"confirmed","maxRetries":0
+    }]);
     let (outcome, reason) = match app.rpc_answer("sendTransaction", params).await {
         Ok(Ok(_)) => ("submitted", None),
         // Refused now; an earlier send of the same bytes may have landed.
-        Ok(Err(reason)) => ("rejected", Some(reason)),
+        Ok(Err(refusal)) => match app.fate(&submission).await {
+            Ok(Fate::Landed) => ("submitted", None),
+            Ok(Fate::Failed(error)) => ("failed", Some(error)),
+            Ok(Fate::Expired) => ("expired", None),
+            Ok(Fate::Pending) => ("rejected", Some(refusal)),
+            Err(_) => ("unknown", None),
+        },
         Err(_) => ("unknown", None),
     };
     Ok(Json(
@@ -584,8 +638,11 @@ mod tests {
     };
 
     fn fixture() -> (Run, VersionedMessage) {
-        let payer = Keypair::new().pubkey();
-        let owner = Keypair::new().pubkey();
+        fixture_of(Keypair::new().pubkey(), [0; 32])
+    }
+    /// A run `payer` sponsors and the merge of its first slot under `blockhash`.
+    pub(crate) fn fixture_of(payer: Pubkey, blockhash: [u8; 32]) -> (Run, VersionedMessage) {
+        let owner = Pubkey::new_from_array([7; 32]);
         let run = Run {
             id: "0000000000000001".into(),
             owner: owner.to_string(),
@@ -638,7 +695,7 @@ mod tests {
         let message = compile_message(
             &payer,
             &[create.instruction(), merge.instruction()],
-            Default::default(),
+            blockhash.into(),
             ComputeBudgetConfig::new(400_000).with_priority_fee(5_000),
         )
         .unwrap();
@@ -683,6 +740,136 @@ mod tests {
 mod http_tests {
     use super::*;
     use axum::body::to_bytes;
+
+    /// An RPC that answers each method with what `answers` holds for it, and
+    /// an app over it with an empty journal.
+    async fn app_over_rpc() -> (Arc<App>, Arc<std::sync::Mutex<Value>>) {
+        let answers = Arc::new(std::sync::Mutex::new(json!({})));
+        let upstream = Router::new().route(
+            "/",
+            post({
+                let answers = answers.clone();
+                move |Json(request): Json<Value>| async move {
+                    let answer =
+                        answers.lock().unwrap()[request["method"].as_str().unwrap()].clone();
+                    Json(answer)
+                }
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let rpc_url = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, upstream).await.unwrap() });
+        let dir = std::env::temp_dir().join(format!("relay-{:016x}", rand::random::<u64>()));
+        std::fs::create_dir(&dir).unwrap();
+        let app = App {
+            token: "token".into(),
+            sponsor: Keypair::new(),
+            prover: "https://prover.invalid".parse().unwrap(),
+            prover_token: None,
+            rpc_url,
+            http: reqwest::Client::new(),
+            journal: Mutex::new(Journal { dir }),
+            proving: Semaphore::new(1),
+        };
+        (Arc::new(app), answers)
+    }
+
+    /// A relay says what became of the slot's transaction, and signs other
+    /// bytes for the slot only once that transaction cannot take effect.
+    #[tokio::test]
+    async fn a_relay_reports_the_fate_of_the_slots_transaction() {
+        let (app, answers) = app_over_rpc().await;
+        let merge = |blockhash: [u8; 32]| tests::fixture_of(app.sponsor.pubkey(), blockhash);
+        let (run, first) = merge([1; 32]);
+        app.journal.lock().await.save(&run).ok().unwrap();
+        let relay = |message: &VersionedMessage| {
+            let headers =
+                HeaderMap::from_iter([("x-sf-auth".parse().unwrap(), "token".parse().unwrap())]);
+            let request = Relay {
+                slot: 0,
+                message: STANDARD.encode(message.serialize()),
+            };
+            let relayed = relay(
+                State(app.clone()),
+                Path(run.id.clone()),
+                headers,
+                Json(request),
+            );
+            async move {
+                relayed
+                    .await
+                    .map(|Json(answer)| answer)
+                    .map_err(|failure| failure.0)
+            }
+        };
+        let rpc = |height: u64, sent: Value, status: Value| {
+            *answers.lock().unwrap() = json!({
+                "getBlockHeight": {"result": height},
+                "sendTransaction": sent,
+                "getSignatureStatuses": {"result": {"value": [status]}},
+            });
+        };
+        let refused = json!({"error": {"code": -32002, "message": "Blockhash not found"}});
+        let outcome = |answer: Value| (answer["outcome"].clone(), answer["reason"].clone());
+
+        rpc(100, json!({"result": "signature"}), Value::Null);
+        let sent = relay(&first).await.unwrap();
+        assert_eq!(outcome(sent.clone()), (json!("submitted"), Value::Null));
+
+        rpc(100 + BLOCKHASH_BLOCKS, refused.clone(), Value::Null);
+        let again = relay(&first).await.unwrap();
+        assert_eq!(again["signature"], sent["signature"]);
+        assert_eq!(
+            outcome(again),
+            (json!("rejected"), json!("Blockhash not found"))
+        );
+        let (_, second) = merge([2; 32]);
+        assert_eq!(relay(&second).await.err(), Some(StatusCode::CONFLICT));
+
+        rpc(100, refused.clone(), json!({"err": null}));
+        assert_eq!(
+            outcome(relay(&first).await.unwrap()),
+            (json!("submitted"), Value::Null)
+        );
+        assert_eq!(relay(&second).await.err(), Some(StatusCode::CONFLICT));
+
+        rpc(
+            100,
+            refused.clone(),
+            json!({"err": {"InstructionError": [1, "Custom"]}}),
+        );
+        let failed = outcome(relay(&first).await.unwrap());
+        assert_eq!(failed.0, json!("failed"));
+        assert!(failed.1.as_str().unwrap().contains("InstructionError"));
+
+        rpc(101 + BLOCKHASH_BLOCKS, refused.clone(), Value::Null);
+        assert_eq!(
+            outcome(relay(&first).await.unwrap()),
+            (json!("expired"), Value::Null)
+        );
+
+        *answers.lock().unwrap() = json!({"sendTransaction": refused});
+        assert_eq!(
+            outcome(relay(&first).await.unwrap()),
+            (json!("unknown"), Value::Null)
+        );
+        *answers.lock().unwrap() = json!({});
+        assert_eq!(
+            outcome(relay(&first).await.unwrap()),
+            (json!("unknown"), Value::Null)
+        );
+
+        // The expired transaction gives its slot to the same merge, signed again.
+        rpc(
+            101 + BLOCKHASH_BLOCKS,
+            json!({"result": "signature"}),
+            Value::Null,
+        );
+        let replaced = relay(&second).await.unwrap();
+        assert_ne!(replaced["signature"], sent["signature"]);
+        assert_eq!(outcome(replaced), (json!("submitted"), Value::Null));
+        assert_eq!(relay(&first).await.err(), Some(StatusCode::CONFLICT));
+    }
 
     /// A relay tells a send the RPC refused from one it did not answer.
     #[tokio::test]

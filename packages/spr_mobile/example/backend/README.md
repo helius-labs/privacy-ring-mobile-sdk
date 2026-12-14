@@ -122,11 +122,14 @@ assigned slot, bounded expiry, 2–50 inputs and the run's fee/compute limits.
 Additional instructions, accounts or signers are rejected. On-chain execution
 verifies the proof. A slot's signed transaction is journaled with `fsync` before
 sending. Repeating the same request resends identical signed bytes and returns
-the same signature; different bytes for that slot return 409. `outcome` is
-`submitted` when the RPC took the transaction, `rejected` with the RPC's
-`reason` when it refused these bytes now, and `unknown` when it did not answer.
-Neither `rejected` nor `unknown` is permission to create a replacement: an
-earlier send of the same bytes may have landed.
+the same signature. `outcome` is `submitted` when the RPC took the transaction
+or it has landed, `rejected` with the RPC's `reason` when it refused these
+bytes now, `failed` with the error when the transaction ran and failed on
+chain, `expired` when its blockhash is gone and it never landed, and `unknown`
+when the RPC did not answer. Different bytes take the slot only after `failed`
+or `expired`; until then they return 409. Neither `rejected` nor `unknown` is
+permission to create a replacement: an earlier send of the same bytes may
+still land.
 
 This is an integration contract, not an implementation of the client's production
 prepayment/quote contract. It has no quote signature, prepayment ledger,
