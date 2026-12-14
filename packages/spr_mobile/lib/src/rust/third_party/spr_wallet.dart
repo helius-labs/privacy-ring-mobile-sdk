@@ -336,10 +336,11 @@ abstract class Wallet implements RustOpaqueInterface {
   /// outcome does not release them. Ordinary preparation reservations expire
   /// at the last valid block height; cached and restored ones remain held.
   ///
-  /// A transaction that may have gone out before, such as one sent again
-  /// after [`WalletError::TransactionOutcomeUnknown`] or restored, has the
-  /// outcome its history shows: the chain's refusal of the new send says
-  /// nothing of the earlier one.
+  /// A transaction that may have gone out before has the outcome its
+  /// history shows: the chain's refusal of the new send says nothing of the
+  /// earlier one. That is one sent without an outcome, here or by the
+  /// application ([`Self::confirm`],
+  /// [`PreparedTransaction::signed_transaction`]), and a restored one.
   ///
   /// [`WalletError::TransactionNotIndexed`] means it landed and the indexer
   /// did not have it in time: it must not be sent again.
