@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `5725a4420c1f22cf590747baad511e5c7bca1ae8`
+This SDK pins privacy-rings source `92fe064dd640d687dcdf440c032c054bd4d7f3eb`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -543,8 +543,9 @@ sends through the wallet's RPC instead.
   was prepared. For a slower approval, `wallet.refresh(tx)` returns it with a
   new blockhash and the same proof; sign the new `message`. It holds the
   UTXOs of `tx`: a `release` of either frees them, and so does a verdict of
-  either, except the chain's refusal of one while the other may have gone
-  out. The proof stays
+  either, except the chain's refusal of `tx` before the refreshed one's, and
+  that of the refreshed one while `tx` is being sent or may have gone out.
+  The proof stays
   valid while the trees still hold the roots it was built on (a state tree
   keeps its last 500); after that the program rejects it as stale, and the
   spend is prepared again.
@@ -723,7 +724,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`5725a4420c1f22cf590747baad511e5c7bca1ae8` and the artifacts in
+`92fe064dd640d687dcdf440c032c054bd4d7f3eb` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.

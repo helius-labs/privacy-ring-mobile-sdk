@@ -300,8 +300,10 @@ abstract class Wallet implements RustOpaqueInterface {
   /// A refreshed spend holds the UTXOs of `pending`, as `pending` still
   /// does: until its new last valid block height, and no shorter than
   /// before. A release of either frees them for both, and so does an
-  /// outcome of either, except the chain's refusal of one while the other
-  /// may have gone out. It fails when a spend prepared since holds one.
+  /// outcome of either, except the chain's refusal of `pending` before the
+  /// refreshed one's, and that of the refreshed one while `pending` is
+  /// being sent or may have gone out. It fails when a spend prepared since
+  /// holds one.
   ///
   /// A refresh to the same blockhash returns the same transaction. To
   /// another one it returns another transaction: one sent of `pending`
@@ -355,6 +357,8 @@ abstract class Wallet implements RustOpaqueInterface {
   /// [`Self::confirm`], not this.
   ///
   /// One call sends a transaction at a time: another waits for that send.
+  /// While it is sent it may land: no refusal of the same spend with
+  /// another blockhash frees its UTXOs.
   ///
   /// [`WalletError::TransactionNotIndexed`] means it landed and the indexer
   /// did not have it in time: it must not be sent again.
