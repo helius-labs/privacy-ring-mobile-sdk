@@ -552,8 +552,9 @@ class SprWallet {
   /// [transaction] with a new blockhash and the same proof, for an approval
   /// that outlived [PreparedTransaction.lastValidBlockHeight]. Sign the new
   /// [PreparedTransaction.message]: signatures over the old one do not apply.
-  /// It holds the UTXOs of [transaction]: a verdict or a [release] of either
-  /// frees them.
+  /// It holds the UTXOs of [transaction]: a [release] of either frees them,
+  /// and so does a verdict of either, except the chain's refusal of one
+  /// while the other may have gone out.
   ///
   /// The proof stays valid while the trees still hold the roots it was built
   /// on: a state tree keeps its last 500 roots, about its last 500

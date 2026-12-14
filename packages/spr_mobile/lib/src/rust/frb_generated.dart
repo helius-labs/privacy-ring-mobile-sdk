@@ -5710,8 +5710,9 @@ class WalletImpl extends RustOpaque implements Wallet {
   ///
   /// A refreshed spend holds the UTXOs of `pending`, as `pending` still
   /// does: until its new last valid block height, and no shorter than
-  /// before. An outcome or a release of either frees them for both. It
-  /// fails when a spend prepared since holds one.
+  /// before. A release of either frees them for both, and so does an
+  /// outcome of either, except the chain's refusal of one while the other
+  /// may have gone out. It fails when a spend prepared since holds one.
   ///
   /// A refresh to the same blockhash returns the same transaction. To
   /// another one it returns another transaction: one sent of `pending`
@@ -5729,7 +5730,7 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// declined. [`Self::submit`] and [`Self::confirm`] do this once the
   /// outcome is known. A transaction, the ones refreshed from it and the
   /// ones restored from its snapshots hold the same UTXOs: releasing one
-  /// releases them for all.
+  /// releases them for all, sent or not.
   Future<void> release({required PreparedTransaction pending}) =>
       RustLib.instance.api.sprWalletWalletRelease(that: this, pending: pending);
 
@@ -5768,8 +5769,9 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// earlier one. That is one sent without an outcome, here or by the
   /// application ([`Self::confirm`],
   /// [`PreparedTransaction::signed_transaction`]), and a restored one,
-  /// through any prepared transaction of the same message. An application
-  /// that sent it any other way calls [`Self::confirm`], not this.
+  /// through any prepared transaction of the same message in any wallet of
+  /// the process. An application that sent it any other way calls
+  /// [`Self::confirm`], not this.
   ///
   /// One call sends a transaction at a time: another waits for that send.
   ///
