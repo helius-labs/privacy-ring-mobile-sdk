@@ -222,9 +222,9 @@ Unreleased.
   it signs.
 * `exportKeys()` and `SprWallet.openWithKeys()`: open the wallet from its
   saved derived keys, without a derivation signature; the signer is optional.
-* `close()` for lock and account switch: it rejects queued operations and a
+* `close()` for lock and account switch: it fails the calls made after it and a
   `prepare` call that is running at the time, never signs or submits after the
-  call, and releases the native wallet once the running step ends.
+  call, and releases the native wallet once the running calls end.
 * Proving: every spend and merge is proved with the Zolana SDK's prover
   client at `WalletConfig.proverUrl` (a Zolana prover, or the application's
   backend, which proxies the prover's `/prove/<key>` routes), through the

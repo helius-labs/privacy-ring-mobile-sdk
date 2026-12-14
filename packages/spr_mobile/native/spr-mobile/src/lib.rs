@@ -15,8 +15,8 @@ pub enum TransportOutcome {
     Failure(TransportFailure),
 }
 
-/// A transport that answers each request with `send`, which must not call the
-/// wallet: the wallet waits for it.
+/// A transport that answers each request with `send`, which must not wait for
+/// the wallet to close: closing waits for it.
 pub fn transport(
     send: impl Fn(TransportRequest) -> DartFnFuture<TransportOutcome> + Send + Sync + 'static,
 ) -> Transport {

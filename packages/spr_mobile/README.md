@@ -366,7 +366,9 @@ await wallet.spend(
   table below lists them. Errors never contain key material.
 - **Calls side by side**: a read does not wait for a proof, and two spends
   prepared at once take different UTXOs, or the second fails with
-  `WalletError.utxosReserved`.
+  `WalletError.utxosReserved`. Each call holds one thread of the bridge's
+  pool, which has one per CPU core: with that many calls waiting, such as
+  proofs, the next call waits for a thread.
 - **Tests**: `package:spr_mobile/testing.dart` exports `WalletBackend`, which
   a test implements over a fake of the native wallet and passes as the
   `backend` of `SprWallet.open`.
@@ -376,11 +378,12 @@ await wallet.spend(
   the application never receives a transaction after the lock. A send that was
   running still reports `transactionOutcomeUnknown` or `transactionNotIndexed`
   with its signature. Nothing is submitted after the call and an open signer
-  prompt's answer is dropped, so lock the UI without awaiting `close()`. The package's default
-  transport aborts its requests in flight at once; an application's transport
-  should abort its own when the application locks. `close()` waits for the
-  running native calls. Then it releases the native wallet and its keys; copies of a
-  secret that Dart or the bridge made are not guaranteed to be erased.
+  prompt's answer is dropped, so lock the UI without awaiting `close()`. The
+  package's default transport aborts its requests in flight at once; an
+  application's transport should abort its own when the application locks.
+  `close()` waits for the native calls already made, those still waiting for
+  a thread included. Then it releases the native wallet and its keys; copies
+  of a secret that Dart or the bridge made are not guaranteed to be erased.
   Open the next account after `close()` completes. A transaction already
   submitted is not recalled.
 
@@ -953,7 +956,8 @@ final wallet = await SprWallet.open(
   second later whatever the transport does, and counts a request that failed
   any other way as unanswered, which it sends again: a prover would prove
   the spend twice. Abort the requests in flight when the application locks,
-  and do not call the wallet from the transport.
+  and do not wait for `close()` in the transport: it waits for the
+  transport's answers.
 - `example/lib/app_transport.dart` is the transport above with a log of what
   it sent; the example's devnet test sends through it.
 

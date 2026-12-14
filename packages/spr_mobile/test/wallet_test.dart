@@ -818,7 +818,7 @@ void main() {
     addTearDown(() => server.close(force: true));
     server.listen((_) {});
     final (wallet, native, _, backend) = await openWallet();
-    // The running native step waits for its request, as an indexer read does.
+    // A running native call waits for its request, as an indexer read does.
     final request = backend.transport!(
       TransportRequest(
         method: 'POST',

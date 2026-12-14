@@ -103,7 +103,8 @@ abstract interface class WalletBackend {
 /// [native.TokenBalance.reserved] says how much the reserved UTXOs hold.
 ///
 /// Calls run side by side: a read does not wait for a proof, and two spends
-/// prepared at once take different UTXOs. [close] it when the application
+/// prepared at once take different UTXOs. Each call holds one thread of the
+/// bridge's pool, which has one per CPU core. [close] it when the application
 /// locks or switches accounts.
 ///
 /// [register], [deposit] and [spend] prepare, sign with the wallet's

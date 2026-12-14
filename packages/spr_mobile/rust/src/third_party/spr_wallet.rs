@@ -1,5 +1,7 @@
 //! How the bridge renders `spr-wallet`. Each item only carries its attributes
-//! onto the item of the same name there.
+//! onto the item of the same name there, and one that matches nothing is
+//! dropped without a message. When the pin moves, add an item for each new
+//! plain type and accessor, regenerate, and read the diff of the Dart API.
 
 use flutter_rust_bridge::frb;
 use spr_wallet::{CachedOutput, PreparedTransaction};

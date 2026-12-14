@@ -116,7 +116,9 @@ public key together. Releases signed with the old key stop verifying.
 The wallet is the `spr-wallet` crate of privacy-rings (`sdk-libs/wallet`),
 with its unit tests. The bridge generates Dart from it:
 `packages/spr_mobile/rust/src/third_party/spr_wallet.rs` says which of its
-types are plain Dart values and which accessors are getters. This repository
+types are plain Dart values and which accessors are getters; nothing checks
+that file against the crate, so read the diff of the generated Dart API when
+the pin moves. This repository
 adds the transport's constructor in `native/spr-mobile`, the Dart package and
 the example.
 

@@ -14,8 +14,8 @@ part 'spr_mobile.freezed.dart';
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `Awaited`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `drop`
 
-/// A transport that answers each request with `send`, which must not call the
-/// wallet: the wallet waits for it.
+/// A transport that answers each request with `send`, which must not wait for
+/// the wallet to close: closing waits for it.
 Future<Transport> transport({
   required FutureOr<TransportOutcome> Function(TransportRequest) send,
 }) => RustLib.instance.api.sprMobileTransport(send: send);
