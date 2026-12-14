@@ -191,6 +191,51 @@ void main() {
     },
   );
 
+  test('an expired run is abandoned; a live or paid one is kept', () async {
+    Future<(SponsoredFlow, _Backend, _Wallet, _Store)> merged(
+      int expiresAt,
+    ) async {
+      final (store, wallet) = (_Store(), _Wallet());
+      final backend = _Backend()..expiresAt = expiresAt;
+      final flow = SponsoredFlow(
+        wallet,
+        _UnusedSigner(),
+        backend,
+        store,
+        _UnusedChecks(),
+      );
+      await flow.start(rounds: 1, treeId: 0);
+      await flow.mergeRounds();
+      return (flow, backend, wallet, store);
+    }
+
+    final (flow, backend, wallet, store) = await merged(1);
+    await flow.abandon();
+    expect(backend.closed, ['run']);
+    expect(wallet.released, 1);
+    expect(store.data, isNull);
+    expect(flow.phase, 'No active run');
+    // The next run starts where the abandoned one stood.
+    await flow.start(rounds: 1, treeId: 0);
+    expect(backend.runs, 2);
+
+    final (live, liveBackend, liveWallet, liveStore) = await merged(2000000000);
+    await expectLater(live.abandon(), throwsStateError);
+    liveStore.data!['paymentSignature'] = 'signature';
+    final paid = SponsoredFlow(
+      liveWallet,
+      _UnusedSigner(),
+      liveBackend..expiresAt = 1,
+      liveStore,
+      _UnusedChecks(),
+    );
+    await paid.restore();
+    await expectLater(paid.abandon(), throwsStateError);
+    expect(liveBackend.closed, isEmpty);
+    expect(liveWallet.released, 0);
+    expect(liveStore.data!['phase'], 'ready');
+  });
+
   test('recovery resends saved bytes and retains state until completion is durable', () async {
     for (final replayFails in [false, true]) {
       final store = _Store()
@@ -386,12 +431,19 @@ class _Store implements SponsoredStore {
   }
 
   @override
+  Future<void> clear() async => data = null;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Backend implements SponsoredBackend {
   int relays = 0, runs = 0;
+  int expiresAt = 2000000000;
   bool failSecondRelay = false;
+
+  /// The runs whose caches were closed.
+  final closed = <String>[];
 
   /// What the next relays answer; `submitted` once empty.
   final outcomes = <String>[];
@@ -412,11 +464,15 @@ class _Backend implements SponsoredBackend {
           'sponsor': 'sponsor',
           'nonce': 1,
           'treeId': body['treeId'],
-          'expiresAt': 2000000000,
+          'expiresAt': expiresAt,
           'maxPriorityFeeLamports': 10000,
           'computeUnitLimit': 400000,
         },
       };
+    }
+    if (path == 'runs/run/close') {
+      closed.add('run');
+      return {'signature': null};
     }
     expect(path, 'runs/run/merges');
     if (failSecondRelay && body!['slot'] == 1) {
@@ -436,7 +492,7 @@ class _Backend implements SponsoredBackend {
 }
 
 class _Wallet implements SprWallet {
-  int prepares = 0, refreshes = 0;
+  int prepares = 0, refreshes = 0, released = 0;
   bool unknown = false, replayFails = false;
   final submissions = <List<int>>[];
   final selections = <List<String>>[];
@@ -481,6 +537,8 @@ class _Wallet implements SprWallet {
   ) async => _Transaction();
   @override
   Future<void> verifyCachedOutputs(List<CachedOutput> outputs) async {}
+  @override
+  Future<void> release(PreparedTransaction transaction) async => released++;
   @override
   Future<void> confirm(
     PreparedTransaction transaction,

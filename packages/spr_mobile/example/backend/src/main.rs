@@ -436,6 +436,26 @@ async fn close(
     if run.target.sponsor != payer.to_string() {
         return Err(bad("run sponsor changed"));
     }
+    // A merge that lands after the close would create the cache again.
+    for submission in run.submissions.values() {
+        if matches!(app.fate(submission).await?, Fate::Pending) {
+            return Err(Failure(
+                StatusCode::CONFLICT,
+                "a merge of the run may still land",
+            ));
+        }
+    }
+    let cache = pda::cache(&payer, run.target.nonce).0;
+    // No merge created it, or an earlier call closed it.
+    let account = app
+        .rpc(
+            "getAccountInfo",
+            json!([cache.to_string(), {"commitment":"confirmed","encoding":"base64"}]),
+        )
+        .await?;
+    if account["value"].is_null() {
+        return Ok(Json(json!({"signature": null})));
+    }
     let block = app
         .rpc("getLatestBlockhash", json!([{"commitment":"confirmed"}]))
         .await?;
@@ -445,7 +465,7 @@ async fn close(
         .parse()
         .map_err(|_| unavailable())?;
     let ix = CloseCache {
-        cache: pda::cache(&payer, run.target.nonce).0,
+        cache,
         rent_recipient: payer,
         writer: None,
     }
@@ -875,6 +895,61 @@ mod http_tests {
         assert_ne!(replaced["signature"], sent["signature"]);
         assert_eq!(outcome(replaced), (json!("submitted"), Value::Null));
         assert_eq!(relay(&first).await.err(), Some(StatusCode::CONFLICT));
+    }
+
+    /// A cache is closed after its run expired, once no merge of the run can
+    /// still land, and only when there is one.
+    #[tokio::test]
+    async fn a_cache_is_closed_once_no_merge_of_its_run_can_land() {
+        let (app, answers) = app_over_rpc().await;
+        let headers =
+            || HeaderMap::from_iter([("x-sf-auth".parse().unwrap(), "token".parse().unwrap())]);
+        let closed = |run: &Run| {
+            let closing = close(State(app.clone()), Path(run.id.clone()), headers());
+            async move {
+                closing
+                    .await
+                    .map(|Json(answer)| answer["signature"].clone())
+                    .map_err(|failure| failure.0)
+            }
+        };
+        let rpc = |height: u64, cache: Value| {
+            *answers.lock().unwrap() = json!({
+                "getBlockHeight": {"result": height},
+                "getSignatureStatuses": {"result": {"value": [null]}},
+                "getAccountInfo": {"result": {"value": cache}},
+                "getLatestBlockhash": {"result": {"value": {
+                    "blockhash": "11111111111111111111111111111111"
+                }}},
+                "sendTransaction": {"result": "signature"},
+            });
+        };
+        let save = |at: i64| {
+            let (mut run, _) = tests::fixture_of(app.sponsor.pubkey(), [1; 32], at);
+            let sent = Submission {
+                message: String::new(),
+                transaction: String::new(),
+                signature: String::new(),
+                last_valid_block_height: 100,
+            };
+            run.submissions.insert(0, sent);
+            let app = app.clone();
+            async move {
+                app.journal.lock().await.save(&run).ok().unwrap();
+                run
+            }
+        };
+        rpc(101, Value::Null);
+        let live = save(now()).await;
+        assert_eq!(closed(&live).await, Err(StatusCode::BAD_REQUEST));
+        let expired = save(now() - 601).await;
+
+        rpc(100, json!({"lamports": 1}));
+        assert_eq!(closed(&expired).await, Err(StatusCode::CONFLICT));
+        rpc(101, Value::Null);
+        assert_eq!(closed(&expired).await, Ok(Value::Null));
+        rpc(101, json!({"lamports": 1}));
+        assert!(closed(&expired).await.unwrap().is_string());
     }
 
     /// A relay tells a send the RPC refused from one it did not answer.

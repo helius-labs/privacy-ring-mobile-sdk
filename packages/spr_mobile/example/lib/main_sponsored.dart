@@ -189,6 +189,17 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
     _status = 'Confirmed: ${await _flow!.reconcilePayment()}';
   });
 
+  Future<void> _abandon() => _run(() async {
+    if (!await _approve(
+      'Abandon run',
+      'Close the expired cache and release the UTXOs this run holds. Merges that landed stay in the tree.',
+    )) {
+      return;
+    }
+    await _flow!.abandon();
+    _status = 'Run abandoned. Start a new one.';
+  });
+
   @override
   void dispose() {
     final wallet = _wallet;
@@ -274,6 +285,16 @@ class _SponsoredDemoState extends State<SponsoredDemo> {
         OutlinedButton(
           onPressed: _busy || _flow?.phase != 'submitted' ? null : _reconcile,
           child: const Text('Recover submitted payment'),
+        ),
+        OutlinedButton(
+          onPressed:
+              _busy ||
+                  _flow?.state == null ||
+                  _flow!.complete ||
+                  _flow!.paymentSignature != null
+              ? null
+              : _abandon,
+          child: const Text('Abandon expired run'),
         ),
       ],
     ),

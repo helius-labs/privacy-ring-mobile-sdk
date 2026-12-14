@@ -84,6 +84,9 @@ fees and cache creation. Never put real funds in the published demo accounts.
    original signature and can resend its identical signed bytes if the outcome
    is unknown. **Refresh unsigned payment** replaces an expired
    blockhash before signing without extending cache or proof validity.
+6. **Abandon expired run** ends a run whose cache expired before its payment
+   was signed: it closes the cache, releases the run's UTXOs and deletes the
+   saved run, so a new one can start.
 
 New UTXOs arriving after planning are left out of this run. Restart preserves
 each round's ordered inputs; an unavailable or reserved input stops preparation
@@ -102,7 +105,7 @@ Every endpoint requires `x-sf-auth`. The demo uses one shared bearer token.
 | `POST /runs` | `{ "owner": "<base58>", "treeId": 0, "slots": 2 }`; returns `id`, `owner`, `slots`, `target`, `submissions` |
 | `POST /runs/{id}/merges` | `{ "slot": 0, "message": "<base64 PreparedTransaction.message>" }`; returns `signature`, `outcome`, `reason` |
 | `GET /runs/{id}` | Returns persisted run and chain signature statuses, in slot order |
-| `POST /runs/{id}/close` | Send `{}`; after expiry, closes the cache and returns rent to the sponsor |
+| `POST /runs/{id}/close` | Send `{}`; after expiry, closes the cache and returns rent to the sponsor; returns `signature`, null when there is no cache |
 | `GET /v1/spr/attestation?nonce=…` | Passes through attestation and nonce |
 | `POST /v1/spr/prove/{key}` | Encrypted synchronous or queued proof of a merge or transfer shape, such as `merge_8_1` |
 | `GET /v1/spr/prove/{key}/status?jobId=…` | Encrypted job status/result |
@@ -143,7 +146,10 @@ silently dropping their additional restrictions.
 Cleanup is separate from the final user payment. Before expiry, closing a cache
 requires its writer; adding that instruction would add a sponsor signature.
 This example permits cleanup only after expiry and returns rent to the sponsor.
-It does not automatically call cleanup or delete journal history.
+It answers 409 while a relayed merge may still land, because that merge would
+create the cache again, and a null `signature` when the cache does not exist.
+The app calls it when the user abandons an expired run; the journal keeps the
+run's history.
 
 ## TEE and authentication
 
@@ -211,8 +217,9 @@ An unknown payment is never automatically refreshed, re-proved or replaced.
 Recovery reconciles its saved signature, and on an unknown outcome can resend
 only the exact saved message and signature. This covers a crash between saving
 and submitting. If that replay fails, recovery checks the original signature
-again; a replay failure alone never clears the run. The example retains stalled/failed/expired
-runs for inspection rather than automatically abandoning them. An expired or
+again; a replay failure alone never clears the run. The example never abandons a
+run by itself: the user abandons one whose cache expired before the payment was
+signed, and a run with a signed payment stays until recovery settles it. An expired or
 closed cache cannot be used for a new cached payment. Merges also publish their
 outputs to the tree: after resolving earlier submissions and releasing the
 appropriate reservations, a fresh ordinary `prepareSpend` can select indexed

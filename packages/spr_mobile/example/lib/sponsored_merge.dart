@@ -136,6 +136,10 @@ class SponsoredStore {
     await temporary.writeAsBytes(box.concatenation(), flush: true);
     await temporary.rename(file.path);
   }
+
+  Future<void> clear() async {
+    if (await file.exists()) await file.delete();
+  }
 }
 
 /// Wallet-initiated, one-cache run. The SDK awaits the proof, including encrypted
@@ -433,6 +437,30 @@ class SponsoredFlow {
     }
     await _completed();
     return signature;
+  }
+
+  /// Gives up a run whose cache has expired: the backend closes the cache,
+  /// the wallet releases what the run reserved, and the run is forgotten.
+  /// Refused once the payment is signed: it may still land.
+  Future<void> abandon() async {
+    _checkBackend();
+    if (complete) throw StateError('No run to abandon');
+    if (paymentSignature != null) {
+      throw StateError('Recover the submitted payment first');
+    }
+    final run = state!['run'] as Map;
+    final expiresAt = ((run['target'] as Map)['expiresAt'] as num).toInt();
+    if (DateTime.now().millisecondsSinceEpoch < expiresAt * 1000) {
+      throw StateError('The run can be abandoned once its cache expires');
+    }
+    await backend.call('runs/${run['id']}/close', {});
+    for (final prepared in [..._merges, ?payment]) {
+      await wallet.release(prepared);
+    }
+    await store.clear();
+    state = null;
+    _merges.clear();
+    payment = null;
   }
 
   Future<void> _completed() async {
