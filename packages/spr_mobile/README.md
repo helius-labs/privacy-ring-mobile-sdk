@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `a1ddee24993bc63f6fc66ccc5ea3b1a5a301798f`
+This SDK pins privacy-rings source `aa1f94648c4d06f95728c84e4da7f9d41c8eaa63`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -541,7 +541,8 @@ sends through the wallet's RPC instead.
 - The message carries a recent blockhash: `tx.lastValidBlockHeight` is the
   last block height at which it can land, about 150 blocks (60–90 s) after it
   was prepared. For a slower approval, `wallet.refresh(tx)` returns it with a
-  new blockhash and the same proof; sign the new `message`. The proof stays
+  new blockhash and the same proof; sign the new `message`. It holds the
+  UTXOs of `tx`: a verdict or a `release` of either frees them. The proof stays
   valid while the trees still hold the roots it was built on (a state tree
   keeps its last 500); after that the program rejects it as stale, and the
   spend is prepared again.
@@ -562,7 +563,8 @@ sends through the wallet's RPC instead.
   the signature saved before sending. It searches RPC history, returns a
   confirmed chain error when available, and waits for indexing on success.
   Only the RPC's confirmed status settles a transaction; an indexed event
-  alone does not. Missing history remains
+  alone does not, and the indexer has it once it has its event in the
+  confirmed slot. Missing history remains
   `WalletError.transactionOutcomeUnknown`, including after blockhash expiry.
   The optional height stops waiting early; it does not establish non-inclusion.
 - A send can fail after the transaction went out, for example when the RPC
@@ -719,7 +721,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`a1ddee24993bc63f6fc66ccc5ea3b1a5a301798f` and the artifacts in
+`aa1f94648c4d06f95728c84e4da7f9d41c8eaa63` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.

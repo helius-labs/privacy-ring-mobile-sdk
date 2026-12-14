@@ -297,8 +297,14 @@ abstract class Wallet implements RustOpaqueInterface {
   /// transactions, and a nullifier tree its last 100 batch roots. After that
   /// the program rejects the proof as stale, and the spend is prepared again.
   ///
-  /// A refreshed spend reserves its UTXOs again until its new last valid
-  /// block height, and fails when a spend prepared since holds one.
+  /// A refreshed spend holds the UTXOs of `pending`, as `pending` still
+  /// does: until its new last valid block height, and no shorter than
+  /// before. An outcome or a release of either frees them for both. It
+  /// fails when a spend prepared since holds one.
+  ///
+  /// A refresh to the same blockhash returns the same transaction. To
+  /// another one it returns another transaction: one sent of `pending`
+  /// keeps its own outcome, which [`Self::confirm`] reads.
   Future<PreparedTransaction> refresh({required PreparedTransaction pending});
 
   /// Whether the user registry publishes this wallet's shielded address.
@@ -308,7 +314,9 @@ abstract class Wallet implements RustOpaqueInterface {
   /// Release the UTXOs `pending` reserves, so the next spend can select
   /// them: for a prepared spend that will not be sent, such as one the user
   /// declined. [`Self::submit`] and [`Self::confirm`] do this once the
-  /// outcome is known.
+  /// outcome is known. A transaction, the ones refreshed from it and the
+  /// ones restored from its snapshots hold the same UTXOs: releasing one
+  /// releases them for all.
   Future<void> release({required PreparedTransaction pending});
 
   /// Restore before allowing new spends. Restored reservations stay until
@@ -340,7 +348,11 @@ abstract class Wallet implements RustOpaqueInterface {
   /// history shows: the chain's refusal of the new send says nothing of the
   /// earlier one. That is one sent without an outcome, here or by the
   /// application ([`Self::confirm`],
-  /// [`PreparedTransaction::signed_transaction`]), and a restored one.
+  /// [`PreparedTransaction::signed_transaction`]), and a restored one,
+  /// through any prepared transaction of the same message. An application
+  /// that sent it any other way calls [`Self::confirm`], not this.
+  ///
+  /// One call sends a transaction at a time: another waits for that send.
   ///
   /// [`WalletError::TransactionNotIndexed`] means it landed and the indexer
   /// did not have it in time: it must not be sent again.

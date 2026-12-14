@@ -60,9 +60,11 @@ Unreleased.
 * A transaction that may have gone out before has the outcome RPC history
   shows when the chain refuses a new send, and `transactionOutcomeUnknown`,
   its UTXOs still held, when history has none: one sent without an outcome,
-  passed to `confirm`, restored, or refreshed to the same blockhash.
+  passed to `confirm` or restored. Every prepared transaction of the same
+  message shares this, and a second `submit` of it waits for the first.
 * Only the RPC's confirmed status settles a transaction in `submit`,
-  `confirm` and `waitForTransaction`; an indexed event alone does not.
+  `confirm` and `waitForTransaction`; an indexed event alone does not. The
+  indexer has the transaction once it has its event in the confirmed slot.
 * A prepared transaction is used only by the wallet that prepared it: the
   same account and keys over the same RPC and indexer. `refresh`, `submit`, `confirm`
   and `exportPreparedTransaction` fail for another wallet's.
@@ -73,7 +75,7 @@ Unreleased.
 * The sponsored example abandons a run whose cache expired before its
   payment was signed: the backend closes the cache once no relayed merge can
   still land, and the app releases the run's UTXOs.
-* Pin privacy-rings `a1ddee2` (SDK 0.10.0). Transact and merge instructions
+* Pin privacy-rings `aa1f946` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
   policy is read from `tee-policy/v2/<network>.json`, or from
@@ -225,7 +227,8 @@ Unreleased.
   lastValidBlockHeight:)` waits for a transaction sent before a restart and
   ends confirmed, refused or unknown, as `submit` does.
 * `refresh(tx)`: a prepared transaction with a new blockhash and the same
-  proof, for slow approvals. Every prepared transaction carries its
+  proof, for slow approvals. It holds the UTXOs of `tx`, for no shorter than
+  `tx` did: a verdict or a `release` of either frees them. Every prepared transaction carries its
   `operation`, `feePayer`, `signers`, `message` and `lastValidBlockHeight`.
   `operation` has one variant per kind, each with its own fields
   (`Operation_Spend` its `mint`, `outputs` and `createdTokenAccounts`,
