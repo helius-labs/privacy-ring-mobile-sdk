@@ -11,7 +11,7 @@ Targets the attested-proof protocol of
 the prover signs each proof, and the wallet carries that attestation into
 every transact and merge instruction.
 
-Pins privacy-rings commit `9829ea3f9f1e739b4d48aefba447771b4678042d` and shielded-pool program
+Pins privacy-rings commit `b8ee16f7fa833b4e4e1fc975197358863257d4a8` and shielded-pool program
 `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`. Applications supply RPC, indexer
 and prover URLs and select `proverTeeNetwork`, the SDK-pinned signed policy of
 the prover's enclave. A missing policy fails before HTTP.

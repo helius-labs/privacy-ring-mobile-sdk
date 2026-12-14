@@ -5,7 +5,7 @@ and gets its proof from an attested prover. Android and iOS are supported. The
 package contains its Rust sources; it does not require a sibling Zolana
 checkout.
 
-This SDK pins privacy-rings source `9829ea3f9f1e739b4d48aefba447771b4678042d`
+This SDK pins privacy-rings source `b8ee16f7fa833b4e4e1fc975197358863257d4a8`
 (SDK 0.10.0) and
 shielded-pool program `ring1GaLCuJnkUMVkX2JeZLTTX17wKsV4fZmPVzXANW`.
 Applications select the deployment explicitly:
@@ -25,6 +25,13 @@ with attestation and re-attests once after an enclave key rotation. URLs never
 select a policy. A prover off loopback without `proverTeeNetwork` fails `open`
 with `WalletError.proverPolicyMissing`, before any request; only a loopback
 prover, such as a local test cluster's, gets plaintext requests.
+
+The wallet speaks prover wire version 2: the prover signs each proof and the
+program verifies its signature. `proverWire: ProverWire.v1` takes the policy
+and the unsigned proofs of version 1, which only a program built with
+`unattested-proofs` accepts. The wallet takes the policy file and the proofs
+of its version alone and moves to no other; a proof of another version fails
+with `WalletError.proofMalformed`.
 
 Earlier program IDs require their matching SDK and deployment for recovery.
 The public-seed Flutter example is devnet-only; supply your own signer and
@@ -654,7 +661,7 @@ final payment = await wallet.prepareCachedSpend(
 
 Cached payment preparation uses only the supplied cached inputs, from one
 cache and one asset. Cached merges select original UTXOs from the target tree (24 by default,
-51 at most with CreateCache); each round writes one slot. Merge outputs are also
+50 at most with CreateCache); each round writes one slot. Merge outputs are also
 published to the tree, but the cache removes the final payment's wait for their
 indexed inclusion paths. Existing input/witness discovery still uses the indexer.
 
@@ -667,7 +674,7 @@ are marked `mergeable: false`. As with balances, unresolved assets are omitted;
 the same wallet on the same deployment. No nullifiers, keys or blindings are
 exposed. Listing does not reserve UTXOs, and its order is not a planning contract.
 
-`MergeInputs.exact` infers the asset and requires exactly 2–51 distinct,
+`MergeInputs.exact` infers the asset and requires exactly 2–50 distinct,
 available, unreserved, nonzero plain UTXOs of that asset on the target tree.
 The SDK never substitutes, truncates or sorts them: the first input determines
 the merge output's blinding. `MergeInputs.smallest` selects the smallest UTXOs
@@ -709,7 +716,7 @@ payment; it rechecks cache validity but cannot renew its expiry or proof roots.
 The [runnable proxy/relayer example](example/backend/README.md) includes
 `x-sf-auth`, synchronous and queued proof routes, persistent run recovery and a Flutter entry
 point (`example/lib/main_sponsored.dart`). Both use upstream
-`9829ea3f9f1e739b4d48aefba447771b4678042d` and the artifacts in
+`b8ee16f7fa833b4e4e1fc975197358863257d4a8` and the artifacts in
 this checkout. These mobile APIs are unreleased; e30b328a does not expose them.
 See the example for migration boundaries, trusted TEE policy configuration and
 the production responsibilities it intentionally leaves to the client backend.

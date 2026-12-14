@@ -407,8 +407,8 @@ class SprWallet {
   /// checked before anything is proved.
   ///
   /// [native.MergeInputs.smallest] takes the smallest UTXOs of a mint on the
-  /// target's tree, 51 at most. [native.MergeInputs.exact] takes exactly the
-  /// 2–51 listed [spendableUtxos] in that order, all available, unreserved,
+  /// target's tree, 50 at most. [native.MergeInputs.exact] takes exactly the
+  /// 2–50 listed [spendableUtxos] in that order, all available, unreserved,
   /// mergeable, of one mint and on the target's tree: nothing is substituted,
   /// dropped or reordered. Save that order: the first input determines the
   /// output blinding, so rebuilding preserves the commitment, not the

@@ -192,8 +192,8 @@ class SponsoredFlow {
     if (state != null && !complete) {
       throw StateError('Resume the existing run first');
     }
-    if (rounds < 1 || rounds > 4 || maxInputs < 2 || maxInputs > 51) {
-      throw ArgumentError('Use 1–4 rounds of 2–51 UTXOs');
+    if (rounds < 1 || rounds > 4 || maxInputs < 2 || maxInputs > 50) {
+      throw ArgumentError('Use 1–4 rounds of 2–50 UTXOs');
     }
     final utxos =
         (await wallet.spendableUtxos())

@@ -15,7 +15,7 @@ this example hosts them in one process.
 
 Build the app and server from the same mobile SDK checkout, including its two
 Cargo lockfiles and generated bridge.
-Both use privacy-rings commit **9829ea3f9f1e739b4d48aefba447771b4678042d**.
+Both use privacy-rings commit **b8ee16f7fa833b4e4e1fc975197358863257d4a8**.
 These additions are unreleased; the older mobile pin e30b328a does not expose them.
 Use the eventual reviewed mobile commit containing this example as the client
 pin; the upstream protocol revision alone is not a mobile SDK release.
@@ -118,7 +118,7 @@ this native Flutter example; other clients must preserve its precision.
 
 The relayer reconstructs the exact permitted message and compares its bytes:
 only CreateCache followed by MergeTransact, the run's sponsor/owner/tree/cache,
-assigned slot, bounded expiry, 2–51 inputs and the run's fee/compute limits.
+assigned slot, bounded expiry, 2–50 inputs and the run's fee/compute limits.
 Additional instructions, accounts or signers are rejected. On-chain execution
 verifies the proof. A slot's signed transaction is journaled with `fsync` before
 sending. Repeating the same request resends identical signed bytes and returns

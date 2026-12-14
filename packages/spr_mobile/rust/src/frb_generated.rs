@@ -2497,6 +2497,7 @@ const _: fn() = || {
         let _: String = WalletConfig.indexer_url;
         let _: String = WalletConfig.prover_url;
         let _: Option<spr_wallet::ProverTeeNetwork> = WalletConfig.prover_tee_network;
+        let _: Option<spr_wallet::ProverWire> = WalletConfig.prover_wire;
         let _: Option<bool> = WalletConfig.prover_sync_only;
         let _: Option<u32> = WalletConfig.max_spend_inputs;
         let _: Option<u64> = WalletConfig.reuse_utxos_ms;
@@ -3194,6 +3195,17 @@ impl SseDecode for Option<spr_wallet::ProverTeeNetwork> {
     }
 }
 
+impl SseDecode for Option<spr_wallet::ProverWire> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<spr_wallet::ProverWire>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<u16> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3313,6 +3325,18 @@ impl SseDecode for spr_wallet::ProverTeeNetwork {
             0 => spr_wallet::ProverTeeNetwork::Mainnet,
             1 => spr_wallet::ProverTeeNetwork::Devnet,
             _ => unreachable!("Invalid variant for ProverTeeNetwork: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for spr_wallet::ProverWire {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => spr_wallet::ProverWire::V1,
+            1 => spr_wallet::ProverWire::V2,
+            _ => unreachable!("Invalid variant for ProverWire: {}", inner),
         };
     }
 }
@@ -3551,6 +3575,7 @@ impl SseDecode for spr_wallet::WalletConfig {
         let mut var_proverUrl = <String>::sse_decode(deserializer);
         let mut var_proverTeeNetwork =
             <Option<spr_wallet::ProverTeeNetwork>>::sse_decode(deserializer);
+        let mut var_proverWire = <Option<spr_wallet::ProverWire>>::sse_decode(deserializer);
         let mut var_proverSyncOnly = <Option<bool>>::sse_decode(deserializer);
         let mut var_maxSpendInputs = <Option<u32>>::sse_decode(deserializer);
         let mut var_reuseUtxosMs = <Option<u64>>::sse_decode(deserializer);
@@ -3561,6 +3586,7 @@ impl SseDecode for spr_wallet::WalletConfig {
             indexer_url: var_indexerUrl,
             prover_url: var_proverUrl,
             prover_tee_network: var_proverTeeNetwork,
+            prover_wire: var_proverWire,
             prover_sync_only: var_proverSyncOnly,
             max_spend_inputs: var_maxSpendInputs,
             reuse_utxos_ms: var_reuseUtxosMs,
@@ -4210,6 +4236,27 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::ProverTeeNetwork>>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::ProverWire> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            spr_wallet::ProverWire::V1 => 0.into_dart(),
+            spr_wallet::ProverWire::V2 => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<spr_wallet::ProverWire>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<spr_wallet::ProverWire>>
+    for spr_wallet::ProverWire
+{
+    fn into_into_dart(self) -> FrbWrapper<spr_wallet::ProverWire> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::RegistrationStatus> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self.0 {
@@ -4473,6 +4520,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<spr_wallet::WalletConfig> {
             self.0.indexer_url.into_into_dart().into_dart(),
             self.0.prover_url.into_into_dart().into_dart(),
             self.0.prover_tee_network.into_into_dart().into_dart(),
+            self.0.prover_wire.into_into_dart().into_dart(),
             self.0.prover_sync_only.into_into_dart().into_dart(),
             self.0.max_spend_inputs.into_into_dart().into_dart(),
             self.0.reuse_utxos_ms.into_into_dart().into_dart(),
@@ -5128,6 +5176,16 @@ impl SseEncode for Option<spr_wallet::ProverTeeNetwork> {
     }
 }
 
+impl SseEncode for Option<spr_wallet::ProverWire> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <spr_wallet::ProverWire>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<u16> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5222,6 +5280,22 @@ impl SseEncode for spr_wallet::ProverTeeNetwork {
             match self {
                 spr_wallet::ProverTeeNetwork::Mainnet => 0,
                 spr_wallet::ProverTeeNetwork::Devnet => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for spr_wallet::ProverWire {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                spr_wallet::ProverWire::V1 => 0,
+                spr_wallet::ProverWire::V2 => 1,
                 _ => {
                     unimplemented!("");
                 }
@@ -5415,6 +5489,7 @@ impl SseEncode for spr_wallet::WalletConfig {
         <String>::sse_encode(self.indexer_url, serializer);
         <String>::sse_encode(self.prover_url, serializer);
         <Option<spr_wallet::ProverTeeNetwork>>::sse_encode(self.prover_tee_network, serializer);
+        <Option<spr_wallet::ProverWire>>::sse_encode(self.prover_wire, serializer);
         <Option<bool>>::sse_encode(self.prover_sync_only, serializer);
         <Option<u32>>::sse_encode(self.max_spend_inputs, serializer);
         <Option<u64>>::sse_encode(self.reuse_utxos_ms, serializer);

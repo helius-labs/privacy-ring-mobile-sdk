@@ -41,8 +41,12 @@ Unreleased.
   in flight. The signer may call the wallet while it is asked, and a wallet
   opened without a signer fails before anything is prepared.
 * `TransactionLookup.status` is a `LookupStatus`.
-* A spend or cached merge whose transaction would pass the v1 limits fails
-  before the prover is asked.
+* A spend or cached merge whose transaction would exceed the v1 limits fails
+  before the prover is asked. A cached merge takes 50 inputs at most.
+* `WalletConfig.proverWire` selects the prover wire version, `ProverWire.v2`
+  by default: the wallet takes the signed policy and the proofs of that
+  version alone, so it no longer moves to version 1 where a network publishes
+  no version 2 policy.
 * `prepareMerging(true)` fails for an account that is not registered;
   `prepareRegistration(enableMerging: true)` registers it with merging on.
 * The default transport drops a request at its `timeoutMs`.
@@ -56,11 +60,11 @@ Unreleased.
 * A send refused for its blockhash fails with `transactionOutcomeUnknown`,
   its UTXOs still held, when the RPC could not say whether an earlier send
   landed.
-* Pin privacy-rings `9829ea3` (SDK 0.10.0). Transact and merge instructions
+* Pin privacy-rings `b8ee16f` (SDK 0.10.0). Transact and merge instructions
   carry the prover's attestation of the proof, which the shielded pool
   requires once a network ends its `unattested-proofs` window. The signed
-  policy is read from `tee-policy/v2/<network>.json`, then
-  `tee-policy/<network>.json`. Gateways use `/v1/spr`,
+  policy is read from `tee-policy/v2/<network>.json`, or from
+  `tee-policy/<network>.json` on wire version 1. Gateways use `/v1/spr`,
   `/attestation` and `Spr-Tee*` headers; update backend proxies together.
   A read leaves out an output that does not hash to its commitment, reads the
   asset registry again when a later page brings an unknown asset, and reads a

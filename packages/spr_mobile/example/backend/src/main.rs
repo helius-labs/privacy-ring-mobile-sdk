@@ -252,7 +252,7 @@ fn validate(run: &Run, slot: u8, bytes: &[u8]) -> Result<VersionedMessage> {
     if data.cache_slot != Some(slot)
         || data.expiry_unix_ts <= now() as u64
         || data.expiry_unix_ts > run.target.expires_at as u64
-        || !(2..=51).contains(&data.nullifiers.len())
+        || !(2..=50).contains(&data.nullifiers.len())
     {
         return Err(bad("merge does not match run slot, expiry or input limit"));
     }

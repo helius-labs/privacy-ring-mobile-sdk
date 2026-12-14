@@ -275,7 +275,7 @@ abstract class Wallet implements RustOpaqueInterface {
   /// input it computed itself before the message is built: a response that
   /// is not a proof of the pinned key fails with
   /// [`WalletError::ProofMalformed`], a proof that does not verify with
-  /// [`WalletError::ProofInvalid`]. A spend whose transaction would pass
+  /// [`WalletError::ProofInvalid`]. A spend whose transaction would exceed
   /// the v1 limits fails before the prover is asked.
   Future<PreparedTransaction> prepareSpend({
     required List<Payment> payments,
@@ -532,12 +532,12 @@ sealed class MergeInputs with _$MergeInputs {
   const MergeInputs._();
 
   /// The smallest UTXOs of `mint` (SOL for `None`): at most `max` of them,
-  /// 24 when `None`, 51 at most.
+  /// 24 when `None`, 50 at most.
   const factory MergeInputs.smallest({String? mint, int? max}) =
       MergeInputs_Smallest;
 
   /// Exactly these UTXOs, in this order, each a [`SpendableUtxo::id`]: 2
-  /// to 51 of one mint. A missing or reserved one fails; nothing is
+  /// to 50 of one mint. A missing or reserved one fails; nothing is
   /// selected in its place. Save the ordered ids with the run.
   const factory MergeInputs.exact({required List<String> ids}) =
       MergeInputs_Exact;
@@ -701,6 +701,11 @@ sealed class Payment with _$Payment {
 
 /// The network whose signed prover policy, and SDK-pinned signers, apply.
 enum ProverTeeNetwork { mainnet, devnet }
+
+/// The prover's wire version. A `V2` prover signs each proof and the program
+/// verifies its signature; a `V1` proof carries none, which only a program
+/// built with `unattested-proofs` takes.
+enum ProverWire { v1, v2 }
 
 /// Whether the user registry publishes this wallet's shielded address.
 enum RegistrationStatus {
@@ -1048,6 +1053,10 @@ class WalletConfig {
   /// opening fails with [`WalletError::ProverPolicyMissing`] without it.
   final ProverTeeNetwork? proverTeeNetwork;
 
+  /// The prover's wire version, [`ProverWire::V2`] when `None`. The wallet
+  /// takes the signed policy and the proofs of this version alone.
+  final ProverWire? proverWire;
+
   /// Refuse queue fallback and status polling for proofs.
   final bool? proverSyncOnly;
 
@@ -1084,6 +1093,7 @@ class WalletConfig {
     required this.indexerUrl,
     required this.proverUrl,
     this.proverTeeNetwork,
+    this.proverWire,
     this.proverSyncOnly,
     this.maxSpendInputs,
     this.reuseUtxosMs,
@@ -1097,6 +1107,7 @@ class WalletConfig {
       indexerUrl.hashCode ^
       proverUrl.hashCode ^
       proverTeeNetwork.hashCode ^
+      proverWire.hashCode ^
       proverSyncOnly.hashCode ^
       maxSpendInputs.hashCode ^
       reuseUtxosMs.hashCode ^
@@ -1112,6 +1123,7 @@ class WalletConfig {
           indexerUrl == other.indexerUrl &&
           proverUrl == other.proverUrl &&
           proverTeeNetwork == other.proverTeeNetwork &&
+          proverWire == other.proverWire &&
           proverSyncOnly == other.proverSyncOnly &&
           maxSpendInputs == other.maxSpendInputs &&
           reuseUtxosMs == other.reuseUtxosMs &&
@@ -1154,8 +1166,8 @@ sealed class WalletError with _$WalletError implements FrbException {
   const factory WalletError.nothingToMerge({String? mint}) =
       WalletError_NothingToMerge;
 
-  /// This account's user record does not enable merging:
-  /// `prepare_merging(true)` turns it on.
+  /// This account's user record does not enable merging, or it has none:
+  /// `prepare_merging(true)` turns it on in a record.
   const factory WalletError.mergingDisabled() = WalletError_MergingDisabled;
 
   /// The indexer has persisted only `indexer_slot`, behind the RPC's

@@ -2251,6 +2251,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProverWire dco_decode_box_autoadd_prover_wire(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_prover_wire(raw);
+  }
+
+  @protected
   TransportFailure dco_decode_box_autoadd_transport_failure(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_transport_failure(raw);
@@ -2539,6 +2545,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProverWire? dco_decode_opt_box_autoadd_prover_wire(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_prover_wire(raw);
+  }
+
+  @protected
   int? dco_decode_opt_box_autoadd_u_16(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_u_16(raw);
@@ -2611,6 +2623,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ProverTeeNetwork dco_decode_prover_tee_network(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ProverTeeNetwork.values[raw as int];
+  }
+
+  @protected
+  ProverWire dco_decode_prover_wire(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ProverWire.values[raw as int];
   }
 
   @protected
@@ -2812,18 +2830,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   WalletConfig dco_decode_wallet_config(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return WalletConfig(
       rpcUrl: dco_decode_String(arr[0]),
       indexerUrl: dco_decode_String(arr[1]),
       proverUrl: dco_decode_String(arr[2]),
       proverTeeNetwork: dco_decode_opt_box_autoadd_prover_tee_network(arr[3]),
-      proverSyncOnly: dco_decode_opt_box_autoadd_bool(arr[4]),
-      maxSpendInputs: dco_decode_opt_box_autoadd_u_32(arr[5]),
-      reuseUtxosMs: dco_decode_opt_box_autoadd_u_64(arr[6]),
-      mints: dco_decode_opt_list_mint_config(arr[7]),
-      priorityFeeLamports: dco_decode_opt_box_autoadd_u_64(arr[8]),
+      proverWire: dco_decode_opt_box_autoadd_prover_wire(arr[4]),
+      proverSyncOnly: dco_decode_opt_box_autoadd_bool(arr[5]),
+      maxSpendInputs: dco_decode_opt_box_autoadd_u_32(arr[6]),
+      reuseUtxosMs: dco_decode_opt_box_autoadd_u_64(arr[7]),
+      mints: dco_decode_opt_list_mint_config(arr[8]),
+      priorityFeeLamports: dco_decode_opt_box_autoadd_u_64(arr[9]),
     );
   }
 
@@ -3210,6 +3229,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_prover_tee_network(deserializer));
+  }
+
+  @protected
+  ProverWire sse_decode_box_autoadd_prover_wire(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_prover_wire(deserializer));
   }
 
   @protected
@@ -3635,6 +3660,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProverWire? sse_decode_opt_box_autoadd_prover_wire(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_prover_wire(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -3742,6 +3780,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return ProverTeeNetwork.values[inner];
+  }
+
+  @protected
+  ProverWire sse_decode_prover_wire(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ProverWire.values[inner];
   }
 
   @protected
@@ -3958,6 +4003,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_proverTeeNetwork = sse_decode_opt_box_autoadd_prover_tee_network(
       deserializer,
     );
+    var var_proverWire = sse_decode_opt_box_autoadd_prover_wire(deserializer);
     var var_proverSyncOnly = sse_decode_opt_box_autoadd_bool(deserializer);
     var var_maxSpendInputs = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_reuseUtxosMs = sse_decode_opt_box_autoadd_u_64(deserializer);
@@ -3968,6 +4014,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       indexerUrl: var_indexerUrl,
       proverUrl: var_proverUrl,
       proverTeeNetwork: var_proverTeeNetwork,
+      proverWire: var_proverWire,
       proverSyncOnly: var_proverSyncOnly,
       maxSpendInputs: var_maxSpendInputs,
       reuseUtxosMs: var_reuseUtxosMs,
@@ -4424,6 +4471,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_prover_wire(
+    ProverWire self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_prover_wire(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_transport_failure(
     TransportFailure self,
     SseSerializer serializer,
@@ -4823,6 +4879,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_prover_wire(
+    ProverWire? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_prover_wire(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -4913,6 +4982,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     ProverTeeNetwork self,
     SseSerializer serializer,
   ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_prover_wire(ProverWire self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
   }
@@ -5096,6 +5171,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       self.proverTeeNetwork,
       serializer,
     );
+    sse_encode_opt_box_autoadd_prover_wire(self.proverWire, serializer);
     sse_encode_opt_box_autoadd_bool(self.proverSyncOnly, serializer);
     sse_encode_opt_box_autoadd_u_32(self.maxSpendInputs, serializer);
     sse_encode_opt_box_autoadd_u_64(self.reuseUtxosMs, serializer);
@@ -5603,7 +5679,7 @@ class WalletImpl extends RustOpaque implements Wallet {
   /// input it computed itself before the message is built: a response that
   /// is not a proof of the pinned key fails with
   /// [`WalletError::ProofMalformed`], a proof that does not verify with
-  /// [`WalletError::ProofInvalid`]. A spend whose transaction would pass
+  /// [`WalletError::ProofInvalid`]. A spend whose transaction would exceed
   /// the v1 limits fails before the prover is asked.
   Future<PreparedTransaction> prepareSpend({
     required List<Payment> payments,

@@ -159,6 +159,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProverTeeNetwork dco_decode_box_autoadd_prover_tee_network(dynamic raw);
 
   @protected
+  ProverWire dco_decode_box_autoadd_prover_wire(dynamic raw);
+
+  @protected
   TransportFailure dco_decode_box_autoadd_transport_failure(dynamic raw);
 
   @protected
@@ -276,6 +279,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProverTeeNetwork? dco_decode_opt_box_autoadd_prover_tee_network(dynamic raw);
 
   @protected
+  ProverWire? dco_decode_opt_box_autoadd_prover_wire(dynamic raw);
+
+  @protected
   int? dco_decode_opt_box_autoadd_u_16(dynamic raw);
 
   @protected
@@ -298,6 +304,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ProverTeeNetwork dco_decode_prover_tee_network(dynamic raw);
+
+  @protected
+  ProverWire dco_decode_prover_wire(dynamic raw);
 
   @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
@@ -484,6 +493,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ProverWire sse_decode_box_autoadd_prover_wire(SseDeserializer deserializer);
+
+  @protected
   TransportFailure sse_decode_box_autoadd_transport_failure(
     SseDeserializer deserializer,
   );
@@ -623,6 +635,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ProverWire? sse_decode_opt_box_autoadd_prover_wire(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer);
 
   @protected
@@ -647,6 +664,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ProverTeeNetwork sse_decode_prover_tee_network(SseDeserializer deserializer);
+
+  @protected
+  ProverWire sse_decode_prover_wire(SseDeserializer deserializer);
 
   @protected
   (String, String) sse_decode_record_string_string(
@@ -873,6 +893,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_prover_wire(
+    ProverWire self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_transport_failure(
     TransportFailure self,
     SseSerializer serializer,
@@ -1044,6 +1070,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_prover_wire(
+    ProverWire? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer);
 
   @protected
@@ -1075,6 +1107,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ProverTeeNetwork self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_prover_wire(ProverWire self, SseSerializer serializer);
 
   @protected
   void sse_encode_record_string_string(
